@@ -1,0 +1,10 @@
+# 16 MB flash. Two 3 MB OTA slots (R6.5). No fixed offsets, so the same table works when
+# sdkconfig.security moves the partition table to 0x10000. Rest of the flash is free for later.
+# Name,    Type, SubType,  Offset, Size
+nvs,       data, nvs,      ,       0x6000
+otadata,   data, ota,      ,       0x2000
+phy_init,  data, phy,      ,       0x1000
+ota_0,     app,  ota_0,    ,       3M
+ota_1,     app,  ota_1,    ,       3M
+coredump,  data, coredump, ,       64K
+nvs_keys,  data, nvs_keys, ,       0x1000, encrypted

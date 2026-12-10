@@ -9,14 +9,14 @@ Source: decisions 8-10 Dec 2026 (book Rev D, PG-DB-010), timeline for Arkwright,
 | R1.2 | Trip: 7 days, 3 h music + 10 min screen a day | <= 1 charge in the week (model 742-1,091 mAh vs 1,020 usable) | Extrapolate from one-day test (est) | Later |
 | R1.3 | Standby (screen off, touch scan on) | >= 12 days | Current measurement, DevKitC then board | Should |
 | R1.4 | Wake from wheel touch or key to a drawn screen | < 0.3 s | Firmware timer log | Must |
-| R1.5 | Cell | 1,200 mAh LiPo, NTC, PCM; 1,020 mAh usable (85 %) | Data sheet | Must |
+| R1.5 | Cell | 1,200 mAh LiPo 603450 (6.0 x 34 x 50 mm + PCM), 10k NTC lead; 1,020 mAh usable (85 %); charge 500-600 mA (CR-4, CR-7) | Data sheet | Must |
 | R1.6 | Use while charging (power path) | Runs from USB with the cell at 0 %; charge stops below 0 C and above 45 C (JEITA) | Bring-up session 1 | Must |
 | R1.7 | Flashcard current, tuned S3 on DevKitC | <= 70 mA, else review the processor default | DevKitC test, week of 16 Jan | Must |
 
 ## R2 Size and case
 | ID | Requirement | Limit | Priority |
 |---|---|---|---|
-| R2.1 | Case thickness | about 15.2 mm (1,200 mAh cell) | Must |
+| R2.1 | Case size | 52.0 x 77.4 x 15.3 mm SLA/CNC; 54.2 x 79.6 x 16.1 mm A1 (CR-P2-1) | Must |
 | R2.2 | Fixings | 4 x M1.4 corner screws, 0.5 mm recessed polycarbonate covers with thin adhesive | Must |
 | R2.3 | Seal | Groove for 1.0-1.5 mm catalogue O-ring cord; no printed gasket; "Designed for IP67, not yet tested." | Later |
 | R2.4 | microSD | Back hatch, hinge socket (Molex 472192001 or Hirose DM3CS-SF) | Must |

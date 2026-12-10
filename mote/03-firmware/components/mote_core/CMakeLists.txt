@@ -1,0 +1,10 @@
+# mote_core: pure C11 logic. No ESP-IDF calls, so the host tests build it too.
+if(DEFINED IDF_TARGET)
+  file(GLOB SRCS src/*.c)
+  idf_component_register(SRCS ${SRCS} INCLUDE_DIRS include)
+else()
+  file(GLOB SRCS ${CMAKE_CURRENT_LIST_DIR}/src/*.c)
+  add_library(mote_core STATIC ${SRCS})
+  target_include_directories(mote_core PUBLIC ${CMAKE_CURRENT_LIST_DIR}/include)
+  target_link_libraries(mote_core PUBLIC m)
+endif()

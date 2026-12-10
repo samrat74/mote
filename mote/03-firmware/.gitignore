@@ -1,0 +1,7 @@
+build*/
+ext/
+sdkconfig
+sdkconfig.old
+*.pem
+managed_components/
+dependencies.lock

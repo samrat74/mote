@@ -1,0 +1,18 @@
+# Flash encryption + secure boot V2 (R7.1). OFF by default. Idea from SecureGen (HackerTube check).
+# WARNING: these settings burn eFuses on first boot. That cannot be undone.
+# Use ONLY after bring-up is finished, on a board you accept to lock. Keep the signing key
+# OFF the device and OUT of the repo (.gitignore has *.pem). Do not store important secrets
+# on the device (R7.2): the Wi-Fi password is the only secret.
+# Use: idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.security" build
+# Make a key once:  espsecure.py generate_signing_key --version 2 secure_boot_signing_key.pem
+CONFIG_SECURE_BOOT=y
+CONFIG_SECURE_BOOT_V2_ENABLED=y
+CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME=y
+CONFIG_SECURE_BOOT_SIGNING_KEY="secure_boot_signing_key.pem"
+CONFIG_SECURE_FLASH_ENC_ENABLED=y
+# Development mode lets you re-flash over USB with encrypted images. Change to RELEASE for the final unit.
+CONFIG_SECURE_FLASH_ENCRYPTION_MODE_DEVELOPMENT=y
+CONFIG_SECURE_BOOT_ALLOW_JTAG=n
+CONFIG_NVS_ENCRYPTION=y
+# Bootloader grows with secure boot: move the partition table
+CONFIG_PARTITION_TABLE_OFFSET=0x10000

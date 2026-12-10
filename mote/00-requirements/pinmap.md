@@ -36,3 +36,13 @@ Module: ESP32-S3-WROOM-1-N16R8 (16 MB flash, 8 MB octal PSRAM). Octal PSRAM uses
 | 3V3 | buck, >= 500 mA (S3 peaks 340 mA on Wi-Fi TX) | S3, logic, touch, sensor, codec DVDD/IOVDD |
 | AVDD 3V3 (codec) | separate LDO or filtered from 3V3 | codec analog; keep digital noise out (idea from the Rhythm player) |
 | 13 V | TPS61046 | OLED VCC, enable from GPIO13 |
+
+## Accepted changes, 10 Dec 2026 23:30 (from P1 and P2 change requests; these win over the tables above)
+- CR-1: codec DVDD = 1.8 V from TLV75518 LDO; IOVDD 3V3.
+- CR-2: no I2S MCLK. GPIO39 = AUDIO_PWR_EN (codec LDOs, 100k pull-down). Codec PLL from BCLK (48 and 44.1 kHz both OK, P1 check).
+- CR-3: codec AVDD + HPVDD from TPS7A2033 (from SYS); SPKVDD from SYS.
+- CR-5: I2C addresses checked against data sheets: MAX17260 0x36, BQ25186 0x6A (others as table).
+- CR-8: two NTCs: board NTC touching the cell on BQ25186 TS; cell NTC lead on MAX17260 TH.
+- CR-P2-2: USB-C and 3.5 mm jack on the right wall; side keys on the left wall.
+- Risk kept open: microSD VDD always on; fallback P-FET switch on GPIO45 if the standby test fails.
+- Still open: CR-P2-3 antenna 1.5 mm from the cell (needs a decision or a new module position, see P4).

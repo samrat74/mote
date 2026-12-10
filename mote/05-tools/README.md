@@ -15,6 +15,6 @@ python -m mote_tool copy   <BWE output folder> E:\  [--dry-run]
 ## UI simulator
 `sh sim/run_sim.sh` builds LVGL 9.2.2 (software draw, 128 x 128 RGB565) and saves PNG screenshots to `screenshots/`. Needs gcc, cmake, git, Pillow.
 - `sim/mote_hal.h`: STUB of the HAL. P3 may adopt it.
-- `sim/ui/`: DEMO screens with fixed demo data (home, player, flashcard front/back, settings, low battery). When P3 has `components/mote_ui/`, point `CMakeLists.txt` at that folder and delete `sim/ui/`.
+- UI code: the simulator builds the P3 component `03-firmware/components/mote_ui` (with `mote_core`). There is one copy of the UI code. The old `sim/ui/` demo and the `sim/mote_hal.h` stub are deleted.
 - Live SDL window: not built (no SDL2 in the cloud computer). The headless build uses the same flush path. Add an SDL driver in `main_headless.c` on a PC.
 - Screenshots are of a PC render. Planned software. Not yet built on the device. Colours are on-screen RGB, not the real OLED.

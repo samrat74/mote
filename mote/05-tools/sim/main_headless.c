@@ -1,7 +1,7 @@
 /* Headless simulator: renders every screen with LVGL software draw, writes PPM files.
  * Same mote_ui code as firmware. No SDL needed. Build with SDL: see CMakeLists (MOTE_SDL=ON). */
 #include "lvgl.h"
-#include "ui/mote_ui.h"
+#include "mote_ui.h"
 #include "mote_hal.h"
 #include <stdio.h>
 #include <stdlib.h>

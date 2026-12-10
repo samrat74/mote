@@ -1,0 +1,4 @@
+# DevKitC-1 N16R8 build for the January current test (R1.7, week of 16 Jan).
+# Add after sdkconfig.defaults (see CMakeLists.txt). Board pins in main/board.h.
+CONFIG_MOTE_BOARD_DEVKITC=y
+CONFIG_MOTE_AUTOPRESS_MS=4000

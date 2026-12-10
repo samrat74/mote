@@ -1,0 +1,22 @@
+menu "Mote"
+    choice MOTE_BOARD
+        prompt "Board"
+        default MOTE_BOARD_V1
+        config MOTE_BOARD_V1
+            bool "Mote V1 board (pinmap.md + P1 CR-2)"
+        config MOTE_BOARD_DEVKITC
+            bool "ESP32-S3-DevKitC-1 N16R8 (current test)"
+    endchoice
+    config MOTE_AUTOPRESS_MS
+        int "DevKitC: simulated key press period in ms (0 = off)"
+        default 0
+        help
+            Presses "centre" on a timer so the flashcard loop runs with nobody at the board.
+            Measure the average current over 5 minutes (R1.7: <= 70 mA).
+    config MOTE_CSPOT
+        bool "Spotify Connect (cspot) - build flag (R6.3)"
+        default n
+        help
+            STUB now. Turn on only after the PC cspot test (week of 16 Jan) passes.
+            cspot licence must be checked before it is linked (R7.4).
+endmenu
