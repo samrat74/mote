@@ -1,0 +1,289 @@
+"""Mote case P2: shared layout, board outline and packer check.
+
+All sizes in mm. Coordinates: "cavity" frame, origin at the inside lower-left
+corner of the case cavity, seen from the FRONT (x right, y up, wheel at the
+bottom, OLED at the top). Board frame = cavity frame minus BOARD_INSET.
+Part sizes come from knowledge/claude/pocket-gadget-v9-research.md (est where
+marked). Run:  python layout.py   -> board_outline.json/.dxf + packer report.
+"""
+import json, math, sys
+from shapely.geometry import box, Point, Polygon
+from shapely.ops import unary_union
+
+# ---------------------------------------------------------------- cavity
+CAV_W, CAV_L = 47.0, 72.4          # inside size (V10 length; +2 mm width for the antenna strip, CR-4 cell)
+BOARD_INSET = 0.2                   # board-to-wall gap each side
+SCREW_OFF = 1.9                     # screw centre from cavity corner (x and y)
+BOSS_R = 1.7                        # corner boss radius (M1.4)
+BOSS_CLEAR = 0.3                    # gap boss -> board / cell
+
+SCREWS = [(SCREW_OFF, SCREW_OFF), (CAV_W - SCREW_OFF, SCREW_OFF),
+          (SCREW_OFF, CAV_L - SCREW_OFF), (CAV_W - SCREW_OFF, CAV_L - SCREW_OFF)]
+
+# ---------------------------------------------------------------- z stack (per variant)
+VARIANTS = {
+    # side wall incl. seal flange, front/back wall, O-ring cord, corner radius
+    "A1_PETG": dict(wall=3.6, front=1.2, back=1.6, cord=1.5, r_out=4.0,
+                    hole="heat-set insert M1.4, hole 2.0 x 3.0 deep",
+                    note="Bambu A1, PETG translucent, 0.12-0.16 mm layers, 4+ perimeters, walls n x 0.42 mm"),
+    "SLA_sealed": dict(wall=2.5, front=1.0, back=1.0, cord=1.0, r_out=3.5,
+                       hole="tap M1.4 into resin, hole 1.15",
+                       note="SLA resin (tough/clear), sealed prototype"),
+    "CNC_final": dict(wall=2.5, front=1.0, back=1.0, cord=1.0, r_out=3.5,
+                      hole="tap M1.4, hole 1.1 (or insert)",
+                      note="CNC plastic (PC or PMMA smoke), may never be made"),
+}
+CELL_T = 6.5        # 603450 cell slot (6.0 mm + 0.5 swelling), P1 CR-4
+GAP_CELL = 0.2      # cell top -> parts under the board
+PARTS_ZONE = 3.6    # board-back parts that sit over the cell (module 3.1, speaker 3.5 not over cell)
+PCB_T = 1.0         # 4-layer 1.0 mm FR-4 (mid-mount USB-C)
+GAP_OLED = 0.05
+OLED_T = 1.95       # OLED assembled max (ER-OLED015-1C second source)
+
+def zstack(v):
+    p = VARIANTS[v]
+    z_pcb_back = p["back"] + CELL_T + GAP_CELL + PARTS_ZONE
+    z_pcb_front = z_pcb_back + PCB_T
+    z_front_in = z_pcb_front + GAP_OLED + OLED_T
+    T = z_front_in + p["front"]
+    return dict(z_pcb_back=z_pcb_back, z_pcb_front=z_pcb_front,
+                z_front_in=z_front_in, T=T)
+
+# ---------------------------------------------------------------- parts (cavity frame)
+# side: F = board front, B = board back, L = on the back lid. h = height from its face.
+OLED = dict(x0=6.6, y0=37.6, w=33.8, l=34.0)               # 4DOLED-282815 / ER-OLED015-1C
+ACTIVE = 26.86
+OLED_C = (OLED["x0"] + OLED["w"] / 2, OLED["y0"] + OLED["l"] / 2)
+WHEEL_C, WHEEL_D, CKEY_D = (23.5, 18.5), 34.0, 11.0
+
+# Stack: the cell lies on the back lid; small board-back parts sit OVER the cell
+# (PARTS_ZONE). Tall or open parts (speaker, microSD under the hatch) sit in the
+# bottom band (y < 18), where there is no cell.
+PARTS = {
+ # name: (x0, y0, w, l, side, h, metal)   side B = board back, F = board front, L = on the lid
+ "module_ESP32S3_WROOM1": (21.5, 50.0, 25.5, 18.0, "B", 3.1, True),   # sideways, antenna at the right wall
+ "antenna_zone":          (40.5, 50.0, 6.5, 18.0, "B", 3.1, False),
+ "oled_fpc_connector":    (15.0, 32.0, 18.0, 4.0, "B", 1.2, True),
+ "microSD_hinge_DM3CS":   (7.4, 2.4, 14.5, 13.6, "B", 1.9, True),     # under the hatch (envelope est)
+ "usbc_UJ20_67_midmount": (39.55, 30.0, 7.45, 11.74, "B", 1.45, True),# right wall
+ "jack_SJ3552B_67":       (33.0, 20.5, 14.0, 6.0, "B", 2.65, True),   # right wall, axis along x
+ "speaker_1511":          (25.5, 3.0, 15.0, 11.0, "B", 3.5, True),    # bottom band, lid grille
+ "LRA_VG0832012":         (8.0, 22.0, 8.0, 8.0, "B", 3.25, True),
+ "side_key_1":            (0.2, 41.0, 3.5, 6.0, "B", 3.5, True),
+ "side_key_2":            (0.2, 50.0, 3.5, 6.0, "B", 3.5, True),
+ "side_key_3":            (0.2, 59.0, 3.5, 6.0, "B", 3.5, True),
+ "cell_603450":           (4.0, 18.1, 35.0, 54.0, "L", CELL_T, True),
+ "light_sensor_LTR303":   (41.4, 44.0, 2.0, 2.0, "F", 0.7, False),
+}
+CELL = "cell_603450"
+FPC_SLOT = (15.0, 36.0, 18.0, 1.2)            # board slot, FPC from OLED bottom edge to back
+USB_NOTCH = (40.5, 29.9, 6.5, 11.94)          # right-edge notch for mid-mount (P4 refines)
+JACK_NOTCH = (34.0, 20.4, 13.0, 6.2)
+HATCH = dict(c=(14.65, 9.15), w=15.5, l=12.5, ledge=2.0, frame_h=1.4, hatch_t=1.2,
+             screw_dx=-(7.75 + 3.0))         # one screw at the -x end, hook tab at the +x end
+
+# chips that still need board area (back side), w x l incl. own passives (est)
+CHIPS = {"TLV320DAC3100 + passives": 8 * 8, "AT42QT2120 TSSOP-20 + passives": 9 * 9,
+         "BQ25186 + passives": 4 * 3.5, "MAX17260 TDFN + sense R": 4 * 3,
+         "TPS61046 + 10 uH": 5 * 4, "3.3 V buck + L": 6 * 5, "DRV2605L VSSOP-10": 5 * 4,
+         "codec AVDD LDO": 3 * 3, "PDM mic 3.5x2.65": 3.5 * 2.65,
+         "Tag-Connect TC2030 pads": 9 * 4, "ESD (USB, jack)": 4 * 3}
+ROUTING_FACTOR = 1.5   # chip area x this = area needed (est)
+
+# known cells: name -> (t, w, l incl. PCM, mAh)  (dimensions from seller pages, est)
+CELLS = {"603450 (P1 choice, 1,200 mAh), 6.0 x 34 x 50 + PCM": (6.0, 34.0, 53.0, 1200),
+         "103040 (1,200 mAh) 10 x 30 x 43": (10.0, 30.0, 43.0, 1200)}
+
+def rect(x0, y0, w, l):
+    return box(x0, y0, x0 + w, y0 + l)
+
+def boss_shapes(clear=0.0):
+    return [Point(s).buffer(BOSS_R + clear, 32) for s in SCREWS]
+
+# ---------------------------------------------------------------- board outline
+def board_outline():
+    b = rect(BOARD_INSET, BOARD_INSET, CAV_W - 2 * BOARD_INSET, CAV_L - 2 * BOARD_INSET)
+    cuts = boss_shapes(BOSS_CLEAR) + [rect(*PARTS["antenna_zone"][:4]).buffer(0.0),
+                                      rect(*USB_NOTCH), rect(*JACK_NOTCH)]
+    # antenna cut: open to the left edge
+    a = PARTS["antenna_zone"]                       # open to the right edge
+    cuts[4] = rect(a[0], a[1], CAV_W - a[0] + 1, a[3])
+    cuts[5] = rect(USB_NOTCH[0], USB_NOTCH[1], CAV_W - USB_NOTCH[0] + 1, USB_NOTCH[3])
+    cuts[6] = rect(JACK_NOTCH[0], JACK_NOTCH[1], CAV_W - JACK_NOTCH[0] + 1, JACK_NOTCH[3])
+    b = b.difference(unary_union(cuts))
+    b = b.difference(rect(*FPC_SLOT))
+    if b.geom_type == "MultiPolygon":          # drop corner slivers outside the bosses
+        b = max(b.geoms, key=lambda g: g.area)
+    return b
+
+def to_board(coords):
+    return [[round(x - BOARD_INSET, 3), round(y - BOARD_INSET, 3)] for x, y in coords]
+
+def write_outline(folder="."):
+    b = board_outline()
+    keep = {}
+    for k in PARTS:
+        x0, y0, w, l, side, h, metal = PARTS[k]
+        keep[k] = dict(side=side, rect=[round(x0 - BOARD_INSET, 3), round(y0 - BOARD_INSET, 3), w, l],
+                       max_height=h)
+    keep["antenna_zone"]["rule"] = ("Board cut away under the module antenna. No copper, no parts. "
+                                    "Keep metal as far as possible (target 15 mm; see packer report).")
+    keep[CELL]["rule"] = (f"Cell lies on the back lid. Board-back parts over the cell area: max "
+                          f"{PARTS_ZONE - 0.2:.1f} mm tall. Board NTC RT1 touches the cell (CR-8).")
+    keep["bottom_band"] = dict(side="B", rect=[0.0, 0.0, CAV_W - 2 * BOARD_INSET, round(PARTS[CELL][1] - BOARD_INSET, 3)],
+                               rule="No cell here: tall parts allowed (speaker, microSD under hatch).")
+    keep["screw_bosses"] = [dict(centre=to_board([s])[0], keepout_radius=BOSS_R + BOSS_CLEAR) for s in SCREWS]
+    hx, hy = HATCH["c"]
+    keep["microSD_hatch_opening"] = dict(side="L", rect=[round(hx - HATCH["w"] / 2 - BOARD_INSET, 3),
+                                         round(hy - HATCH["l"] / 2 - BOARD_INSET, 3), HATCH["w"], HATCH["l"]],
+                                         rule="Lid opening above the socket. Board-back parts here must be < 2 mm tall.")
+    keep["wheel"] = dict(side="F", centre=to_board([WHEEL_C])[0], diameter=WHEEL_D,
+                         centre_key_diameter=CKEY_D,
+                         rule="Front copper = electrodes only (3-ch interpolated, AT42QT2120). "
+                              "Snap dome for the centre key at the centre. Board front bonded to the front wall.")
+    keep["oled_panel"] = dict(side="F", rect=[OLED["x0"] - BOARD_INSET, OLED["y0"] - BOARD_INSET,
+                              OLED["w"], OLED["l"]], active=ACTIVE,
+                              rule="No front parts. FPC leaves the panel bottom edge through fpc_slot.")
+    out = dict(
+        units="mm", origin="board lower-left, seen from the FRONT (x right, y up; wheel at bottom)",
+        thickness=PCB_T, layers=4, material="FR-4",
+        board_size=[CAV_W - 2 * BOARD_INSET, CAV_L - 2 * BOARD_INSET],
+        cavity_offset=[BOARD_INSET, BOARD_INSET],
+        outline=to_board(list(b.exterior.coords)),
+        holes=[to_board(list(i.coords)) for i in b.interiors],
+        notes=["Single-sided assembly: all parts on the BACK side (JLCPCB single side), "
+               "except OLED (not soldered), wheel electrodes and the light sensor (front).",
+               "Generated by 02-case/layout.py. Change values there and re-run; do not edit by hand."],
+        keepouts=keep, source="P2 case CAD, 10 Dec 2026, first pass (est)")
+    with open(f"{folder}/board_outline.json", "w") as f:
+        json.dump(out, f, indent=1)
+    import ezdxf
+    doc = ezdxf.new("R2010")
+    msp = doc.modelspace()
+    for lay in ("Edge.Cuts", "KEEPOUT_BACK", "KEEPOUT_FRONT", "SCREWS"):
+        doc.layers.add(lay)
+    msp.add_lwpolyline(out["outline"], close=True, dxfattribs={"layer": "Edge.Cuts"})
+    for h in out["holes"]:
+        msp.add_lwpolyline(h, close=True, dxfattribs={"layer": "Edge.Cuts"})
+    for k, v in keep.items():
+        if isinstance(v, dict) and "rect" in v:
+            x, y, w, l = v["rect"]
+            lay = "KEEPOUT_FRONT" if v["side"] == "F" else "KEEPOUT_BACK"
+            msp.add_lwpolyline([(x, y), (x + w, y), (x + w, y + l), (x, y + l)], close=True,
+                               dxfattribs={"layer": lay})
+            msp.add_text(k, dxfattribs={"layer": lay, "height": 0.8}).set_placement((x + 0.3, y + 0.3))
+    c = keep["wheel"]["centre"]
+    msp.add_circle(c, WHEEL_D / 2, dxfattribs={"layer": "KEEPOUT_FRONT"})
+    msp.add_circle(c, CKEY_D / 2, dxfattribs={"layer": "KEEPOUT_FRONT"})
+    for s in keep["screw_bosses"]:
+        msp.add_circle(s["centre"], s["keepout_radius"], dxfattribs={"layer": "SCREWS"})
+    doc.saveas(f"{folder}/board_outline.dxf")
+    return out
+
+# ---------------------------------------------------------------- packer check
+def packer(variant="CNC_final"):
+    z = zstack(variant)
+    depth_back = z["z_pcb_back"] - VARIANTS[variant]["back"]   # board back -> lid
+    rep, faults = [], []
+    cav = rect(0, 0, CAV_W, CAV_L)
+    bosses = unary_union(boss_shapes(BOSS_CLEAR))
+    back = {k: v for k, v in PARTS.items() if v[4] == "B" and k != "antenna_zone"}
+    cell = rect(*PARTS[CELL][:4])
+    # 1. inside cavity, clear of bosses
+    for k, v in PARTS.items():
+        r = rect(*v[:4])
+        if not cav.buffer(1e-6).contains(r):
+            faults.append(f"{k} is outside the cavity")
+        if r.intersection(bosses).area > 1e-6:
+            faults.append(f"{k} hits a screw boss")
+    # 2. board-back overlaps
+    names = list(back)
+    for i, a in enumerate(names):
+        for b2 in names[i + 1:]:
+            ov = rect(*back[a][:4]).intersection(rect(*back[b2][:4])).area
+            if ov > 1e-6:
+                faults.append(f"overlap {a} / {b2}: {ov:.1f} mm2")
+    # 3. heights: over the cell -> PARTS_ZONE; bottom band -> full depth minus hatch frame
+    hx, hy = HATCH["c"]
+    frame = rect(hx - HATCH["w"] / 2 - HATCH["ledge"] - 0.4, hy - HATCH["l"] / 2 - HATCH["ledge"] - 0.4,
+                 HATCH["w"] + 2 * HATCH["ledge"] + 0.8, HATCH["l"] + 2 * HATCH["ledge"] + 0.8)
+    frame = frame.union(Point(hx + HATCH["screw_dx"], hy).buffer(1.6))
+    if frame.intersection(cell).area > 1e-6:
+        faults.append("hatch frame or screw boss under the cell")
+    if CELL_T + GAP_CELL + PARTS_ZONE > depth_back + 1e-6:
+        faults.append("stack too deep")
+    for k, v in back.items():
+        r = rect(*v[:4])
+        if r.intersection(cell).area > 1e-6:
+            if v[5] > PARTS_ZONE - 0.2 + 1e-6:
+                faults.append(f"{k} over the cell is too tall ({v[5]} > {PARTS_ZONE - 0.2:.1f})")
+        else:
+            extra = HATCH["frame_h"] if r.intersects(frame) else 0.0
+            if v[5] + extra > depth_back:
+                faults.append(f"{k} too tall ({v[5]} + {extra} > {depth_back:.2f})")
+    spk = rect(*PARTS["speaker_1511"][:4])
+    if spk.intersection(cell).area > 1e-6 or spk.intersects(frame):
+        faults.append("speaker grille area blocked (cell or hatch)")
+    # 4. front: OLED vs wheel, light sensor
+    oled = rect(OLED["x0"], OLED["y0"], OLED["w"], OLED["l"])
+    wheel = Point(WHEEL_C).buffer(WHEEL_D / 2 + 0.5)
+    if oled.intersects(wheel):
+        faults.append("OLED panel hits the wheel")
+    if rect(*FPC_SLOT).intersects(Point(WHEEL_C).buffer(WHEEL_D / 2)):
+        faults.append("FPC slot inside the wheel electrodes")
+    # 5. antenna distances to metal
+    ant = rect(*PARTS["antenna_zone"][:4])
+    rep.append("Antenna zone to metal parts (target 15 mm, R2.6):")
+    for k, v in back.items():
+        if v[6] and k != "module_ESP32S3_WROOM1":
+            pass
+    for k, v in list(back.items()) + [(CELL, PARTS[CELL])]:
+        if v[6] and k != "module_ESP32S3_WROOM1":
+            d = ant.distance(rect(*v[:4]))
+            if d < 15:
+                rep.append(f"  {k}: {d:.1f} mm  {'(< 5 mm)' if d < 5 else ''}")
+            if d < 5:
+                faults.append(f"antenna only {d:.1f} mm from {k} (R2.6 wants 15 mm; RF risk, P4/P6 to judge)")
+    # 6. free area for chips (board back, not under the cell, not in notches/antenna)
+    used = unary_union([rect(*v[:4]) for k, v in back.items()] + [rect(*PARTS["antenna_zone"][:4]), frame])
+    free = board_outline().difference(used).difference(bosses)
+    free_big = [g for g in getattr(free, "geoms", [free]) if g.area > 6]
+    free_a = sum(g.area for g in free_big)
+    need = sum(CHIPS.values()) * ROUTING_FACTOR
+    rep.append(f"Free board-back area (pieces > 6 mm2): {free_a:.0f} mm2; chips need "
+               f"{sum(CHIPS.values()):.0f} x {ROUTING_FACTOR} = {need:.0f} mm2 (est)")
+    if need > free_a:
+        faults.append(f"chip area short by {need - free_a:.0f} mm2 (est) -> P1/P4 must shrink or move parts")
+    # 7. cells
+    cw, cl = PARTS[CELL][2], PARTS[CELL][3]
+    rep.append(f"Cell slot: {cw} x {cl} x {CELL_T} mm (x, y, t, incl. PCM and swelling)")
+    for n, (t, w, l, mah) in CELLS.items():
+        ok = t <= CELL_T and ((w <= cw and l <= cl) or (l <= cw and w <= cl))
+        rep.append(f"  {n}: {t} x {w} x {l} -> {'FITS' if ok else 'does NOT fit'}")
+    # 8. z stack
+    rep.append(f"Z stack {variant}: back {VARIANTS[variant]['back']} + cell {CELL_T} + gap {GAP_CELL} + "
+               f"parts zone {PARTS_ZONE} + "
+               f"PCB {PCB_T} + gap {GAP_OLED} + OLED {OLED_T} + front {VARIANTS[variant]['front']} "
+               f"= {z['T']:.2f} mm")
+    wb = z["z_front_in"] - z["z_pcb_front"] + VARIANTS[variant]["front"]
+    rep.append(f"Solid wall over the wheel electrodes: {wb:.2f} mm (AT42QT2120 note: <= 3 mm)")
+    if wb > 3.0 + 1e-6:
+        faults.append(f"wheel wall {wb:.2f} mm > 3 mm (touch test must prove it)")
+    return rep, faults, z
+
+if __name__ == "__main__":
+    folder = sys.argv[1] if len(sys.argv) > 1 else "."
+    write_outline(folder)
+    lines = []
+    for v in VARIANTS:
+        p = VARIANTS[v]
+        rep, faults, z = packer(v)
+        W, L = CAV_W + 2 * p["wall"], CAV_L + 2 * p["wall"]
+        lines += [f"== {v}: outer {W:.1f} x {L:.1f} x {z['T']:.2f} mm, "
+                  f"{W * L * z['T'] / 1000:.1f} cm3 (box, est)"] + rep
+        lines += ["FAULTS:"] + [f"  - {f}" for f in faults] if faults else ["FAULTS: none"]
+        lines.append("")
+    txt = "\n".join(lines)
+    print(txt)
+    with open(f"{folder}/packer-report.txt", "w") as f:
+        f.write("Mote P2 packer check (layout.py). All values est.\n\n" + txt)

@@ -1,0 +1,151 @@
+"""Mote case P2: parametric CadQuery model. Concept. Designed for IP67, not yet tested.
+
+python case.py [out_folder]  ->  per variant: <v>_front_tub, <v>_back_lid, <v>_hatch,
+<v>_assembly (.step), STL parts, and PNG views (render.py).
+Frame: cavity frame of layout.py (x, y) and z = 0 at the outer BACK face, z+ to the front.
+"""
+import sys, os
+import cadquery as cq
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import layout as L
+
+R_CAV = 1.5           # cavity corner radius (inside)
+PAD_H = 1.0           # lid corner pads (screw head room)
+LENS = 31.0           # OLED lens (0.5 mm PC) recess size
+APERTURE = 28.0       # OLED window opening (active 26.86)
+SKIN_CKEY = 0.8       # flexible skin over the centre-key dome
+SKIN_ALS = 0.4        # thin skin over the light sensor
+GROOVE = {1.0: (1.35, 0.75), 1.5: (2.0, 1.1)}   # cord -> groove width, depth
+
+def slab(w, l, r, z0, h, cx, cy):
+    s = cq.Workplane("XY").workplane(offset=z0).center(cx, cy).rect(w, l).extrude(h)
+    return s.edges("|Z").fillet(min(r, w / 2 - 0.01, l / 2 - 0.01)) if r > 0 else s
+
+def cyl(x, y, z0, h, d):
+    return cq.Workplane("XY").workplane(offset=z0).center(x, y).circle(d / 2).extrude(h)
+
+def box3(x0, y0, z0, w, l, h):
+    return cq.Workplane("XY").box(w, l, h, centered=False).translate((x0, y0, z0))
+
+def build(v):
+    p = L.VARIANTS[v]
+    z = L.zstack(v)
+    W, Lg, wall, T = L.CAV_W, L.CAV_L, p["wall"], z["T"]
+    cx, cy = W / 2, Lg / 2
+    ow, ol = W + 2 * wall, Lg + 2 * wall
+    back, front = p["back"], p["front"]
+    a1 = v.startswith("A1")
+
+    # ------------------------------------------------ front tub
+    tub = slab(ow, ol, p["r_out"], back, T - back, cx, cy)
+    tub = tub.cut(slab(W, Lg, R_CAV, back - 0.01, z["z_front_in"] - back + 0.01, cx, cy))
+    # corner bosses (from the lid pads up to the front wall) with screw holes
+    hole_d, hole_h = (2.0, 3.0) if a1 else (1.1, 4.0)
+    for (sx, sy) in L.SCREWS:
+        tub = tub.union(cyl(sx, sy, back + PAD_H, z["z_front_in"] - back - PAD_H + 0.01, 2 * L.BOSS_R))
+        tub = tub.cut(cyl(sx, sy, back + PAD_H - 0.01, hole_h, hole_d))
+    # solid block over the wheel (front wall to board front) + centre-key flex pocket and nub
+    wx, wy = L.WHEEL_C
+    tub = tub.union(cyl(wx, wy, z["z_pcb_front"], z["z_front_in"] - z["z_pcb_front"] + 0.01, L.WHEEL_D + 1.0))
+    tub = tub.cut(cyl(wx, wy, z["z_pcb_front"] - 0.01, T - SKIN_CKEY - z["z_pcb_front"] + 0.01, L.CKEY_D))
+    nub_bot = z["z_pcb_front"] + 0.6 + 0.1        # snap dome 0.6 mm + 0.1 gap
+    tub = tub.union(cyl(wx, wy, nub_bot, T - SKIN_CKEY - nub_bot + 0.01, 1.5))
+    # wheel touch ring: 0.3 mm shallow recess on the outside (finger guide)
+    ring = cyl(wx, wy, T - 0.3, 0.31, L.WHEEL_D).cut(cyl(wx, wy, T - 0.31, 0.33, L.CKEY_D + 3.0))
+    tub = tub.cut(ring)
+    # OLED window: aperture + lens recess
+    ox, oy = L.OLED_C
+    tub = tub.cut(slab(APERTURE, APERTURE, 1.0, z["z_front_in"] - 0.01, front + 0.02, ox, oy))
+    lens_d = 0.6 if a1 else 0.5
+    tub = tub.cut(slab(LENS, LENS, 1.5, T - lens_d, lens_d + 0.01, ox, oy))
+    # light sensor thin skin
+    sx0, sy0, sw, sl = L.PARTS["light_sensor_LTR303"][:4]
+    tub = tub.cut(cyl(sx0 + sw / 2, sy0 + sl / 2, z["z_front_in"] - 0.01, front - SKIN_ALS + 0.01, 2.2))
+    # seal groove in the rim face (z = back), centred in the rim
+    gw, gd = GROOVE[p["cord"]]
+    gc = wall / 2
+    outer_g = slab(W + 2 * (gc + gw / 2), Lg + 2 * (gc + gw / 2), R_CAV + gc + gw / 2, back - 0.01, gd + 0.01, cx, cy)
+    inner_g = slab(W + 2 * (gc - gw / 2), Lg + 2 * (gc - gw / 2), R_CAV + gc - gw / 2, back - 0.02, gd + 0.03, cx, cy)
+    tub = tub.cut(outer_g.cut(inner_g))
+    # side keys (left wall, x < 0)
+    zk = z["z_pcb_back"] - 1.75
+    for k in ("side_key_1", "side_key_2", "side_key_3"):
+        _, y0, _, l = L.PARTS[k][:4]
+        tub = tub.cut(cq.Workplane("YZ").workplane(offset=-wall - 0.1).center(y0 + l / 2, zk)
+                      .slot2D(3.2, 2.2, 0).extrude(wall + 0.2))
+    # bottom wall (y < 0): USB-C, jack, mic port
+    # right wall (x > W): USB-C and jack; bottom wall (y < 0): mic port
+    zb = z["z_pcb_back"] + L.PCB_T / 2
+    _, uy, _, ul = L.PARTS["usbc_UJ20_67_midmount"][:4]
+    tub = tub.cut(cq.Workplane("YZ").workplane(offset=W - 0.1).center(uy + ul / 2, zb)
+                  .slot2D(9.4, 3.6, 0).extrude(wall + 0.2))
+    _, jy, _, jl = L.PARTS["jack_SJ3552B_67"][:4]
+    tub = tub.cut(cq.Workplane("YZ").workplane(offset=W - 0.1).center(jy + jl / 2, zb).circle(2.1).extrude(wall + 0.2))
+    tub = tub.cut(cq.Workplane("XZ").workplane(offset=-0.1).center(42.0, z["z_pcb_back"] - 1.5)
+                  .circle(0.5).extrude(wall + 0.2))   # mic port (Gore GAW348 inside)
+
+    # ------------------------------------------------ back lid
+    lid = slab(ow, ol, p["r_out"], 0, back, cx, cy)
+    for (sx, sy) in L.SCREWS:
+        lid = lid.union(cyl(sx, sy, back - 0.01, PAD_H + 0.01, 2 * L.BOSS_R))
+        lid = lid.cut(cyl(sx, sy, -0.01, back + PAD_H + 0.02, 1.6))      # M1.4 clearance
+        lid = lid.cut(cyl(sx, sy, -0.01, 0.5 + 0.9 + 0.01, 2.8))         # head counterbore
+        lid = lid.cut(cyl(sx, sy, -0.01, 0.5 + 0.01, 4.0))               # 0.5 mm PC cover recess
+    # microSD hatch: frame (inside), pocket (outside), opening, groove in the ledge, screw, hook slot
+    H = L.HATCH
+    hx, hy = H["c"]
+    fw, fl = H["w"] + 2 * H["ledge"] + 0.8, H["l"] + 2 * H["ledge"] + 0.8
+    lid = lid.union(slab(fw, fl, 1.5, back - 0.01, H["frame_h"] + 0.01, hx, hy))
+    lid = lid.cut(slab(H["w"], H["l"], 1.0, -0.01, back + H["frame_h"] + 0.02, hx, hy))
+    pw, pl = H["w"] + 2 * H["ledge"], H["l"] + 2 * H["ledge"]
+    lid = lid.cut(slab(pw, pl, 1.5, -0.01, H["hatch_t"] + 0.01, hx, hy))
+    gw2, gd2 = GROOVE[1.0]
+    go = slab(H["w"] + 2 * (1.0 + gw2 / 2), H["l"] + 2 * (1.0 + gw2 / 2), 1.0 + 1.0 + gw2 / 2, H["hatch_t"] - 0.01, gd2 + 0.01, hx, hy)
+    gi = slab(H["w"] + 2 * (1.0 - gw2 / 2), H["l"] + 2 * (1.0 - gw2 / 2), 1.0 + 1.0 - gw2 / 2, H["hatch_t"] - 0.02, gd2 + 0.03, hx, hy)
+    lid = lid.cut(go.cut(gi))
+    hs_x = hx + H["screw_dx"]
+    lid = lid.union(cyl(hs_x, hy, back - 0.01, H["frame_h"] + 0.01, 3.2))
+    lid = lid.cut(cyl(hs_x, hy, H["hatch_t"] - 0.01, back + H["frame_h"] - H["hatch_t"] + 0.02, 1.1))
+    lid = lid.cut(slab(3.5, pl, 0.5, -0.01, H["hatch_t"] + 0.01, hs_x, hy))  # pocket ear for the screw
+    # hook slot under the +x pocket edge
+    lid = lid.cut(box3(hx + pw / 2 - 0.01, hy - 3.0, H["hatch_t"] - 0.01, 1.2, 6.0, 0.71))
+    # speaker grille (7 holes, Gore GAW334 inside)
+    spx, spy, spw, spl = L.PARTS["speaker_1511"][:4]
+    gx, gy = spx + spw / 2, spy + spl / 2
+    pts = [(gx, gy)] + [(gx + 1.4 * __import__("math").cos(i * 1.0472), gy + 1.4 * __import__("math").sin(i * 1.0472)) for i in range(6)]
+    lid = lid.cut(cq.Workplane("XY").workplane(offset=-0.01).pushPoints(pts).circle(0.5).extrude(back + 0.02))
+    # cell locating ribs (0.8 mm tall) at the two short ends of the cell slot
+    cx0, cy0, cw, cl = L.PARTS[L.CELL][:4]
+    for yy in (cy0 - 0.8, cy0 + cl):                 # end ribs
+        if yy + 0.8 <= L.CAV_L:
+            lid = lid.union(box3(cx0 + 4, yy, back - 0.01, cw - 8, 0.8, 0.81))
+    for xx in (cx0 - 0.8, cx0 + cw):                 # side ribs
+        lid = lid.union(box3(xx, cy0 + 8, back - 0.01, 0.8, cl - 16, 0.81))
+
+    # ------------------------------------------------ hatch plate
+    hatch = slab(pw - 0.2, pl - 0.2, 1.4, 0, H["hatch_t"], hx, hy)
+    hatch = hatch.union(slab(3.3, pl - 0.2, 0.5, 0, H["hatch_t"], hs_x, hy))
+    hatch = hatch.union(box3(hx + (pw - 0.2) / 2 - 0.01, hy - 2.8, H["hatch_t"] - 0.6, 1.1, 5.6, 0.6))  # hook
+    hatch = hatch.cut(cyl(hs_x, hy, -0.01, H["hatch_t"] + 0.02, 1.6))
+    hatch = hatch.cut(cyl(hs_x, hy, -0.01, 0.6, 2.8))
+    hatch = hatch.cut(box3(hx + pw / 2 - 3.3, hy - 3, -0.01, 0.8, 6, 0.31))   # nail notch
+    return dict(front_tub=tub, back_lid=lid, hatch=hatch), (ow, ol, T)
+
+def export(out="."):
+    os.makedirs(out, exist_ok=True)
+    sizes = {}
+    for v in L.VARIANTS:
+        parts, size = build(v)
+        sizes[v] = size
+        asm = cq.Assembly(name=f"mote_{v}")
+        colours = dict(front_tub=(0.6, 0.8, 0.6, 0.6), back_lid=(0.5, 0.5, 0.5, 1), hatch=(0.3, 0.3, 0.3, 1))
+        for n, s in parts.items():
+            cq.exporters.export(s, f"{out}/{v}_{n}.stl", tolerance=0.02, angularTolerance=0.1)
+            cq.exporters.export(s, f"{out}/{v}_{n}.step")
+            asm.add(s, name=n, color=cq.Color(*colours[n]))
+        asm.save(f"{out}/{v}_assembly.step")
+        print(v, "outer %.1f x %.1f x %.2f mm" % size)
+    return sizes
+
+if __name__ == "__main__":
+    export(sys.argv[1] if len(sys.argv) > 1 else ".")

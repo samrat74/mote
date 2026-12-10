@@ -1,0 +1,9 @@
+Cell 1200 mAh, usable 1020 mAh (est)
+
+Case                           School day mAh   Left 23:00   Trip week mAh  Standby d
+S3 as planned (Rev D)            294-415        59-71   %     738-1091         35.4
+S3, tuned firmware               250-355        65-75   %     694-1027         35.4
+
+Checks against requirements.md:
+  S3 as planned (Rev D): R1.1 >=20 % left -> 59 % PASS; R1.2 trip <= 2 x usable -> 1091 vs 2040 PASS; R1.3 standby >= 12 d -> 35 d PASS
+  S3, tuned firmware: R1.1 >=20 % left -> 65 % PASS; R1.2 trip <= 2 x usable -> 1027 vs 2040 PASS; R1.3 standby >= 12 d -> 35 d PASS
