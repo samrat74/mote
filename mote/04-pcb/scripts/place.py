@@ -68,21 +68,11 @@ for ref, (val, fp) in comps.items():
         nm = padnet[ref].get(p.GetNumber())
         if nm: p.SetNet(nets[nm])
 
-# The KiCad WROOM-1 footprint has a 48 x 41 mm antenna rule area. The 02-case outline already cuts the
-# board away under the antenna, so P4 removes that rule area and uses the module body (25.5 x 18) instead.
-for z in list(fps["U1"].Zones()): fps["U1"].Remove(z)
-for g in list(fps["U1"].GraphicalItems()):
-    if g.GetLayer() in (pcbnew.F_CrtYd, pcbnew.B_CrtYd): fps["U1"].Remove(g)
-r_ = pcbnew.FP_SHAPE(fps["U1"]); r_.SetShape(pcbnew.SHAPE_T_RECT); r_.SetLayer(pcbnew.F_CrtYd); r_.SetWidth(mm(0.05))
-r_.SetStart0(pcbnew.VECTOR2I(mm(-9.25), mm(-12.95))); r_.SetEnd0(pcbnew.VECTOR2I(mm(9.25), mm(12.95))); fps["U1"].Add(r_)
+# U1 = ESP32-S3-WROOM-1U (Samrat, 10 Dec 23:37). Body 18 x 19.2, u.FL at one end. The u.FL end points to
+# +x (right wall); the coax goes down to the FPC antenna on the bottom wall (P2 places it).
 def bbox(m):
     """front-view bbox (x0, y0, x1, y1) in mm of the courtyard (module: body from its pads, antenna to +x)."""
     ref = m.GetReference()
-    if ref == "U1":
-        xs = [pcbnew.ToMM(p.GetPosition().x) - OX for p in m.Pads()]
-        ys = [OY + H - pcbnew.ToMM(p.GetPosition().y) for p in m.Pads()]
-        cy = (min(ys) + max(ys)) / 2; x0 = min(xs) - 0.6
-        return (x0, cy - 9.25, x0 + 25.75, cy + 9.25)
     m.BuildCourtyardCaches()
     lay = pcbnew.B_CrtYd if m.IsFlipped() else pcbnew.F_CrtYd
     cy_ = m.GetCourtyard(lay)
@@ -98,12 +88,13 @@ def put(ref, x, y, rot=0, back=True):
 def centre(r): x, y, w, h = r; return x + w / 2, y + h / 2
 
 # fixed parts (from 02-case keepouts)
-cx, cy = centre(K["module_ESP32S3_WROOM1"]["rect"])
-for rot in (0, 90, 180, 270):                  # antenna (side without pads) must point to +x
+cx, cy = 30.7, 59.2                         # body x 21.1-40.3 (inside the old antenna cut), y 49.6-68.8
+for rot in (0, 90, 180, 270):                  # u.FL end (fewer pads) must point to +x
     put("U1", cx, cy, rot)
-    px = sum(pcbnew.ToMM(p.GetPosition().x) for p in fps["U1"].Pads()) / fps["U1"].GetPadCount() - OX
-    py = OY + H - sum(pcbnew.ToMM(p.GetPosition().y) for p in fps["U1"].Pads()) / fps["U1"].GetPadCount()
-    if px < cx - 2 and abs(py - cy) < 2: break
+    pads = [p for p in fps["U1"].Pads() if p.GetNumber().isdigit() and int(p.GetNumber()) <= 40]
+    px = sum(pcbnew.ToMM(p.GetPosition().x) for p in pads) / len(pads) - OX
+    py = OY + H - sum(pcbnew.ToMM(p.GetPosition().y) for p in pads) / len(pads)
+    if px < cx - 0.3 and abs(py - cy) < 0.3: break
 FIX = {  # ref: (x, y, rot, back)
     "J1": (*centre(K["usbc_UJ20_67_midmount"]["rect"]), 270, True),
     "J3": (*centre(K["jack_SJ3552B_67"]["rect"]), 180, True),

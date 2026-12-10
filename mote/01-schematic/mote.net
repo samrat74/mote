@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "mote_skidl.py")
-    (date "12/10/2026 11:22 PM")
+    (date "12/10/2026 11:39 PM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -3264,18 +3264,18 @@
       (tstamps "9850fe91-cf09-54be-87a9-d3a0cc96fc3e"))
     (comp
       (ref "U1")
-      (value "ESP32-S3-WROOM-1-N16R8")
+      (value "ESP32-S3-WROOM-1U-N16R8")
       (description "")
-      (footprint "RF_Module:ESP32-S3-WROOM-1")
+      (footprint "RF_Module:ESP32-S3-WROOM-1U")
       (fields
         (field
-          (name "MPN") "ESP32-S3-WROOM-1-N16R8")
+          (name "MPN") "ESP32-S3-WROOM-1U-N16R8")
         (field
-          (name "LCSC") "C2913202")
+          (name "LCSC") "C3013946")
         (field
           (name "Description"))
         (field
-          (name "Footprint") "RF_Module:ESP32-S3-WROOM-1")
+          (name "Footprint") "RF_Module:ESP32-S3-WROOM-1U")
         (field
           (name "Datasheet"))
         (field
@@ -3284,7 +3284,7 @@
           (name "SKiDL Line") "mote_skidl.py:21"))
       (libsource
         (lib "NO_LIB")
-        (part "ESP32-S3-WROOM-1"))
+        (part "ESP32-S3-WROOM-1U"))
       (sheetpath
         (names "/")
         (tstamps "/"))

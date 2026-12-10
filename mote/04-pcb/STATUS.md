@@ -1,4 +1,16 @@
-# P4 status (10 Dec 2026, about 00:10 GMT 11 Dec)
+# P4 status: PAUSED by Samrat (10 Dec 2026, 23:40 GMT)
+
+Read this first. The work stopped before routing. The full plan to continue is in section "Plan to continue" at the end.
+
+## Changes after the first pass (10 Dec, 23:37-23:40)
+- **Antenna decision (Samrat, 23:37): ESP32-S3-WROOM-1U-N16R8 (LCSC C3013946) + FPC antenna (Molex 1461530050, in P1 bom.csv) on the bottom wall.** U1 changed in `01-schematic/mote_skidl.py` and `mote.net` (re-made, 127 parts, 90 nets, 0 errors). Footprint `RF_Module:ESP32-S3-WROOM-1U` is in the KiCad library (checked). Same 40 edge pads as WROOM-1.
+- `scripts/place.py` places the 1U body at x 21.1-40.3, y 49.6-68.8, u.FL end to +x. It uses the KiCad courtyard of the 1U (no antenna rule area).
+- `scripts/prep_route.py` (new, not yet used for a real route): In1 GND plane (solid, hatched under the wheel), F.Cu no-track area over the wheel, Power and USB classes written into the DSN, In1 marked as a plane for Freerouting.
+- Wheel electrodes: solder mask now covers them (F.Cu only).
+- **P2 rev 3 outline (23:40) is NOT yet in the placement.** The antenna cut-away is gone; new keep-outs `uFL_plug_clearance` (x 38.5-40.9, y 56.8-61.2) and `coax_route`; speaker now y 6.6-17.6; cell edge x 38.3. `place.py` still reads the key `antenna_zone` and fails on rev 3: remove that key from BLOCK and add the new keep-outs.
+- `out/mote.kicad_pcb` and `out/place.png` are from the rev 2 outline with the old WROOM-1. Re-run `place.py` first.
+
+## First-pass record (10 Dec 2026)
 
 Planned hardware. Not yet built. All sizes are est unless a data sheet is named.
 
@@ -36,3 +48,43 @@ Planned hardware. Not yet built. All sizes are est unless a data sheet is named.
 - The est footprints (list above), against vendor drawings.
 - The new netlist (BQ25186, jack, microSD detect).
 - USB 90 ohm pair: on JLC 1.0 mm 4-layer, about 0.25 mm track / 0.2 mm gap on F/B over In1 GND (est; use the JLCPCB impedance tool).
+
+## Plan to continue (routing and checks)
+
+Research (10 Dec 2026, sources: JLCPCB "Can PCB autorouters deliver production-ready designs?" Sep 2026; goforfab "Using Freerouting with KiCad" Jul 2026; Gerber3D AI-autorouting comparison Dec 2026; ProtoFlow review guide 2026). All say the same: **rules first, hand-route the critical nets and lock them, autoroute only the rest, then review every net. A clean DRC only proves the router obeyed the rules.**
+
+### A. Set-up (about 15 min, est)
+1. Update `place.py` to P2 rev 3 (`board_outline.json`): new keep-outs, speaker y 6.6-17.6, u.FL plug area free of parts. Re-run `gen_footprints.py`, `place.py`. Placement DRC: 0 overlaps except the known est-land items.
+2. Check the u.FL end of U1 points to +x (plug inside x 38.5-40.9, y 56.8-61.2) on the image.
+3. Rules (JLCPCB 4-layer, with margin): track/clearance 0.1/0.1 mm min; default 0.15 mm; Power class 0.3 mm (VBUS, SYS, VBAT, +3V3, GND, SPK_P/M, +13V_OLED, BOOST_SW, BUCK_SW, AVDD_3V3, +1V8_CODEC); vias 0.4/0.2 (power 0.5/0.25); no via in pad; copper to edge 0.3 mm. Stack-up JLC04101H-7628 (est): use the JLCPCB impedance tool for the USB pair (about 0.25 track / 0.2 gap on B.Cu over In1, est).
+4. Layers: F.Cu signals outside the wheel only; In1 solid GND (hatched under the wheel only); In2 signals + 3V3 pour after routing; B.Cu parts + signals + GND pour.
+
+### B. Hand-route by script, then lock (about 40 min, est)
+Route these with pcbnew Python (PCB_TRACK/PCB_VIA), mark them locked, so Freerouting keeps them:
+1. Buck TPS62840: SW node to L1 and the input cap loop as short as possible on B.Cu; FB/VSET short; GND to In1 with 2+ vias at the cap.
+2. Boost TPS61046: same rules for SW, L2, diode/output cap; FB divider at the chip; +13V to J4 pin 2 at 0.3 mm.
+3. Charger BQ25186: IN, SYS, BAT at 0.3 mm with caps at the pins (TI layout 9.1); NTC ground near pin 5.
+4. USB: J1 -> U2 (ESD at the connector) -> U1 pins 13/14 as a pair, same layer, no layer change if possible, In1 solid below; length difference < 0.15 mm.
+5. I2S (BCLK, WS, DOUT) and OLED SPI: short, on B.Cu or In2 with In1 below; no crossing of plane gaps.
+6. Codec analog: AVDD, HPL/HPR, SPK_P/M away from the buck and boost; AVSS/thermal pad to In1 under the codec only (one return region; no split plane, per TI layout note).
+7. Wheel: electrode vias to U12 KEY0-2, each trace short and the same layer (In2), with series resistors at U12 if P1 adds them.
+
+### C. Autoroute the rest (about 20 min run, est)
+`prep_route.py` -> `mote.dsn` -> `java -jar freerouting-2.1.0.jar -de mote.dsn -do mote.ses -mp 60 -mt 4 --gui.enabled=false` -> `pcbnew.ImportSpecctraSES`. Freerouting 2.1.0 jar downloads from github.com releases (works from the cloud); its telemetry host is blocked (harmless).
+
+### D. Checks before "done" (Samrat asked: check it works)
+1. Refill all zones, then DRC (`pcbnew.WriteDRCReport`) with the JLCPCB rules: **0 errors, 0 unconnected**; read every warning.
+2. Netlist against board: script compares every pad net in the board with `mote.net` (all 127 parts, 90 nets).
+3. In1 view: plane nearly solid; no via rows that cut it into strips; no slot under USB, I2S, SPI.
+4. Power: track width vs current (IPC-2152 calculator; SYS 1 A, VBUS 1 A, speaker 0.5 A); via count on power nets.
+5. Via count per signal net (flag > 2 layer changes); USB pair length match; I2S/SPI lengths.
+6. Antenna/RF: no copper or parts in the u.FL plug area; coax path free (P2 `coax_route`).
+7. Touch wheel: no F.Cu tracks in the wheel; In1 hatched below; KEY traces < about 30 mm (est) and away from switching nodes.
+8. Fit: board + part heights against P2 rev 3 (`layout.py` envelopes); parts over the cell < 3.4 mm.
+9. Outputs: Gerbers + drill (zip), JLCPCB BOM and CPL files, STEP, PNG of each copper layer. Open the Gerbers in a viewer (gerbv) to look.
+10. Write the result in this file; push to branch `claude/project-thread-nfpi9f`; P6 does the independent check.
+
+### Open items that are not routing
+- est footprints (USB-C, jack, microSD, TPS62840 DLC, KSC3, KMR7) need vendor drawings (P6).
+- CR-P4-4 side keys and centre dome; CR-P4-6 firmware detect polarity.
+- P2 rev 3: FPC antenna is 2.1 mm from the microSD socket (P2/P6 to judge).

@@ -114,7 +114,7 @@ for k in range(3):
     c, poly = electrode(k)
     ax, ay = (R_IN + 1.0) * math.cos(c), -(R_IN + 1.0) * math.sin(c)
     pts = " ".join(f"(xy {x - ax:.3f} {y - ay:.3f})" for x, y in poly)
-    b += (f'  (pad "{k + 1}" smd custom (at {ax:.3f} {ay:.3f}) (size 0.5 0.5) (layers "F.Cu" "F.Mask")\n'
+    b += (f'  (pad "{k + 1}" smd custom (at {ax:.3f} {ay:.3f}) (size 0.5 0.5) (layers "F.Cu")\n'
           f'    (options (clearance outline) (anchor circle))\n'
           f'    (primitives (gr_poly (pts {pts}) (width 0) (fill yes))))\n')
 b += f'  (fp_circle (center 0 0) (end {R_OUT + 0.5} 0) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))\n'

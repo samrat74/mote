@@ -58,8 +58,10 @@ esp_pins = {1: "GND", 2: "3V3", 3: "EN", 4: "IO4", 5: "IO5", 6: "IO6", 7: "IO7",
             22: "IO14", 23: "IO21", 24: "IO47", 25: "IO48", 26: "IO45", 27: "IO0", 28: "IO35",
             29: "IO36", 30: "IO37", 31: "IO38", 32: "IO39", 33: "IO40", 34: "IO41", 35: "IO42",
             36: "IO44_RXD0", 37: "IO43_TXD0", 38: "IO2", 39: "IO1", 40: "GND", 41: "GND_EP"}
-U1 = part("U1", "ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N16R8", "RF_Module:ESP32-S3-WROOM-1",
-          esp_pins, "ESP32-S3-WROOM-1-N16R8", "C2913202")
+# Samrat 10 Dec 2026 23:37: WROOM-1U (u.FL) + FPC antenna on the bottom wall (antenna was 1.5 mm from the cell).
+# Same 40 edge pads as WROOM-1. Antenna: 2.4 GHz FPC with u.FL lead, not on the board (P2 places it). LCSC C3013946 (from P1).
+U1 = part("U1", "ESP32-S3-WROOM-1U", "ESP32-S3-WROOM-1U-N16R8", "RF_Module:ESP32-S3-WROOM-1U",
+          esp_pins, "ESP32-S3-WROOM-1U-N16R8", "C3013946")
 g = {  # GPIO -> net (pinmap.md, with CHANGE-REQUESTS CR-2)
     19: "USB_DN", 20: "USB_DP",
     12: "OLED_SCLK", 11: "OLED_MOSI", 10: "OLED_CS", 9: "OLED_DC", 8: "OLED_RES", 13: "BOOST_EN",
