@@ -107,12 +107,12 @@ U2["1"] += n("USB_C_DP"); U2["6"] += n("USB_DP"); U2["3"] += n("USB_C_DN"); U2["
 U2["2"] += GND; U2["5"] += VBUS
 
 # ---------------- U3 BQ25186 charger (TI SLUSF69A, DLH WSON-10) ----------------
-# Pins 3,4,6,7,8,9 from DS table. Pins 1,2,5,10 (IN, GND, BAT, SYS) read from the
-# pin drawing only: VERIFY (CR-6).
+# Pins checked on TI SLUSF69A table 4-1 by P4 (10 Dec 2026, CR-6): SYS 1, BAT 2, /PG 3, /CE 4,
+# GND 5, TS/MR 6, SDA 7, SCL 8, /INT 9, IN 10. (P1 had IN/GND/BAT/SYS on 1/2/5/10: wrong, fixed by P4.)
 U3 = part("U3", "BQ25186", "BQ25186DLHR", "Mote:TI_WSON-10_2.2x2mm_DLH",
-          {1: "IN", 2: "GND", 3: "nPG_GPO", 4: "nCE", 5: "BAT", 6: "TS_MR", 7: "SDA", 8: "SCL",
-           9: "nINT", 10: "SYS", 11: "EP"}, "BQ25186DLHR", "C44639442")
-U3["1"] += VBUS; U3["2"] += GND; U3["11"] += GND; U3["5"] += VBAT; U3["10"] += SYS
+          {1: "SYS", 2: "BAT", 3: "nPG_GPO", 4: "nCE", 5: "GND", 6: "TS_MR", 7: "SDA", 8: "SCL",
+           9: "nINT", 10: "IN", 11: "EP"}, "BQ25186DLHR", "C44639442")
+U3["10"] += VBUS; U3["5"] += GND; U3["11"] += GND; U3["2"] += VBAT; U3["1"] += SYS
 U3["7"] += SDA; U3["8"] += SCL; U3["9"] += n("CHG_INT"); U3["4"] += GND  # charge enabled; firmware sets ICHG
 U3["3"] += n("CHG_nPG"); U3["6"] += n("CHG_TS")
 two("C5", "1uF 25V", C0402, VBUS, GND)
@@ -176,10 +176,14 @@ for ref, net_, v in (("C12", V3, "100nF"), ("C13", V18A, "1uF"), ("C14", AVDD, "
 # headphone AC coupling (DS 6.3: single-ended with dc-blocking cap)
 two("C18", "47uF 6.3V", C0805, n("HPL"), n("HP_L_JACK"))
 two("C19", "47uF 6.3V", C0805, n("HPR"), n("HP_R_JACK"))
+# Jack pins checked on Same Sky SJ-3552B-MSMT-TR-67 DS p.2 by P4 (CR-6): 1 sleeve, 2 tip, 3 ring 1,
+# 4 ring 2, 5 isolated tip, 6 isolated tip switch (N-O, closes when a plug is in).
+# Detect: pin 6 -> CODEC_GPIO1 (DAC GPIO1 as GPI, read over I2C), 100k pull-up; pin 5 -> GND. Low = plug in.
 J3 = part("J3", "Jack_3.5", "SJ-3552B-MSMT-TR-67", "Mote:SameSky_SJ-3552B-MSMT-TR-67",
-          {1: "SLEEVE", 2: "TIP", 3: "RING", 4: "DET"}, "SJ-3552B-MSMT-TR-67")
-J3["1"] += GND; J3["2"] += n("HP_L_JACK"); J3["3"] += n("HP_R_JACK"); J3["4"] += n("CODEC_VOL_DET")
-part("TP4", "TP", "TP", TP, {1: "1"})["1"] += n("CODEC_VOL_DET")  # jack detect: pin numbers VERIFY with jack DS (CR-6)
+          {1: "SLEEVE", 2: "TIP", 3: "RING1", 4: "RING2", 5: "ISO_TIP", 6: "ISO_SW"}, "SJ-3552B-MSMT-TR-67")
+J3["1"] += GND; J3["4"] += GND; J3["5"] += GND
+J3["2"] += n("HP_L_JACK"); J3["3"] += n("HP_R_JACK"); J3["6"] += n("CODEC_GPIO1")
+two("R40", "100k", R0402, V3, n("CODEC_GPIO1"))  # jack detect pull-up (P4)
 two("FB1", "600R@100MHz", "Inductor_SMD:L_0402_1005Metric", n("SPK_P"), n("SPK_P_OUT"))
 two("FB2", "600R@100MHz", "Inductor_SMD:L_0402_1005Metric", n("SPK_M"), n("SPK_M_OUT"))
 LS1 = part("LS1", "Speaker", "8R 0.5-1W 15x11 mm", "Mote:Pads_2x_1.5mm", {1: "+", 2: "-"})
@@ -270,10 +274,10 @@ M1["1"] += n("LRA_P"); M1["2"] += n("LRA_N")
 
 # ---------------- microSD J5 (hinge) ----------------
 J5 = part("J5", "microSD", "DM3CS-SF", "Mote:Hirose_DM3CS-SF",
-          {1: "DAT2", 2: "CD_DAT3", 3: "CMD", 4: "VDD", 5: "CLK", 6: "VSS", 7: "DAT0", 8: "DAT1", 9: "DET", "SH": "SHELL"},
+          {1: "DAT2", 2: "CD_DAT3", 3: "CMD", 4: "VDD", 5: "CLK", 6: "VSS", 7: "DAT0", 8: "DAT1", 9: "CD_A", 10: "CD_B", "SH": "SHELL"},
           "Hirose DM3CS-SF", "C202111")
 J5["4"] += V3; J5["6"] += GND; J5["SH"] += GND; J5["3"] += n("SD_CMD"); J5["7"] += n("SD_D0")
-J5["8"] += n("SD_D1"); J5["1"] += n("SD_D2"); J5["2"] += n("SD_D3"); J5["9"] += n("SD_CD")
+J5["8"] += n("SD_D1"); J5["1"] += n("SD_D2"); J5["2"] += n("SD_D3"); J5["9"] += n("SD_CD"); J5["10"] += GND  # DM3CS switch: closed without card, open with card (Hirose DS) -> SD_CD high = card in
 two("R27", "33R", R0402, n("SD_CLK"), n("SD_CLK_J")); J5["5"] += n("SD_CLK_J")
 for k, nm in enumerate(("SD_CMD", "SD_D0", "SD_D1", "SD_D2", "SD_D3", "SD_CD")):
     two(f"R{28+k}", "10k", R0402, V3, n(nm), lcsc="C25744")
