@@ -24,11 +24,12 @@ Planned hardware. Not yet built. All sizes are est unless a data sheet is named.
 5. **First placement** `out/mote.kicad_pcb` (4 layers, 1.0 mm, outline from 02-case). All 127 parts placed. Module, connectors, keys, wheel and speaker/LRA pads at the P2 places. Passives packed around their chip. Net classes: 0.1 mm clearance, 0.15 mm track, vias 0.4/0.2.
 
 ## Not done
-- **Routing, DRC to 0, Gerbers, BOM/CPL, STEP and fit check.** These wait for: (a) Samrat's antenna choice (P2 card), and (b) **CR-P4-1: the jack notch cuts the touch wheel** (P2 must move the jack). Routing before these answers would be lost work.
+- **Routing, DRC to 0, Gerbers, BOM/CPL, STEP and fit check.** These wait for Samrat's antenna choice (P2 card). Routing before the answer could be lost work.
+- CR-P4-1 is closed: P2 rev 2 moved the jack to y 40.8-46.8 and the light sensor to (41.8, 69.8). Placement re-made on the rev 2 outline (11 Dec). P2 notes the jack is now 3.3 mm from the antenna zone.
 
 ## DRC of the placement (out/drc_place.txt)
 - 333 unconnected (normal, not routed).
-- Known, from the open faults: jack J3 pads hit C18/C19/FB1/U8 and the notch (est jack land, jack must move); wheel E1 copper at the jack notch; J1 USB-C holes near the notch edge (est land); U9 mic hole near the board edge; SW1 inside the wheel courtyard (on purpose).
+- Known (rev 2 outline): jack J3 est pads touch C18/C19 and the notch edge (est jack land); J1 USB-C holes near the notch edge (est land); U11 light-sensor pads 0.2 mm from the antenna cut and top edge; U9 mic hole near the edge; SW1 inside the wheel courtyard (on purpose). The wheel is now clear of all notches.
 - All other placement clearances: 0.
 
 ## What P6 must check

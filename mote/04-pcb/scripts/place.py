@@ -112,10 +112,10 @@ FIX = {  # ref: (x, y, rot, back)
     "LS1": (32.8, 15.4, 0, True), "M1": (10.0, 30.9, 0, True),
     "SW2": (2.2, 43.8, 90, True), "SW3": (2.2, 52.8, 90, True), "SW4": (2.2, 61.8, 90, True),
     "E1": (23.3, 18.3, 0, False), "SW1": (23.3, 18.3, 0, False),
-    "U11": (42.2, 44.8, 0, False),
+    "U11": (41.8, 69.8, 0, False),
     "U9": (4.6, 7.6, 90, True), "J2": (12.0, 68.6, 180, True), "J6": (9.0, 57.0, 0, True),
     "SW5": (17.5, 69.5, 0, True),
-    "U2": (36.4, 35.5, 90, True), "U3": (34.0, 39.5, 0, True), "U5": (30.0, 46.0, 0, True),
+    "U2": (36.4, 35.5, 90, True), "U3": (30.5, 39.5, 0, True), "U5": (30.0, 46.0, 0, True),
     "U4": (22.0, 44.5, 0, True), "U6": (29.0, 24.9, 0, True), "U7": (28.0, 19.5, 90, True),
     "U8": (36.2, 28.8, 90, True), "U12": (22.0, 24.0, 90, True), "U13": (5.5, 27.0, 90, True),
     "U10": (8.0, 39.5, 0, True),
@@ -124,7 +124,7 @@ for ref, (x, y, r, b) in FIX.items(): put(ref, x, y, r, b)
 
 # ---------- greedy packer for passives / test points ----------
 BLOCK = [K[k]["rect"] for k in ("antenna_zone", "speaker_1511", "LRA_VG0832012", "microSD_hinge_DM3CS")]
-BLOCK += [[33.8, 20.2, 12.8, 6.2], [40.3, 29.7, 6.3, 11.94], [14.8, 35.4, 18.0, 2.0]]  # notches and FPC slot (outline)
+BLOCK += [[33.8, 40.7, 12.8, 6.2], [40.3, 27.7, 6.3, 11.94], [14.8, 35.4, 18.0, 2.0]]  # notches and FPC slot (outline)
 BLOCK += [[s["centre"][0] - 2.2, s["centre"][1] - 2.2, 4.4, 4.4] for s in K["screw_bosses"]]
 placed = [bbox(fps[r]) for r in list(FIX) + ["U1"] if fps[r].IsFlipped()]
 def ovl(a, b, m=0.25): return not (a[2] + m <= b[0] or b[2] + m <= a[0] or a[3] + m <= b[1] or b[3] + m <= a[1])
