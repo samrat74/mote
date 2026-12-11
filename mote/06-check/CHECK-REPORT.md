@@ -8,19 +8,19 @@ Board: see section 9 (final board at about 06:15 UK). Command: `04-pcb/scripts/g
 
 Re-run at 04:45 UTC on the 04:37 board (before the last route): the result was the same as `04-pcb/out/gates.md` item for item (G1 PASS, G2 39 FAIL, G3 FAIL, G4 PASS, G5 PASS at 0.3 mm, G6 PASS, G7 FAIL, G9 FAIL). The PCB thread's gate output is repeatable.
 
-| Gate | Result (re-run by P6 at 05:33 UTC, rev 4c, board md5 0733c168, main 4f413d1) |
+| Gate | Result (re-run by P6 at 05:48 UTC, rev 4d (last board), md5 2c5c11de, main 321df96) |
 |---|---|
 | G1 netlist | PASS: 424 pad-net pairs, 0 diffs |
-| G2 unconnected | **FAIL: 11** (CC1 1, VBAT 2 at U4, 8 GND pour pieces) |
-| G3 DRC | **FAIL: 48 errors**: copper_edge_clearance 24 (Freerouting keeps 0.1 mm, rule 0.3 mm), clearance 17, hole_clearance 7. 132 lib warnings (harmless). |
-| G4 DRC repeat | PASS: 191 = 191 items |
+| G2 unconnected | **FAIL: 9** (5 signal: CODEC_MICBIAS, SPK_P, SYS at U6, VBAT x2 at U4; 4 GND) |
+| G3 DRC | **FAIL: 10 errors**: copper_edge_clearance 9 (OLED tracks at the FPC slot ends, J1 S1 PTH pads at the notch, J3 pad 5), hole_clearance 1 (U9). 132 lib warnings (harmless). |
+| G4 DRC repeat | PASS: 151 = 151 items |
 | G5 power widths | PASS (SYS/VBAT/VBUS >= 0.4 mm except short neck-downs at pads) |
 | G6 planes | PASS |
-| G7 USB pair | **FAIL**: D+/D- mismatch 0.48 mm (limit 0.15). Full speed 12 Mb/s, effect est none. |
+| G7 USB pair | **FAIL**: D+/D- mismatch 1.46 mm (limit 0.15). Full speed 12 Mb/s, effect est none. |
 | G8 antenna | PASS (case CAD est, 18 mm from cell) |
 | G9 2D keep-outs | PASS, 11 keep-outs; 3D NOT run |
 | G10 DFM | NOT RUN (JLCPCB upload, 16 Jan) |
-| G11 footprints | 1 PASS, 1 FIXED, 4 NOT VERIFIED. **J1: 4 shell pads were removed in rev 4c (CR-P4-11).** If the real part has shell legs there, the board does not hold the connector well, or the part does not fit. Check against the Same Sky drawing before the order. |
+| G11 footprints | 1 PASS, 1 FIXED, 4 NOT VERIFIED. **J1: 4 shell pads were removed in rev 4c (CR-P4-11); the PCB thread agrees this is an order blocker.** If the real part has shell legs there, the board does not hold the connector well, or the part does not fit. Check against the Same Sky drawing before the order. |
 | G12 BOM/CPL | PASS: 51 lines, 104 placed, 8 consign, 6 hand-fit; CPL rotations NOT checked |
 
 Tool output files: `06-check/final-gates/` (gates.md, drc_final.txt, order_files_output.txt). This agrees with the PCB thread's own `04-pcb/out/gates.md` on every gate.
@@ -95,6 +95,6 @@ Small (fixed here):
 6. 28 missing LCSC numbers (added). FB1/FB2 current rating (changed).
 7. J2 BOM line made the header placeable (was "n/a").
 
-## 9. Final board (rev 4c, 11 Dec 05:30 UTC)
-The board is **not ready to order**. Tool output: G1, G4, G5, G6, G9, G12 PASS; G2 (11 open), G3 (48 DRC errors), G7 FAIL; G10 not run; G11 partly open. My numbers agree with the PCB thread's gates.md (same script, same board).
-To close: route CC1 and VBAT x2; join 8 GND pieces; clear 48 DRC errors (re-route with a 0.3 mm edge keep-out); tune D+/D- or accept in writing; confirm J1 shell pads (CR-P4-11). If the PCB thread saves a newer board, re-run `gates.py` and `order_files.py`.
+## 9. Final board (rev 4d, 11 Dec 05:45 UTC, last board of the night)
+The board is **not ready to order**. Tool output: G1, G4, G5, G6, G9, G12 PASS; G2 (9 open), G3 (10 DRC errors), G7 FAIL; G10 not run; G11 partly open. My numbers agree with the PCB thread's gates.md (same script, same board).
+To close: route CODEC_MICBIAS, SPK_P, SYS at U6 (codec has no power without it), VBAT x2 at U4; join 4 GND pieces; clear 10 DRC errors; tune D+/D- or accept in writing; confirm J1 shell pads (CR-P4-11). If the PCB thread saves a newer board, re-run `gates.py` and `order_files.py`.
