@@ -79,6 +79,12 @@ def build():
 # fixed blocks: outside board; F.Cu wheel (no tracks, but vias allowed); F.Cu mic seat (nothing)
 wheel = np.hypot(XX - (OX + WX), YY - (OY + 72 - WY)) < WR + 1.0 + 0.35
 mic = np.hypot(XX - (OX + 4.6), YY - (OY + 72 - 7.6)) < 1.8 + 0.5
+# rule areas (ANT_KEEPOUT, footprint keep-outs such as J5_NOPAT_*): no tracks / vias on their layers
+keep_t = np.zeros((3, NX, NY), bool); keep_v = np.zeros((3, NX, NY), bool)
+for z in list(b.Zones()) + [z for m in FPS for z in m.Zones()]:
+    for l in (z.GetLayerSet().Seq() if z.GetIsRuleArea() else []):
+        if l in LI and z.GetDoNotAllowTracks(): paint_poly(LI[l], z.Outline(), True, keep_t)
+        if z.GetDoNotAllowVias(): paint_poly(LI.get(l, 0), z.Outline(), True, keep_v)   # a via crosses every layer
 def masks(net, w, soft=False):
     clr = CLR + (0.04 if net.startswith("USB") else 0.0)
     """free-for-track[L] and free-for-via for this net and half width w"""
@@ -92,6 +98,8 @@ def masks(net, w, soft=False):
         ft.append(edge_t & ~ndimage.binary_dilation(other, structure=disk(clr + w)))
         fv &= ~ndimage.binary_dilation(other, structure=disk(clr + VIA_R))
     ft[0] &= ~wheel & ~mic; fv &= edge_v & ~mic
+    for L in range(3): ft[L] &= ~ndimage.binary_dilation(keep_t[L], structure=disk(w + 0.8 * G))
+    fv &= ~ndimage.binary_dilation(keep_v.any(0), structure=disk(VIA_R + 0.8 * G))
     return ft, fv
 def astar(net, starts, goals, ft, fv, cm=None):
     goal = set(goals); gl = np.array([(i, j) for L, i, j in goals])

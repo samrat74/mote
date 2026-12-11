@@ -4989,7 +4989,7 @@
 	(footprint "R_0402_1005Metric"
 		(layer "B.Cu")
 		(uuid "2ed2cb72-7d3d-4803-814f-ec28161a6bde")
-		(at 103.030943 123.050308 90)
+		(at 103.031 123.3 90)
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R16"
@@ -10170,7 +10170,7 @@
 	(footprint "TestPoint_Pad_D1.0mm"
 		(layer "B.Cu")
 		(uuid "53278fac-38dc-48af-af93-d807f1c8649c")
-		(at 102.755106 132.042631)
+		(at 102.755 132.35)
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP32"
@@ -13423,7 +13423,7 @@
 	(footprint "TestPoint_Pad_D1.0mm"
 		(layer "B.Cu")
 		(uuid "737efdd2-6d68-4220-91b4-72910f4b424b")
-		(at 103.688356 106.599786)
+		(at 103.688 105.95)
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP9"
@@ -26604,7 +26604,7 @@
 	(footprint "TestPoint_Pad_D1.0mm"
 		(layer "B.Cu")
 		(uuid "f7f6b2e4-d7c9-4c14-94aa-d734a18288c0")
-		(at 103.341513 115.461414)
+		(at 103.342 115.05)
 		(descr "SMD pad as test Point, diameter 1.0mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP15"
@@ -32434,14 +32434,6 @@
 		(layers "F.Cu" "B.Cu")
 		(net 1)
 		(uuid "42b835db-1b3e-4799-8dd7-209a65d97589")
-	)
-	(via
-		(at 103.4735 132.5187)
-		(size 0.45)
-		(drill 0.2)
-		(layers "F.Cu" "B.Cu")
-		(net 1)
-		(uuid "43365e27-c45c-4d52-a531-b7808344b05e")
 	)
 	(via
 		(at 111.4924 139.1477)

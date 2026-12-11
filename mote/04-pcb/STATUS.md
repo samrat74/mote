@@ -81,12 +81,22 @@ after:            | S1 | thru_hole | -5.745 | 2.475 | 1.000 x 1.550 | 0.650 | -5
 - New `scripts/edge.py`: Edge.Cuts from `board_outline.json`; place.py uses it (old code moved, not copied). Run on rev4e.
 - **G10 (DFM) note:** the J1 relief circles are R0.25: JLCPCB must route them with a 0.5 mm or smaller mill, or they must be drilled. Check on 16 Jan.
 
+## Step 4: routing (PC, 11 Dec 2026 ~22:50 UK): PAUSED, not done
+- TP9 y 106.60 -> 105.95, TP15 115.46 -> 115.05, TP32 132.04 -> 132.35, R16 123.05 -> 123.30 (upd_fp.py `REF@x;y;rot`). DRC after: courtyards_overlap 0 (was 4).
+- DRC now (drc.py, rev4e): errors items_not_allowed 23, clearance 2, hole_clearance 5, copper_edge_clearance 223; unconnected 69. Not routed yet.
+- `gridroute.py`: board and footprint rule areas (ANT_KEEPOUT, J5_NOPAT_*, wheel, mic) are now obstacles for tracks and vias (before: only the hard-coded wheel and mic). This makes the router stricter, not weaker.
+- gridroute needs matplotlib + scipy: they are not in the KiCad 9 python. Install them with pip --target into a scratch folder (see plans/rev4e-finish-plan.md).
+- Test run (REPAIR=1 GRID=0.05): repair parked 76 DRC-named items; strict round 0: 72 open, round 1: 26 open. Stopped by request (pause). No routed board kept.
+- New `scripts/tune.py` (worker) + `test_tune.py`: one length bump on a net for G7. ALL TESTS PASS. Not run on rev4e yet.
+
 ### Rev 4e decisions
 | # | Decision | Why |
 |---|---|---|
 | D27 | J1 moved 2.0 mm down (KiCad y 138.33 -> 140.33). C5, R3, R4, R5 moved to a row at y 148.0. Notch and case follow (layout.py). | Vendor J1 shell copper (+/-6.385) hit the vendor J3 pads. J3 cannot move up (U1). 2.0 mm gives J1/J3 courtyards no overlap. |
 | D28 | J3 = exact vendor land. Each J3 pad-to-cut-out copper_edge_clearance DRC item is an accepted exception, by name and position, to check in JLCPCB DFM on 16 Jan. (Samrat said yes.) | Same Sky puts the pads 0.10 mm from the cut-out; the rule is 0.30 mm. |
 | D29 | SW2-SW4 bracket land and its locating hole = one NPTH custom pad. | Vendor drawing has the hole inside the land; 2 pads gave false hole_clearance 0.0 items. |
+| D30 | TP9, TP15, TP32, R16 moved 0.25-0.65 mm out of the SW2-SW4 courtyards. No part removed. | Vendor SW courtyards are larger than the old ones; moving is permitted. |
+| D31 | Rip-up = the REPAIR=1 mode that is in gridroute.py. A new rip.py was stopped before it was written. | Brief: no duplicate code. |
 
 # P4 status: routing pass (brief B, 11 Dec 2026 overnight)
 
