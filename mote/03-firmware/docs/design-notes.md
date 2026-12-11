@@ -52,7 +52,7 @@ remote Clock characteristic sets the true time. Open: a "set date" settings row 
 - **microSD power (E25, CR-9).** GPIO45 high = TPS22917 on, 10 ms wait, then card init. Off:
   unmount, CLK/CMD/D0 to floating inputs, then GPIO45 low. Cut after 60 s standby and in OFF;
   the next file access mounts again (est 100-300 ms on the first access after standby).
-- **Charger and gauge.** BQ25186: 550 mA, 4.20 V, 500 mA input, JEITA 0-45 C, safety 6 h, watchdog
+- **Charger and gauge.** BQ25186: 550 mA (1000 mA fast on a USB-C 1.5 A+ source at 10-40 C, F1), 4.20 V, 500 mA input (1050 mA fast), TREG 80 C, JEITA 0-45 C, safety 6 h, watchdog
   off (the default watchdog resets all registers after 160 s without I2C traffic). Empty cell:
   ship mode. MAX17260: EZ config (1,200 mAh, 10 mOhm, ITERM 55 mA, VEmpty 3.10 V).
 - **Jack detect.** Codec GPIO1 as input (reg 51), LOW = plug in, read in the player task (it owns

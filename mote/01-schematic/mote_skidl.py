@@ -69,7 +69,7 @@ g = {  # GPIO -> net (pinmap.md, with CHANGE-REQUESTS CR-2)
     7: "KEY_CENTER", 15: "KEY_S1", 16: "KEY_S2", 17: "KEY_S3", 18: "HAPTIC_EN",
     14: "I2S_BCLK", 21: "I2S_WS", 38: "I2S_DOUT", 39: "AUDIO_PWR_EN", 40: "CODEC_RESET",
     41: "SD_CLK", 42: "SD_CMD", 47: "SD_D0", 48: "SD_CD", 43: "PDM_CLK_TXD0", 44: "PDM_DATA_RXD0",
-    0: "BOOT_IO0", 3: "IO3_SPARE", 45: "SD_PWR_EN", 46: "IO46_SPARE",
+    0: "BOOT_IO0", 3: "CC_SENSE", 45: "SD_PWR_EN", 46: "IO46_SPARE",
 }
 for pnum, pname in esp_pins.items():
     if pname.startswith("IO"):
@@ -83,7 +83,7 @@ two("C1", "1uF", C0402, n("ESP_EN"), GND, lcsc="C52923")
 two("R2", "10k", R0402, V3, n("BOOT_IO0"), lcsc="C25744")
 two("C2", "22uF", C0805, V3, GND, lcsc="C45783")
 two("C3", "100nF", C0402, V3, GND, lcsc="C1525")
-for i, nm in enumerate(["IO3_SPARE", "IO46_SPARE"]):
+for i, nm in enumerate(["CC_SENSE", "IO46_SPARE"]):
     part(f"TP{31+i}", "TP", "TP", TP, {1: "1"})["1"] += n(nm)
 
 two("R34", "2.2k", R0402, V3, SDA)   # I2C pull-ups, 400 kHz, 8 devices
@@ -98,8 +98,15 @@ for p_ in ("A1", "A12", "B1", "B12"): J1[p_] += GND
 for p_ in ("A4", "A9", "B4", "B9"): J1[p_] += VBUS
 J1["A6"] += n("USB_C_DP"); J1["B6"] += n("USB_C_DP"); J1["A7"] += n("USB_C_DN"); J1["B7"] += n("USB_C_DN")
 J1["A5"] += n("CC1"); J1["B5"] += n("CC2"); J1["S1"] += n("USB_SHIELD")
-two("R3", "5.1k", R0402, n("CC1"), GND, lcsc="C25905")
-two("R4", "5.1k", R0402, n("CC2"), GND, lcsc="C25905")
+two("R3", "5.1k 1%", R0402, n("CC1"), GND, lcsc="C25905")
+two("R4", "5.1k 1%", R0402, n("CC2"), GND, lcsc="C25905")
+# F1 fast charge (Samrat 11 Dec 16:24): read the source Rp level (USB Type-C 2.x, vRd ranges) on GPIO3 = ADC1_CH2.
+# CC_SENSE = about 0.51 x the active CC voltage (other CC = 0 V through its 5.1k Rd). Rd load 5.1k || 205k = 4.98k
+# (-2.4 %, inside the Rd +/-10 % limit). 100k limits back-feed into an off S3 to < 25 uA. No PD, no BMC.
+# GPIO3 is a JTAG strap only if EFUSE_STRAP_JTAG_SEL is burned: never burn it (03-firmware/STATUS.md F1).
+two("R42", "100k 1%", R0402, n("CC1"), n("CC_SENSE"), lcsc="C25741")
+two("R43", "100k 1%", R0402, n("CC2"), n("CC_SENSE"), lcsc="C25741")
+two("C41", "10nF", C0402, n("CC_SENSE"), GND, lcsc="C15195")   # ADC hold cap; tau 0.5 ms << tSinkAdj 60 ms
 two("R5", "1M", R0402, n("USB_SHIELD"), GND)
 two("C4", "4.7nF", C0402, n("USB_SHIELD"), GND)
 # USBLC6-2SC6 (ST DS): 1 I/O1, 2 GND, 3 I/O2, 4 I/O2, 5 VBUS, 6 I/O1 (flow-through)
@@ -115,7 +122,9 @@ U3 = part("U3", "BQ25186", "BQ25186DLHR", "Mote:TI_WSON-10_2.2x2mm_DLH",
           {1: "SYS", 2: "BAT", 3: "nPG_GPO", 4: "nCE", 5: "GND", 6: "TS_MR", 7: "SDA", 8: "SCL",
            9: "nINT", 10: "IN", 11: "EP"}, "BQ25186DLHR", "C44639442")
 U3["10"] += VBUS; U3["5"] += GND; U3["11"] += GND; U3["2"] += VBAT; U3["1"] += SYS
-U3["7"] += SDA; U3["8"] += SCL; U3["9"] += n("CHG_INT"); U3["4"] += GND  # charge enabled; firmware sets ICHG
+U3["7"] += SDA; U3["8"] += SCL; U3["9"] += n("CHG_INT"); U3["4"] += GND  # charge enabled; firmware sets ICHG/ILIM from CC_SENSE (F1)
+# F1: up to ICHG 1000 mA / ILIM 1050 mA (DS SLUSF69A max; IN abs max 1.1 A DC). Linear: up to (5 V - VBAT) x 1 A = 1.3-2 W in U3.
+# Layout (CR-P1-F1 in CHANGE-REQUESTS.md): EP to GND with >= 6 x 0.3 mm vias; IN/SYS/BAT/VBUS copper >= 0.5 mm.
 U3["3"] += n("CHG_nPG"); U3["6"] += n("CHG_TS")
 two("C5", "1uF 25V", C0402, VBUS, GND)
 two("C6", "10uF", C0603, SYS, GND, lcsc="C19702")

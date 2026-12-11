@@ -4,4 +4,4 @@ idf_component_register(
     INCLUDE_DIRS .
     REQUIRES mote_core mote_ui mote_audio mote_spotify lvgl
              esp_driver_spi esp_driver_gpio esp_driver_i2c esp_driver_sdmmc sdmmc fatfs
-             esp_pm esp_timer nvs_flash bt esp_tinyusb)
+             esp_pm esp_timer esp_adc nvs_flash bt esp_tinyusb)

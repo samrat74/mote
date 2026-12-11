@@ -26,7 +26,7 @@ Samrat approves by writing "approve order" in the project chat after the 16 Jan 
 5. **G11 footprints**: J1 USB-C, J3 jack, J5 microSD (pad rows in Y), SW2-SW4 EVP-AKE31A are not checked against the vendor drawing (drawings are images; vendor hosts blocked here). About 20 min on the PC.
 6. **CPL rotations**: KiCad values. Check every part in the JLCPCB 3D/2D placement viewer before you pay (pin 1 of each IC, USB-C, jack).
 7. **Two-sided assembly**: U11 (light sensor) is the only part on the front. Choose: JLCPCB assembles both sides (extra setup fee, est US$25-30), or hand-solder U11 (2 x 2 mm, 6 pads, hard). Recommendation: both sides.
-8. **Open case requests**: CR-P4-8 (OLED flex length after J4 turned 180 degrees), CR-P4-10 (light window 1.5 mm left); antenna is 2.1 mm from the microSD shell (range test on the A1 print).
+8. **Open case requests**: CR-P4-8 (OLED flex length after J4 turned 180 degrees), CR-P4-10 (light window 1.5 mm left); antenna moved 11 Dec (case rev 3c): 6.7 mm from the microSD shell, 6.5 mm from the speaker (range test on the A1 print).
 9. **Parts not chosen**: speaker (type 1511, 8 ohm, 0.5-1 W), 4 mm metal dome part number.
 10. **Stock check on order day**: TLV320DAC3100 (LCSC 913, undated), TPS61046 (130), R20 97.6k (2,300), EVP-AKE31A (consign), MAX17260 (consign).
 
@@ -70,7 +70,7 @@ PCBA:
 |---|---|---|
 | Li-Po cell 603450, 1,200 mAh, PCM, 10k NTC lead, JST SH 3-pin plug | 2 | ask the seller for the NTC lead and the plug pin order (1 = ?); check against J2 before you connect |
 | OLED 1.5 in 128 x 128 SSD1351, 30-pin 0.5 mm FPC (UG-2828GDEDF11 type) | 2 | check the FPC pin 1 side against J4 |
-| Molex 1461530100 FPC antenna (100 mm cable, u.FL) | 2 | DigiKey WM12218-ND (41,389) |
+| Molex 2069940100 FPC antenna (15.4 x 6.4 mm, side feed, 100 mm cable, u.FL; case rev 3c, CR-P2-7) | 2 | DigiKey / Mouser (stock not checked 11 Dec) |
 | Micro speaker type 1511, 8 ohm, 0.5-1 W, wire leads | 2 | part not chosen (section 2 item 9) |
 | Vybronics VG0832012 LRA | 2 | DigiKey UK |
 | 4 mm 4-leg metal dome, 1.6 N, + 0.1 mm dome tape | 5 | part not chosen |

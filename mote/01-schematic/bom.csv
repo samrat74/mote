@@ -1,5 +1,5 @@
 refs,qty,value,footprint,maker_part,lcsc,jlcpcb_class,stock,stock_source_date,unit_usd,consign,note
-ANT1,1,"2.4/5 GHz FPC antenna, u.FL, 100 mm cable (A2 CR-P2-4: route needs about 81 mm)",off-board (adhesive on case wall),Molex 1461530100,,hand fit,41389,DigiKey 2026-12-11,2.59,n/a,"34.9 x 9 x 0.1 mm, 3 dBi at 2.4 GHz; DigiKey WM12218-ND checked 2026-12-11"
+ANT1,1,"2.4/5 GHz FPC antenna, side-fed, u.FL, 100 mm cable (case rev 3c, CR-P2-7: moved away from microSD)",off-board (adhesive on case wall),Molex 2069940100,,hand fit,check,DigiKey/Mouser (stock not checked),check,n/a,"15.4 x 6.4 x 0.15 mm, >55 % eff. at 2.4 GHz (Molex PS-2069940100). Was 1461530100 (34.9 x 9 mm), which could not clear the microSD socket"
 C1 C7 C20 C21 C23 C29 C31 C32 C40,9,1uF,Capacitor_SMD:C_0402_1005Metric,,C52923,Basic (passive),-,-,-,no,LCSC number checked 2026-12-11
 C2,1,22uF,Capacitor_SMD:C_0805_2012Metric,,C45783,Basic (passive),-,-,-,no,LCSC number checked 2026-12-11
 C3 C9 C22 C26 C30 C34,6,100nF,Capacitor_SMD:C_0402_1005Metric,,C1525,Basic (passive),-,-,-,no,LCSC number checked 2026-12-11
@@ -16,6 +16,7 @@ C24 C25,2,4.7uF 25V,Capacitor_SMD:C_0805_2012Metric,,C1779,Basic (passive),-,-,-
 C27,1,1uF 25V,Capacitor_SMD:C_0603_1608Metric,,C15849,Basic (passive),-,-,-,no,"Basic, 1uF 50V X5R 0603 (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)"
 C35 C36 C37 C38,4,10nF,Capacitor_SMD:C_0402_1005Metric,,C15195,Basic (passive),-,-,-,no,
 C39,1,1nF,Capacitor_SMD:C_0402_1005Metric,,C14442,Basic (passive),-,-,-,no,
+C41,1,10nF,Capacitor_SMD:C_0402_1005Metric,,C15195,Basic (passive),-,-,-,no,
 E1,1,"Wheel 34 mm, 3 ch",Mote:Wheel_34mm_3ch_interpolated,,,no part,-,-,-,n/a,copper on top layer
 FB1 FB2,2,600R@100MHz,Inductor_SMD:L_0402_1005Metric,,C160977,Basic (passive),-,-,-,no,"BLM15PX601SN1D, 600R, 900 mA (speaker peak ~0.5 A; BLM15AG601 300 mA is too low) (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)"
 J1,1,UJ20-C-H-G-MSMT-1A-P16-TR-67,Mote:SameSky_UJ20-C-H-G-MSMT-P16-67,UJ20-C-H-G-MSMT-1A-P16-TR-67,,not stocked,1308,Mouser 2026-09-12 (stale),1.94,yes,"IP67 mid-mount, 1.0 mm PCB"
@@ -29,7 +30,7 @@ L2,1,10uH,Inductor_SMD:L_1008_2520Metric,,C167706,Basic (passive),-,-,-,no,FNR25
 LS1,1,8R 0.5-1W 15x11 mm,Mote:Pads_2x_1.5mm,,,hand fit,-,-,~0.5,n/a,type 1511 micro speaker; part number to choose with case (P2/P6)
 M1,1,VG0832012 LRA 8 mm,Mote:Pads_2x_1.5mm,Vybronics VG0832012,,hand fit,830,DigiKey UK (V9),2.40,n/a,wires to pads
 R1 R2 R7 R10 R12 R14 R15 R22 R28 R29 R30 R31 R32 R33,14,10k,Resistor_SMD:R_0402_1005Metric,,C25744,Basic (passive),-,-,-,no,LCSC number checked 2026-12-11
-R3 R4,2,5.1k,Resistor_SMD:R_0402_1005Metric,,C25905,Basic (passive),-,-,-,no,LCSC number checked 2026-12-11
+R3 R4,2,5.1k 1%,Resistor_SMD:R_0402_1005Metric,,C25905,Basic (passive),-,-,-,no,LCSC number checked 2026-12-11
 R5,1,1M,Resistor_SMD:R_0402_1005Metric,,C26083,Basic (passive),-,-,-,no,
 R6 R13 R16 R21 R26 R40 R41,7,100k,Resistor_SMD:R_0402_1005Metric,,C25741,Basic (passive),-,-,-,no,
 R8,1,10m 1%,Resistor_SMD:R_0603_1608Metric,10 mOhm 0603 1%,,Basic (passive),-,-,-,yes,"P6: no 0603 10 mOhm LCSC number found 2026-12-11; consign, e.g. Yageo PF0603FRF7W0R01L (est MPN, PF0603 range 10-100 mOhm)"
@@ -42,6 +43,7 @@ R20,1,97.6k 1%,Resistor_SMD:R_0402_1005Metric,,C62742,Basic (passive),-,-,-,no,"
 R23 R24 R25,3,4.7k,Resistor_SMD:R_0402_1005Metric,,C25900,Basic (passive),-,-,-,no,
 R27,1,33R,Resistor_SMD:R_0402_1005Metric,,C25105,Basic (passive),-,-,-,no,Basic 33R (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)
 R34 R35,2,2.2k,Resistor_SMD:R_0402_1005Metric,,C25879,Basic (passive),-,-,-,no,Basic 2.2k (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)
+R42 R43,2,100k 1%,Resistor_SMD:R_0402_1005Metric,,C25741,Basic (passive),-,-,-,no,
 RT1,1,10k NTC B3435,Resistor_SMD:R_0402_1005Metric,NCP15XH103F03RC,C77131,Basic (passive),-,-,-,no,NCP15XH103F03RC is NRND; alt NCU15XH103F60RC (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)
 SW1,1,4 mm 4-leg metal dome 1.6 N,Mote:SnapDome_4mm_4leg_FCu,4 mm 4-leg metal dome 1.6 N,,hand fit,-,-,~0.05,n/a,on F.Cu pads with 0.1 mm tape (KEYS.md); part number at P6
 SW2 SW3 SW4,3,Panasonic EVP-AKE31A,Mote:Panasonic_EVP-AKE31A,Panasonic EVP-AKE31A,,check,305,"LCSC via findchips, seen 2026-12-11 (undated)",0.18,yes,"P6: no LCSC number found 2026-12-11, consign (DigiKey/Mouser stock ~11000 via findchips); side push IP67, 3.9 x 2.9 x 1.6 mm (KEYS.md); 2nd choice EVP-AT1L1B000"

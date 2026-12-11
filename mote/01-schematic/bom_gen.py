@@ -28,8 +28,8 @@ S = {  # value -> (JLCPCB class, stock, stock source/date, unit USD, consign, no
 "8R 0.5-1W 15x11 mm": ("hand fit", "-", "-", "~0.5", "n/a", "type 1511 micro speaker; part number to choose with case (P2/P6)"),
 "Cell 603450 1200mAh, JST SH 3p": ("hand fit", "-", "-", "~4", "n/a", "6.0 x 34 x 50 mm + PCM; ask for 10k NTC lead and JST SH 3p"),
 }
-EXTRA = [["ANT1", 1, "2.4/5 GHz FPC antenna, u.FL, 100 mm cable (A2 CR-P2-4: route needs about 81 mm)", "off-board (adhesive on case wall)", "Molex 1461530100", "", "hand fit", "41389", "DigiKey " + D2, "2.59", "n/a",
-          "34.9 x 9 x 0.1 mm, 3 dBi at 2.4 GHz; DigiKey WM12218-ND checked 2026-12-11"]]
+EXTRA = [["ANT1", 1, "2.4/5 GHz FPC antenna, side-fed, u.FL, 100 mm cable (case rev 3c, CR-P2-7: moved away from microSD)", "off-board (adhesive on case wall)", "Molex 2069940100", "", "hand fit", "check", "DigiKey/Mouser (stock not checked)", "check", "n/a",
+          "15.4 x 6.4 x 0.15 mm, >55 % eff. at 2.4 GHz (Molex PS-2069940100). Was 1461530100 (34.9 x 9 mm), which could not clear the microSD socket"]]
 # JLCPCB Basic passives seen in public BOMs / JLCPCB basic list (lrks.github.io, rljacobson), 11 Dec 2026
 PASSIVE_LCSC = {("100k", "R_0402"): "C25741", ("4.7k", "R_0402"): "C25900", ("1M", "R_0402"): "C26083",
                 ("10nF", "C_0402"): "C15195", ("1nF", "C_0402"): "C14442", ("100R", "R_0402"): "C25076"}

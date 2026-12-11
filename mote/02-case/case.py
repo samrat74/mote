@@ -95,7 +95,7 @@ def build(v):
     tub = tub.cut(cq.Workplane("YZ").workplane(offset=-wall - 0.01).center(my, zc).circle(1.65).extrude(0.31))
     tub = tub.cut(cq.Workplane("XY").workplane(offset=zb0 - 0.01).center(mx, my)
                   .circle(1.8).circle(0.9).extrude(0.21))          # locating groove for the silicone ring
-    # FPC antenna pocket (E24, Molex 146153): 0.3 mm deep in the bottom wall inner face
+    # FPC antenna pocket (E24, rev 3c Molex 206994-0100): 0.3 mm deep in the bottom wall inner face
     ax, _, aw, _ = L.PARTS["fpc_antenna_2G4"][:4]
     az0 = back + 0.1 + (L.ANT_Z[0] - 1.1)
     tub = tub.cut(box3(ax - 0.25, -0.3, az0, aw + 0.5, 0.31, (L.ANT_Z[1] - L.ANT_Z[0]) + 0.4))

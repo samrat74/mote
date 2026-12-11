@@ -1,3 +1,8 @@
+# Rev 4e prep (11 Dec 2026, cloud, about 17:00 UK): start board for the PC KiCad 9 session
+- `rev4e/mote.kicad_pcb` = rev 4d + `scripts/add_f1.py`: R42, R43, C41 (F1 fast charge, CR-11) placed on free back-side spots (no copper under them), **not routed**; net IO3_SPARE renamed CC_SENSE; rule area ANT_KEEPOUT (CR-P2-8, all copper layers). No other change. Rev 4d in `out/` is unchanged.
+- Gates on rev 4e (KiCad 7.0.11, `rev4e/gates/gates.md`): G1 PASS, G2 FAIL 18 (9 old + 9 new), G3 FAIL 28 (10 old + 18 ANT_KEEPOUT items), G4 PASS, G5 PASS, G6 PASS, G7 FAIL 1.46 mm, G9 PASS (2D), G12 PASS.
+- Plan for the PC session: `plans/pc-kicad9-session-plan.md`.
+
 # P4 status: routing pass (brief B, 11 Dec 2026 overnight)
 
 Planned hardware. Not yet built. All sizes are est unless a data sheet is named. Pass or fail for each gate comes from tool output only (see `out/gates.md`).

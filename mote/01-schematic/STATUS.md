@@ -1,3 +1,10 @@
+# 11 Dec 2026 afternoon: F1 fast charge (Samrat 16:24)
+- Added R42, R43 (100k 1%, CC1/CC2 -> CC_SENSE), C41 (10 nF). GPIO3 = CC_SENSE (was IO3_SPARE; TP31 now on CC_SENSE). R3/R4 now marked 1 %.
+- Result: 135 parts, 92 nets, 0 SKiDL errors, no single-pin nets. bom.csv 63 lines, 114 placed parts.
+- Why not a Type-C controller chip (TUSB320 etc.): 3 passives on a spare ADC pin do the same job for a sink with no PD; less routing on a board that already has 9 open nets.
+- Limits (TI SLUSF69A): ICHG max 1000 mA, ILIM steps 500 / 665 / 1050 mA, IN abs max 1.1 A DC. Cell 603450 max charge 1C = 1200 mA on the AKYGA and Cellevia sheets; their "quick charge" is 0.5C at 10-43 C. DNK sheet says max 0.5C: buy a cell with 1C max charge, or set CONFIG_MOTE_CHG_FAST_MA to the cell's value.
+- Heat: linear charger loss = (VIN - VBAT) x ICHG = 1.3 W at 3.7 V, 2 W at 3.0 V. RthJA 68 C/W (JEDEC) -> TREG (thermal loop) will cut the current on a small board. Firmware sets TREG 80 C and drops to 550 mA above 40 C (gauge temperature). Real gain: est 2.4 h -> 1.5 h full charge. Measure at bring-up.
+
 # P1 / A1 status (11 Dec 2026, overnight run)
 
 Done (A1):

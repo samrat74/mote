@@ -34,6 +34,7 @@
 #define PIN_SD_D0         47
 #define PIN_SD_DET        48      /* CR-P4-6: HIGH = card in (DM3CS switch closed without a card) */
 #define PIN_SD_PWR_EN     45      /* E25: HIGH = card powered. Strap pin: low at reset = card off */
+#define PIN_CC_SENSE      3       /* F1: ADC1_CH2, 0.512 x active CC voltage. Never burn EFUSE_STRAP_JTAG_SEL */
 #define PIN_PDM_CLK       43
 #define PIN_PDM_DATA      44
 #define BOARD_HAS_I2C     1
@@ -70,6 +71,7 @@
 #define PIN_SD_D0         PIN_NC
 #define PIN_SD_DET        PIN_NC
 #define PIN_SD_PWR_EN     PIN_NC
+#define PIN_CC_SENSE      PIN_NC
 #define BOARD_HAS_I2C     0
 #define BOARD_HAS_AUDIO   0
 #endif

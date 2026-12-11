@@ -1303,13 +1303,13 @@
   "fpc_antenna_2G4": {
    "side": "W",
    "rect": [
-    6.3,
+    28.1,
     -0.2,
-    34.9,
+    15.4,
     0.3
    ],
-   "max_height": 9.0,
-   "rule": "2.4 GHz FPC antenna stuck to the INSIDE of the bottom wall (not on the board), z 2.6-10.6 mm from the back face. u.FL coax (1.13 mm) runs on the lid in the right strip (x 40-45 cavity frame) from the module u.FL down to the antenna."
+   "max_height": 6.4,
+   "rule": "2.4 GHz FPC antenna stuck to the INSIDE of the bottom wall (not on the board), z 2.5-8.9 mm from the back face (rev 3c: Molex 206994-0100, x 28.3-43.7 cavity frame, side feed at the right end, 6.8 mm from the microSD socket, 17.8 mm from the cell). No metal parts within 6 mm of this rect. u.FL coax (1.13 mm) runs on the lid in the right strip (x 40-45 cavity frame) from the module u.FL down to the antenna."
   },
   "oled_fpc_connector": {
    "side": "B",
@@ -1422,6 +1422,16 @@
    ],
    "max_height": 0.7
   },
+  "antenna_copper_keepout": {
+   "side": "ALL",
+   "rect": [
+    27.1,
+    0.0,
+    17.4,
+    3.0
+   ],
+   "rule": "CR-P2-8: no copper on any layer (tracks, vias, pours). The FPC antenna sits 2.4 mm below the board back face here (rev 3c)."
+  },
   "coax_route": {
    "side": "L",
    "polyline": [
@@ -1438,8 +1448,8 @@
      4.8
     ],
     [
-     40.8,
-     0.8
+     43.5,
+     1.8
     ]
    ],
    "rule": "Coax on the lid, held by 2 clips; clear of USB-C and jack bodies (z < 3 mm)."

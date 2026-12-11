@@ -8,3 +8,5 @@
 | CR-P2-4 | P1 BOM (A1) | Antenna = Molex **1461530100** (100 mm cable), not 1461530050 (50 mm). Route is about 81 mm (est). | Packer cable check, rev 3b. |
 | CR-P2-5 | P4 / B | Side key EVP-AKE31A push plate must be at the board edge (x = 0.2 cavity frame, 0.0 board frame) or up to 0.1 mm past it; plate centre 0.8 mm below the board back face. Plunger stops 0.15 mm short. | Case plunger fit. |
 | CR-P2-6 | P4 / B | Mic hole (board 4.6, 7.6): keep 1.8 mm radius of the board front free of copper features higher than 0.1 mm (silicone ring seat). | Sealed mic channel. |
+| CR-P2-7 | P1 BOM (ANT1) | Antenna = Molex **2069940100** (15.4 x 6.4 mm, side feed, 100 mm cable), not 1461530100. Supersedes CR-P2-4 part number. Order 2 (one spare). | Rev 3c: clear the microSD socket (Samrat 11 Dec 16:24). |
+| CR-P2-8 | P4 (PC session) | Rule area "ANT_KEEPOUT" on all copper layers: board frame x 27.1-44.5, y 0.0-3.0 (no tracks, vias, pours). `board_outline.json` key `antenna_copper_keepout`. Speaker LS1 pads stay as they are. | Antenna 2.4 mm under the board back face, rev 3c. |

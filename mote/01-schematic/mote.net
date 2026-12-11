@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "mote_skidl.py")
-    (date "12/11/2026 12:09 AM")
+    (date "12/11/2026 04:31 PM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -1022,6 +1022,34 @@
         (tstamps "/"))
       (component_classes)
       (tstamps "0081ecb2-1219-5a6b-829c-b1719e0c4f05"))
+    (comp
+      (ref "C41")
+      (value "10nF")
+      (description "")
+      (footprint "Capacitor_SMD:C_0402_1005Metric")
+      (fields
+        (field
+          (name "MPN"))
+        (field
+          (name "LCSC") "C15195")
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "C41")
+        (field
+          (name "SKiDL Line") "mote_skidl.py:21"))
+      (libsource
+        (lib "NO_LIB")
+        (part "C2"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "08a233c1-abca-559f-8668-0056abdb63f7"))
     (comp
       (ref "C5")
       (value "1uF 25V")
@@ -2144,7 +2172,7 @@
       (tstamps "9571d8c5-ef1a-5d96-957f-33028cb8d5c4"))
     (comp
       (ref "R3")
-      (value "5.1k")
+      (value "5.1k 1%")
       (description "")
       (footprint "Resistor_SMD:R_0402_1005Metric")
       (fields
@@ -2340,7 +2368,7 @@
       (tstamps "c18b3153-aa22-515a-8b39-79a9493340a7"))
     (comp
       (ref "R4")
-      (value "5.1k")
+      (value "5.1k 1%")
       (description "")
       (footprint "Resistor_SMD:R_0402_1005Metric")
       (fields
@@ -2422,6 +2450,62 @@
         (tstamps "/"))
       (component_classes)
       (tstamps "0eeb2e24-c85a-546d-90d3-6410ab1f1e2f"))
+    (comp
+      (ref "R42")
+      (value "100k 1%")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "MPN"))
+        (field
+          (name "LCSC") "C25741")
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "R42")
+        (field
+          (name "SKiDL Line") "mote_skidl.py:21"))
+      (libsource
+        (lib "NO_LIB")
+        (part "R2"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "3ca913fa-03de-5e92-bfa0-c55208fc4c18"))
+    (comp
+      (ref "R43")
+      (value "100k 1%")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "MPN"))
+        (field
+          (name "LCSC") "C25741")
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "R43")
+        (field
+          (name "SKiDL Line") "mote_skidl.py:21"))
+      (libsource
+        (lib "NO_LIB")
+        (part "R2"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "0836c388-95b6-56b0-a18e-dc56ff27eb3e"))
     (comp
       (ref "R5")
       (value "1M")
@@ -4118,6 +4202,10 @@
       (node
         (ref "R3")
         (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R42")
+        (pin "1")
         (pintype "PASSIVE")))
     (net
       (code 15)
@@ -4130,9 +4218,37 @@
       (node
         (ref "R4")
         (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R43")
+        (pin "1")
         (pintype "PASSIVE")))
     (net
       (code 16)
+      (name "CC_SENSE")
+      (class "Default")
+      (node
+        (ref "C41")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R42")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R43")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "TP31")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1")
+        (pin "15")
+        (pintype "PASSIVE")))
+    (net
+      (code 17)
       (name "CELL_NTC")
       (class "Default")
       (node
@@ -4144,7 +4260,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 17)
+      (code 18)
       (name "CHG_INT")
       (class "Default")
       (node
@@ -4160,7 +4276,7 @@
         (pin "9")
         (pintype "PASSIVE")))
     (net
-      (code 18)
+      (code 19)
       (name "CHG_TS")
       (class "Default")
       (node
@@ -4172,7 +4288,7 @@
         (pin "6")
         (pintype "PASSIVE")))
     (net
-      (code 19)
+      (code 20)
       (name "CHG_nPG")
       (class "Default")
       (node
@@ -4184,7 +4300,7 @@
         (pin "3")
         (pintype "PASSIVE")))
     (net
-      (code 20)
+      (code 21)
       (name "CODEC_AIN")
       (class "Default")
       (node
@@ -4200,7 +4316,7 @@
         (pin "14")
         (pintype "PASSIVE")))
     (net
-      (code 21)
+      (code 22)
       (name "CODEC_GPIO1")
       (class "Default")
       (node
@@ -4220,7 +4336,7 @@
         (pin "32")
         (pintype "PASSIVE")))
     (net
-      (code 22)
+      (code 23)
       (name "CODEC_MCLK")
       (class "Default")
       (node
@@ -4236,7 +4352,7 @@
         (pin "8")
         (pintype "PASSIVE")))
     (net
-      (code 23)
+      (code 24)
       (name "CODEC_MICBIAS")
       (class "Default")
       (node
@@ -4248,7 +4364,7 @@
         (pin "12")
         (pintype "PASSIVE")))
     (net
-      (code 24)
+      (code 25)
       (name "CODEC_RESET")
       (class "Default")
       (node
@@ -4264,7 +4380,7 @@
         (pin "31")
         (pintype "PASSIVE")))
     (net
-      (code 25)
+      (code 26)
       (name "CODEC_VOL")
       (class "Default")
       (node
@@ -4276,7 +4392,7 @@
         (pin "11")
         (pintype "PASSIVE")))
     (net
-      (code 26)
+      (code 27)
       (name "ESP_EN")
       (class "Default")
       (node
@@ -4296,7 +4412,7 @@
         (pin "3")
         (pintype "PASSIVE")))
     (net
-      (code 27)
+      (code 28)
       (name "GAUGE_ALRT")
       (class "Default")
       (node
@@ -4312,7 +4428,7 @@
         (pin "12")
         (pintype "PASSIVE")))
     (net
-      (code 28)
+      (code 29)
       (name "GAUGE_CSN")
       (class "Default")
       (node
@@ -4324,7 +4440,7 @@
         (pin "7")
         (pintype "PASSIVE")))
     (net
-      (code 29)
+      (code 30)
       (name "GAUGE_REG")
       (class "Default")
       (node
@@ -4336,7 +4452,7 @@
         (pin "11")
         (pintype "PASSIVE")))
     (net
-      (code 30)
+      (code 31)
       (name "GND")
       (class "Default")
       (node
@@ -4465,6 +4581,10 @@
         (pintype "PASSIVE"))
       (node
         (ref "C40")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C41")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -4780,7 +4900,7 @@
         (pin "5")
         (pintype "PASSIVE")))
     (net
-      (code 31)
+      (code 32)
       (name "HAPTIC_EN")
       (class "Default")
       (node
@@ -4796,7 +4916,7 @@
         (pin "5")
         (pintype "PASSIVE")))
     (net
-      (code 32)
+      (code 33)
       (name "HAPTIC_REG")
       (class "Default")
       (node
@@ -4808,7 +4928,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 33)
+      (code 34)
       (name "HPL")
       (class "Default")
       (node
@@ -4820,7 +4940,7 @@
         (pin "27")
         (pintype "PASSIVE")))
     (net
-      (code 34)
+      (code 35)
       (name "HPR")
       (class "Default")
       (node
@@ -4832,7 +4952,7 @@
         (pin "30")
         (pintype "PASSIVE")))
     (net
-      (code 35)
+      (code 36)
       (name "HP_L_JACK")
       (class "Default")
       (node
@@ -4844,7 +4964,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 36)
+      (code 37)
       (name "HP_R_JACK")
       (class "Default")
       (node
@@ -4856,7 +4976,7 @@
         (pin "3")
         (pintype "PASSIVE")))
     (net
-      (code 37)
+      (code 38)
       (name "I2C_SCL")
       (class "Default")
       (node
@@ -4896,7 +5016,7 @@
         (pin "10")
         (pintype "PASSIVE")))
     (net
-      (code 38)
+      (code 39)
       (name "I2C_SDA")
       (class "Default")
       (node
@@ -4936,7 +5056,7 @@
         (pin "9")
         (pintype "PASSIVE")))
     (net
-      (code 39)
+      (code 40)
       (name "I2S_BCLK")
       (class "Default")
       (node
@@ -4948,7 +5068,7 @@
         (pin "7")
         (pintype "PASSIVE")))
     (net
-      (code 40)
+      (code 41)
       (name "I2S_DOUT")
       (class "Default")
       (node
@@ -4960,7 +5080,7 @@
         (pin "5")
         (pintype "PASSIVE")))
     (net
-      (code 41)
+      (code 42)
       (name "I2S_WS")
       (class "Default")
       (node
@@ -4970,18 +5090,6 @@
       (node
         (ref "U6")
         (pin "6")
-        (pintype "PASSIVE")))
-    (net
-      (code 42)
-      (name "IO3_SPARE")
-      (class "Default")
-      (node
-        (ref "TP31")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "U1")
-        (pin "15")
         (pintype "PASSIVE")))
     (net
       (code 43)

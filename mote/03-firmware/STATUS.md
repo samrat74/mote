@@ -1,8 +1,17 @@
+# F1 fast charge (11 Dec 2026, afternoon, Samrat 16:24)
+- New pure module `mote_charge` (host test `test_charge`, 13 of 13 test programs pass with ASan/UBSan): reads the USB-C source level from CC_SENSE (GPIO3, ADC1, 2.5 dB, curve-fit calibration) with 12 mV hysteresis, and picks the BQ25186 setting.
+- Policy: source Rp 1.5 A or 3 A **and** gauge temperature 10.0-40.0 C (back on below 37.0 C) -> ICHG `CONFIG_MOTE_CHG_FAST_MA` (default 1000 mA, BQ25186 max) with input limit 1050 mA, ITERM 5 %. Else 550 mA / 500 mA input, ITERM 10 %. No temperature reading -> no fast charge. Thermal regulation TREG now 80 C (was 100 C).
+- `main/power_esp.c`: task "charge" checks CC every 50 ms on USB power (Type-C tSinkAdj 60 ms), checks USB power every 2 s on battery. Input limit is lowered before ICHG and raised after it.
+- `gauge_temp_c10()` now returns the MAX17260 die temperature (Config.TSel = 0 default) until D9 turns on the cell NTC.
+- Cloud builds pass (ESP-IDF 5.5.1, 11 Dec 17:00 UK): Mote V1 (1.08 MB, 64 % free), DevKitC. No new warnings.
+- Check at bring-up: CC_SENSE mV on a PC port (expect about 210 mV), a 1.5 A source (about 470 mV), a 3 A charger (about 840 mV); U3 and cell temperature at 1 A in the closed case.
+- Never burn EFUSE_STRAP_JTAG_SEL: GPIO3 would then be read as a JTAG strap at reset.
+
 # P3 / A3 status (11 Dec 2026, overnight)
 
 ## Done
 - Cloud builds pass (ESP-IDF 5.5.1): Mote V1 (1.07 MB, 64 % of the 3 MB slot free), DevKitC (0.92 MB), security fragment (built with a throw-away key, then deleted).
-- Host tests: 12 of 12 programs pass (address + UB sanitizers): sm2, deck, srs, playlist, oggcheck, power, bright, dsp, config, study, **usbmode**, **blemsg**.
+- Host tests (overnight): 12 of 12 programs pass (address + UB sanitizers): sm2, deck, srs, playlist, oggcheck, power, bright, dsp, config, study, **usbmode**, **blemsg**.
 - **E28 USB drive mode**: `mote_usbmode` state machine (host-tested), `main/usb_drive.c` (TinyUSB MSC on the card), screen "USB DRIVE", playback blocked, card blocked for the UI and player, safe eject -> restart -> player.
 - **E25 / CR-9 microSD power**: GPIO45 (high = on, 10 ms wait), lines floated before power off, cut after 60 s standby and in OFF, mounted again on the next file access. **CR-P4-6**: card detect GPIO48 HIGH = card in.
 - **CR-P4-6 jack detect**: codec GPIO1 input, LOW = plug in -> headphones, else speaker.
@@ -18,7 +27,7 @@
 | D2 | USB drive mode needs USB power present and a centre "yes" | Stops a mode with no PC; one press is easy to undo | `mote_usbmode.c` |
 | D3 | Back while the PC has the card asks first; centre = exit anyway (marked unsafe) | Prevents lost files; still lets the user out | `mote_usbmode.c` |
 | D4 | Card power off after 60 s of standby (not at once) | Fewer re-mounts when the user wakes the screen often | `card_off_ms` in `mote_power.c` |
-| D5 | Charge 550 mA, input limit 500 mA | CR-7 (0.5C); 500 mA is safe on any USB port. 1,050 mA input needs USB-C current detection (not on the board) | `charger_init()` |
+| D5 | **Superseded by F1 (11 Dec):** 1000 mA / 1050 mA input on a USB-C 1.5 A+ source at 10-40 C; else 550 mA / 500 mA | Samrat 16:24; CC detect R42/R43 on GPIO3 | `mote_charge.c`, `CONFIG_MOTE_CHG_FAST_MA` |
 | D6 | JEITA: stop below 0 C and above 45 C; 0.5x current below 10 C | R1.6 | `BQ_TS_CTRL` value |
 | D7 | Charger watchdog off | Its default resets ICHG to 10 mA after 160 s | `BQ_IC_CTRL` |
 | D8 | Gauge VEmpty 3.10 V | Gauge shows 0 % before the charger cuts off at 3.0 V | `MAX_VEMPTY_VAL` |

@@ -1,4 +1,5 @@
 #include "drv_i2c_dev.h"
+#include "mote_charge.h"
 #include "board.h"
 #include "driver/gpio.h"
 #include "esp_log.h"
@@ -107,7 +108,7 @@ static esp_err_t g_wr16(uint8_t reg, uint16_t v) {
 #define MAX_HIBCFG   0xBA
 #define MAX_MODELCFG 0xDB
 #define MAX_DESIGN_MAH   1200
-#define MAX_ITERM_MA     55      /* BQ25186 ITERM = 10 % of 550 mA */
+#define MAX_ITERM_MA     55      /* BQ25186 ITERM: 10 % of 550 mA, or 5 % of 1000 mA when fast (F1) */
 /* VEmpty: VE = 3.10 V (10 mV LSB, bits 15:7) - above the charger BUVLO 3.0 V, so the gauge says
  * 0 % before the hardware cuts off. VR = 3.88 V (40 mV LSB, bits 6:0). */
 #define MAX_VEMPTY_VAL   ((310u << 7) | 97u)
@@ -151,8 +152,10 @@ int gauge_soc(void) {
     return v >> 8;
 }
 int gauge_temp_c10(void) {
+    /* MAX17260_USE_TH_NTC 0: Config.TSel = 0 (POR default), so Temp is the gauge die temperature.
+     * The gauge sits on the board over the cell, near U3: F1 uses it to stop fast charge when warm. */
     uint16_t v;
-    if (!MAX17260_USE_TH_NTC || !s_gauge || g_rd16(MAX_TEMP, &v) != ESP_OK) return INT32_MIN;
+    if (!s_gauge || g_rd16(MAX_TEMP, &v) != ESP_OK) return INT32_MIN;
     return (int16_t)v * 10 / 256;                    /* 1/256 C LSB */
 }
 
@@ -172,11 +175,24 @@ bool charger_init(void) {
     e |= i2cd_wr8(s_chg, BQ_IC_CTRL, 0x87);    /* TS_EN, VLOWV 3.0 V, VRCH 100 mV, safety 6 h, WATCHDOG OFF
                                                  (else all registers go back to defaults after 160 s) */
     e |= i2cd_wr8(s_chg, BQ_VBAT_CTRL, 0x46);  /* 3.5 V + 70 x 10 mV = 4.20 V */
-    e |= i2cd_wr8(s_chg, BQ_ICHG_CTRL, 0x52);  /* 40 + (82 - 31) x 10 = 550 mA, charge on (CR-7: 0.5C) */
-    e |= i2cd_wr8(s_chg, BQ_CHGCTRL0, 0x24);   /* ITERM 10 %, VINDPM 4.5 V, thermal reg 100 C */
-    e |= i2cd_wr8(s_chg, BQ_TMR_ILIM, 0x4D);   /* input limit 500 mA (USB 2.0 safe default) */
     e |= i2cd_wr8(s_chg, BQ_TS_CTRL, 0xC8);    /* JEITA: hot 45 C, cold 0 C, warm off, cool 10 C at 0.5x ICHG (R1.6) */
     if (e != ESP_OK) ESP_LOGE(TAG, "BQ25186 setup failed");
+    /* Start at the USB 2.0 safe profile; power_esp.c (F1) raises it after the CC check. */
+    return charger_set_current(MOTE_CHG_NORMAL_MA, MOTE_CHG_NORMAL_ILIM, false) && e == ESP_OK;
+}
+bool charger_set_current(int ichg_ma, int ilim_ma, bool fast) {
+    if (!s_chg) return false;
+    esp_err_t e = ESP_OK;
+    /* Lower the input limit first, raise it last: never more input current than the source allows. */
+    uint8_t ilim = 0x48 | mote_bq_ilim_bits(ilim_ma);       /* bits 7:3 = reset value (0x4D) */
+    if (!fast) e |= i2cd_wr8(s_chg, BQ_TMR_ILIM, ilim);
+    e |= i2cd_wr8(s_chg, BQ_ICHG_CTRL, mote_bq_ichg_code(ichg_ma));   /* bit 7 = 0: charge on */
+    /* ITERM 5 % at fast (50 mA) or 10 % (55 mA): both near the gauge ICHGTERM 55 mA.
+     * VINDPM 4.5 V. TREG 80 C (F1: less heat next to the cell; was 100 C). */
+    e |= i2cd_wr8(s_chg, BQ_CHGCTRL0, fast ? 0x15 : 0x25);
+    if (fast) e |= i2cd_wr8(s_chg, BQ_TMR_ILIM, ilim);
+    if (e != ESP_OK) ESP_LOGE(TAG, "BQ25186 current set failed");
+    else ESP_LOGI(TAG, "charge %d mA, input %d mA%s", ichg_ma, ilim_ma, fast ? " (fast)" : "");
     return e == ESP_OK;
 }
 bool charger_vin_good(void) {

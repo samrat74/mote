@@ -13,6 +13,14 @@ menu "Mote"
         help
             Presses "centre" on a timer so the flashcard loop runs with nobody at the board.
             Measure the average current over 5 minutes (R1.7: <= 70 mA).
+    config MOTE_CHG_FAST_MA
+        int "Fast charge current in mA (F1, used on a USB-C 1.5 A / 3 A source)"
+        range 550 1000
+        default 1000
+        help
+            BQ25186 maximum is 1000 mA. Do not set it above the cell's "max charge current"
+            (603450 sheets: 1C = 1200 mA; some sellers say 0.5C = 600 mA). Fast charge runs only
+            at 10-40 C (gauge temperature); else 550 mA with a 500 mA input limit.
     config MOTE_CSPOT
         bool "Spotify Connect (cspot) - build flag (R6.3)"
         default n

@@ -63,7 +63,7 @@ PARTS = {
  # name: (x0, y0, w, l, side, h, metal)   side B = board back, F = board front, L = on the lid
  "module_ESP32S3_WROOM1U": (21.3, 49.8, 19.2, 19.2, "B", 3.1, True), # WROOM-1U (P4 rev), u.FL at the right end
  "uFL_plug_clearance":    (38.7, 57.0, 2.4, 4.4, "B", 5.2, False),   # mated u.FL above the module, beside the cell
- "fpc_antenna_2G4":       (6.5, 0.0, 34.9, 0.3, "W", 9.0, False),    # Molex 146153 34.9 x 9.0 x 0.1, in a 0.3 mm wall pocket
+ "fpc_antenna_2G4":       (28.3, 0.0, 15.4, 0.3, "W", 6.4, False),   # rev 3c: Molex 206994-0100 15.4 x 6.4 x 0.15, side-fed, in a 0.3 mm wall pocket, right part of the bottom wall
  "oled_fpc_connector":    (13.5, 28.3, 21.1, 7.7, "B", 2.0, True),  # FH12-30S courtyard (CR-P4-2)
  "microSD_hinge_DM3CS":   (7.4, 2.4, 14.5, 13.6, "B", 1.9, True),     # under the hatch (envelope est)
  "usbc_UJ20_67_midmount": (39.55, 28.0, 7.45, 11.74, "B", 1.45, True),# right wall
@@ -77,8 +77,8 @@ PARTS = {
  "light_sensor_LTR303":   (41.0, 69.0, 2.0, 2.0, "F", 0.7, False),
 }
 CELL = "cell_603450"
-ANT_Z = (1.2, 10.2)           # FPC antenna z range above the outer back face (CNC/SLA; + (back-1.0) for A1)
-ANT_FEED_X = 41.4             # cable exits at the +x end (right), runs up the right strip
+ANT_Z = (2.5, 8.9)            # FPC antenna z range above the outer back face (CNC/SLA; + (back-1.0) for A1); 6.4 mm body, centred
+ANT_FEED_X = 43.7             # side feed at the +x end (right), cable runs up the right strip
 ANT_CABLE_NEED = None         # computed in packer
 MIC_HOLE = (4.8, 7.8)         # IM72D128 bottom-port board hole (CR-P4-3), cavity frame
 MIC_BLOCK = (0.0, 5.3, 7.5, 5.0)   # front-zone block that carries the sealed channel to the left wall
@@ -133,10 +133,15 @@ def write_outline(folder="."):
         keep[k] = dict(side=side, rect=[round(x0 - BOARD_INSET, 3), round(y0 - BOARD_INSET, 3), w, l],
                        max_height=h)
     keep["fpc_antenna_2G4"]["rule"] = ("2.4 GHz FPC antenna stuck to the INSIDE of the bottom wall (not on the board), "
-                                       "z 2.6-10.6 mm from the back face. u.FL coax (1.13 mm) runs on the lid in the right strip "
-                                       "(x 40-45 cavity frame) from the module u.FL down to the antenna.")
+                                       "z 2.5-8.9 mm from the back face (rev 3c: Molex 206994-0100, x 28.3-43.7 cavity frame, side feed at the right end, "
+                                       "6.8 mm from the microSD socket, 17.8 mm from the cell). No metal parts within 6 mm of this rect. "
+                                       "u.FL coax (1.13 mm) runs on the lid in the right strip (x 40-45 cavity frame) from the module u.FL down to the antenna.")
+    ax0, _, aw, _ = PARTS["fpc_antenna_2G4"][:4]
+    keep["antenna_copper_keepout"] = dict(side="ALL", rect=[round(ax0 - 1.0 - BOARD_INSET, 3), 0.0, round(aw + 2.0, 3), 3.0],
+                                          rule="CR-P2-8: no copper on any layer (tracks, vias, pours). The FPC antenna "
+                                               "sits 2.4 mm below the board back face here (rev 3c).")
     keep["uFL_plug_clearance"]["rule"] = "Mated u.FL plug must sit outside the cell area (x >= 38.7 cavity frame)."
-    keep["coax_route"] = dict(side="L", polyline=to_board([(39.5, 59.0), (43.5, 59.0), (43.5, 5.0), (41.0, 1.0)]),
+    keep["coax_route"] = dict(side="L", polyline=to_board([(39.5, 59.0), (43.5, 59.0), (43.5, 5.0), (43.7, 2.0)]),
                               rule="Coax on the lid, held by 2 clips; clear of USB-C and jack bodies (z < 3 mm).")
     keep[CELL]["rule"] = (f"Cell lies on the back lid. Board-back parts over the cell area: max "
                           f"{PARTS_ZONE - 0.2:.1f} mm tall. Board NTC RT1 touches the cell (CR-8).")
@@ -254,8 +259,8 @@ def packer(variant="CNC_final"):
     path = (abs(43.5 - (ux[0] + 1.2)) + abs((ux[1] + 2.2) - 2.0) + abs(43.5 - ANT_FEED_X)
             + (zstack(variant)["z_pcb_back"] - VARIANTS[variant]["back"]) + 8.0)   # + 8 mm slack
     rep.append(f"u.FL cable route length (est, incl. 8 mm slack): {path:.0f} mm")
-    if path > 50:
-        faults.append(f"antenna cable needs about {path:.0f} mm; 1461530050 has 50 mm -> use 1461530100 (100 mm) (est)")
+    if path > 100 - 5:
+        faults.append(f"antenna cable needs about {path:.0f} mm; antenna cable is 100 mm only if >= this (est)")
     if rect(*PARTS["uFL_plug_clearance"][:4]).intersection(rect(*PARTS[CELL][:4])).area > 1e-6:
         faults.append("u.FL plug is over the cell (no height there)")
     for k, v in back.items():

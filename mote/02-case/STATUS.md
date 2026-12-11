@@ -1,3 +1,12 @@
+# Rev 3c (11 Dec 2026, afternoon): antenna moved away from the microSD socket (Samrat 16:24)
+
+- Antenna now **Molex 206994-0100** (15.4 x 6.4 x 0.15 mm, 2.4/5 GHz monopole, side feed, u.FL, 100 mm cable; Molex PS/AS-2069940100). Pocket in the bottom wall inner face, **x 28.3-43.7, z 2.5-8.9** (cavity frame), feed at the right end.
+- Why a new part: the 34.9 mm Molex 146153 fills the bottom wall, so it cannot clear the microSD socket in any position there. Other walls fail the cell rule (left 4 mm, right 8.5 mm, top 0.3 mm from the cell).
+- Packer (tool output, all 3 variants): microSD **6.7 mm** (was 2.1), speaker 6.5 mm (same), cell 17.8 mm (> 12 mm), cable route 79 mm (100 mm cable). Antenna fault is gone. R2.6 target (15 mm from all metal) is still not met for microSD and speaker: no position in this case meets it. Test the range on the A1 print.
+- Cost: free-space efficiency > 55 % at 2.4 GHz (Molex), smaller than the 146153. Est range loss 1-2 dB vs the big part in free space; the big part lost more (est) at 2.1 mm from a metal shell. Not measured.
+- New PCB rule (CR-P2-8): copper keep-out strip at the board bottom edge under the antenna (board frame x 27.1-44.5, y 0-3.0, all layers, no pour). The antenna sits 2.4 mm below the board back face, so a GND pour over it detunes it.
+- STEP/STL/PNG regenerated (case.py, render.py). Board outline polygon not changed.
+
 # Rev 3b (11 Dec 2026, about 00:50 GMT): overnight brief A2
 
 ## Done in rev 3b

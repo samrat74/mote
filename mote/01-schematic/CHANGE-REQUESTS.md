@@ -17,3 +17,10 @@ P1 did not change `00-requirements/`. The coordinator must approve these changes
 | CR-10 | keys | Side keys SW2-SW4 = Panasonic EVP-AKE31A (IP67 side push). Centre key SW1 = 4 mm metal dome on F.Cu. Mechanical data in KEYS.md. | E26 (Samrat, 11 Dec) | P2/A2 (case), P4 (footprints) |
 
 Closed 11 Dec: the "microSD VDD always on" risk. E25 added the load switch (see CR-9).
+
+## 11 Dec 2026 (afternoon): fast charge F1 (Samrat 16:24)
+| # | File | Change | Reason | For |
+|---|---|---|---|---|
+| CR-11 | pinmap.md (GPIO3) | GPIO3 = CC_SENSE (ADC1_CH2): R42/R43 100k 1% from CC1/CC2 to CC_SENSE, C41 10 nF to GND. Spare GPIO now: 0, 46. Never burn EFUSE_STRAP_JTAG_SEL (GPIO3 then becomes a JTAG strap). | USB-C source current detect for 1 A charge | P3, P4 |
+| CR-12 | requirements R1.5 (supersedes CR-7 charge rate) | Charge 1000 mA (BQ25186 max) with ILIM 1050 mA only when the source shows Rp 1.5 A or 3 A and the cell is 10-40 C. Else 550 mA / 500 mA. | Samrat F1; cell 1C max (AKYGA/Cellevia 603450 sheets), BQ25186 DS SLUSF69A | P3 |
+| CR-P1-F1 | P4 layout | U3 BQ25186: EP to GND with >= 6 vias 0.3 mm into the inner GND plane, GND copper pour >= 25 mm2 round U3 on both outer layers if room. VBUS, IN, SYS, VBAT tracks >= 0.5 mm (outer) or planes. R42/R43/C41 near U1 GPIO3 pad (CC lines may be long; CC_SENSE short). U3 should not sit directly over the cell centre if a choice exists; RT1 stays on the cell. | 1.3-2 W in a linear charger at 1 A | P4 (PC session) |
