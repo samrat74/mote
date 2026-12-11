@@ -46,3 +46,5 @@ Module: ESP32-S3-WROOM-1-N16R8 (16 MB flash, 8 MB octal PSRAM). Octal PSRAM uses
 - CR-P2-2: USB-C and 3.5 mm jack on the right wall; side keys on the left wall.
 - Risk kept open: microSD VDD always on; fallback P-FET switch on GPIO45 if the standby test fails.
 - Still open: CR-P2-3 antenna 1.5 mm from the cell (needs a decision or a new module position, see P4).
+- E25 (11 Dec): **GPIO45 = SD_PWR_EN.** P-FET (or load switch IC) in series with microSD VDD. GPIO45 is low at reset (strapping: VDD_SPI voltage select, must be low at boot for 3.3 V flash): circuit must be card OFF when GPIO45 is low, and must not pull GPIO45 high at reset. Spare GPIO now: 0, 3, 46.
+- E24: U1 = ESP32-S3-WROOM-1U-N16R8 (U.FL). E26: side keys = side-push IP67 parts.

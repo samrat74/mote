@@ -58,8 +58,10 @@ esp_pins = {1: "GND", 2: "3V3", 3: "EN", 4: "IO4", 5: "IO5", 6: "IO6", 7: "IO7",
             22: "IO14", 23: "IO21", 24: "IO47", 25: "IO48", 26: "IO45", 27: "IO0", 28: "IO35",
             29: "IO36", 30: "IO37", 31: "IO38", 32: "IO39", 33: "IO40", 34: "IO41", 35: "IO42",
             36: "IO44_RXD0", 37: "IO43_TXD0", 38: "IO2", 39: "IO1", 40: "GND", 41: "GND_EP"}
-U1 = part("U1", "ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N16R8", "RF_Module:ESP32-S3-WROOM-1",
-          esp_pins, "ESP32-S3-WROOM-1-N16R8", "C2913202")
+# Samrat 10 Dec 2026 23:37: WROOM-1U (u.FL) + FPC antenna on the bottom wall (antenna was 1.5 mm from the cell).
+# Same 40 edge pads as WROOM-1. Antenna: 2.4 GHz FPC with u.FL lead, not on the board (P2 places it). LCSC C3013946 (from P1).
+U1 = part("U1", "ESP32-S3-WROOM-1U", "ESP32-S3-WROOM-1U-N16R8", "RF_Module:ESP32-S3-WROOM-1U",
+          esp_pins, "ESP32-S3-WROOM-1U-N16R8", "C3013946")
 g = {  # GPIO -> net (pinmap.md, with CHANGE-REQUESTS CR-2)
     19: "USB_DN", 20: "USB_DP",
     12: "OLED_SCLK", 11: "OLED_MOSI", 10: "OLED_CS", 9: "OLED_DC", 8: "OLED_RES", 13: "BOOST_EN",
@@ -67,7 +69,7 @@ g = {  # GPIO -> net (pinmap.md, with CHANGE-REQUESTS CR-2)
     7: "KEY_CENTER", 15: "KEY_S1", 16: "KEY_S2", 17: "KEY_S3", 18: "HAPTIC_EN",
     14: "I2S_BCLK", 21: "I2S_WS", 38: "I2S_DOUT", 39: "AUDIO_PWR_EN", 40: "CODEC_RESET",
     41: "SD_CLK", 42: "SD_CMD", 47: "SD_D0", 48: "SD_CD", 43: "PDM_CLK_TXD0", 44: "PDM_DATA_RXD0",
-    0: "BOOT_IO0", 3: "IO3_SPARE", 45: "IO45_SPARE", 46: "IO46_SPARE",
+    0: "BOOT_IO0", 3: "IO3_SPARE", 45: "SD_PWR_EN", 46: "IO46_SPARE",
 }
 for pnum, pname in esp_pins.items():
     if pname.startswith("IO"):
@@ -81,8 +83,8 @@ two("C1", "1uF", C0402, n("ESP_EN"), GND, lcsc="C52923")
 two("R2", "10k", R0402, V3, n("BOOT_IO0"), lcsc="C25744")
 two("C2", "22uF", C0805, V3, GND, lcsc="C45783")
 two("C3", "100nF", C0402, V3, GND, lcsc="C1525")
-for i, nm in enumerate(["IO3_SPARE", "IO45_SPARE", "IO46_SPARE"]):
-    part(f"TP{20+i}", "TP", "TP", TP, {1: "1"})["1"] += n(nm)
+for i, nm in enumerate(["IO3_SPARE", "IO46_SPARE"]):
+    part(f"TP{31+i}", "TP", "TP", TP, {1: "1"})["1"] += n(nm)
 
 two("R34", "2.2k", R0402, V3, SDA)   # I2C pull-ups, 400 kHz, 8 devices
 two("R35", "2.2k", R0402, V3, SCL)
@@ -107,12 +109,12 @@ U2["1"] += n("USB_C_DP"); U2["6"] += n("USB_DP"); U2["3"] += n("USB_C_DN"); U2["
 U2["2"] += GND; U2["5"] += VBUS
 
 # ---------------- U3 BQ25186 charger (TI SLUSF69A, DLH WSON-10) ----------------
-# Pins 3,4,6,7,8,9 from DS table. Pins 1,2,5,10 (IN, GND, BAT, SYS) read from the
-# pin drawing only: VERIFY (CR-6).
+# Pins checked on TI SLUSF69A table 4-1 by P4 (10 Dec 2026, CR-6): SYS 1, BAT 2, /PG 3, /CE 4,
+# GND 5, TS/MR 6, SDA 7, SCL 8, /INT 9, IN 10. (P1 had IN/GND/BAT/SYS on 1/2/5/10: wrong, fixed by P4.)
 U3 = part("U3", "BQ25186", "BQ25186DLHR", "Mote:TI_WSON-10_2.2x2mm_DLH",
-          {1: "IN", 2: "GND", 3: "nPG_GPO", 4: "nCE", 5: "BAT", 6: "TS_MR", 7: "SDA", 8: "SCL",
-           9: "nINT", 10: "SYS", 11: "EP"}, "BQ25186DLHR", "C44639442")
-U3["1"] += VBUS; U3["2"] += GND; U3["11"] += GND; U3["5"] += VBAT; U3["10"] += SYS
+          {1: "SYS", 2: "BAT", 3: "nPG_GPO", 4: "nCE", 5: "GND", 6: "TS_MR", 7: "SDA", 8: "SCL",
+           9: "nINT", 10: "IN", 11: "EP"}, "BQ25186DLHR", "C44639442")
+U3["10"] += VBUS; U3["5"] += GND; U3["11"] += GND; U3["2"] += VBAT; U3["1"] += SYS
 U3["7"] += SDA; U3["8"] += SCL; U3["9"] += n("CHG_INT"); U3["4"] += GND  # charge enabled; firmware sets ICHG
 U3["3"] += n("CHG_nPG"); U3["6"] += n("CHG_TS")
 two("C5", "1uF 25V", C0402, VBUS, GND)
@@ -176,10 +178,14 @@ for ref, net_, v in (("C12", V3, "100nF"), ("C13", V18A, "1uF"), ("C14", AVDD, "
 # headphone AC coupling (DS 6.3: single-ended with dc-blocking cap)
 two("C18", "47uF 6.3V", C0805, n("HPL"), n("HP_L_JACK"))
 two("C19", "47uF 6.3V", C0805, n("HPR"), n("HP_R_JACK"))
+# Jack pins checked on Same Sky SJ-3552B-MSMT-TR-67 DS p.2 by P4 (CR-6): 1 sleeve, 2 tip, 3 ring 1,
+# 4 ring 2, 5 isolated tip, 6 isolated tip switch (N-O, closes when a plug is in).
+# Detect: pin 6 -> CODEC_GPIO1 (DAC GPIO1 as GPI, read over I2C), 100k pull-up; pin 5 -> GND. Low = plug in.
 J3 = part("J3", "Jack_3.5", "SJ-3552B-MSMT-TR-67", "Mote:SameSky_SJ-3552B-MSMT-TR-67",
-          {1: "SLEEVE", 2: "TIP", 3: "RING", 4: "DET"}, "SJ-3552B-MSMT-TR-67")
-J3["1"] += GND; J3["2"] += n("HP_L_JACK"); J3["3"] += n("HP_R_JACK"); J3["4"] += n("CODEC_VOL_DET")
-part("TP4", "TP", "TP", TP, {1: "1"})["1"] += n("CODEC_VOL_DET")  # jack detect: pin numbers VERIFY with jack DS (CR-6)
+          {1: "SLEEVE", 2: "TIP", 3: "RING1", 4: "RING2", 5: "ISO_TIP", 6: "ISO_SW"}, "SJ-3552B-MSMT-TR-67")
+J3["1"] += GND; J3["4"] += GND; J3["5"] += GND
+J3["2"] += n("HP_L_JACK"); J3["3"] += n("HP_R_JACK"); J3["6"] += n("CODEC_GPIO1")
+two("R40", "100k", R0402, V3, n("CODEC_GPIO1"))  # jack detect pull-up (P4)
 two("FB1", "600R@100MHz", "Inductor_SMD:L_0402_1005Metric", n("SPK_P"), n("SPK_P_OUT"))
 two("FB2", "600R@100MHz", "Inductor_SMD:L_0402_1005Metric", n("SPK_M"), n("SPK_M_OUT"))
 LS1 = part("LS1", "Speaker", "8R 0.5-1W 15x11 mm", "Mote:Pads_2x_1.5mm", {1: "+", 2: "-"})
@@ -270,23 +276,35 @@ M1["1"] += n("LRA_P"); M1["2"] += n("LRA_N")
 
 # ---------------- microSD J5 (hinge) ----------------
 J5 = part("J5", "microSD", "DM3CS-SF", "Mote:Hirose_DM3CS-SF",
-          {1: "DAT2", 2: "CD_DAT3", 3: "CMD", 4: "VDD", 5: "CLK", 6: "VSS", 7: "DAT0", 8: "DAT1", 9: "DET", "SH": "SHELL"},
+          {1: "DAT2", 2: "CD_DAT3", 3: "CMD", 4: "VDD", 5: "CLK", 6: "VSS", 7: "DAT0", 8: "DAT1", 9: "CD_A", 10: "CD_B", "SH": "SHELL"},
           "Hirose DM3CS-SF", "C202111")
-J5["4"] += V3; J5["6"] += GND; J5["SH"] += GND; J5["3"] += n("SD_CMD"); J5["7"] += n("SD_D0")
-J5["8"] += n("SD_D1"); J5["1"] += n("SD_D2"); J5["2"] += n("SD_D3"); J5["9"] += n("SD_CD")
+J5["4"] += n("SD_VDD"); J5["6"] += GND; J5["SH"] += GND; J5["3"] += n("SD_CMD"); J5["7"] += n("SD_D0")
+J5["8"] += n("SD_D1"); J5["1"] += n("SD_D2"); J5["2"] += n("SD_D3"); J5["9"] += n("SD_CD"); J5["10"] += GND  # DM3CS switch: closed without card, open with card (Hirose DS) -> SD_CD high = card in
 two("R27", "33R", R0402, n("SD_CLK"), n("SD_CLK_J")); J5["5"] += n("SD_CLK_J")
-for k, nm in enumerate(("SD_CMD", "SD_D0", "SD_D1", "SD_D2", "SD_D3", "SD_CD")):
-    two(f"R{28+k}", "10k", R0402, V3, n(nm), lcsc="C25744")
+for k, nm in enumerate(("SD_CMD", "SD_D0", "SD_D1", "SD_D2", "SD_D3")):
+    two(f"R{28+k}", "10k", R0402, n("SD_VDD"), n(nm), lcsc="C25744")  # pull-ups on the switched rail: no back-power
+two("R33", "10k", R0402, V3, n("SD_CD"), lcsc="C25744")  # detect switch to GND: stays on 3V3
 for k, nm in enumerate(("SD_D1", "SD_D2", "SD_D3")):
     part(f"TP{8+k}", "TP", "TP", TP, {1: "1"})["1"] += n(nm)   # for a later 4-bit mode
-two("C33", "10uF", C0603, V3, GND, lcsc="C19702")
-two("C34", "100nF", C0402, V3, GND, lcsc="C1525")
+# E25 card power switch: TPS22917 (TI SLVSDW8B table 6-1: 1 VIN, 2 GND, 3 ON, 4 CT, 5 QOD, 6 VOUT).
+# Active-high ON with smart pull-down + R41: card OFF while GPIO45 is low (reset, strap). Nothing pulls GPIO45 high.
+U14 = part("U14", "TPS22917", "TPS22917DBVR", "Package_TO_SOT_SMD:SOT-23-6",
+           {1: "VIN", 2: "GND", 3: "ON", 4: "CT", 5: "QOD", 6: "VOUT"}, "TPS22917DBVR", "C2681320")
+U14["1"] += V3; U14["2"] += GND; U14["3"] += n("SD_PWR_EN"); U14["4"] += n("SD_SW_CT")
+U14["5"] += n("SD_VDD"); U14["6"] += n("SD_VDD")          # QOD to VOUT: card rail discharged when off
+two("C39", "1nF", C0402, n("SD_SW_CT"), V3)              # CT to VIN: about 1-2 ms soft start (DS 9.3)
+two("R41", "100k", R0402, n("SD_PWR_EN"), GND)           # keeps ON low; same level as GPIO45 strap
+two("C40", "1uF", C0402, V3, GND, lcsc="C52923")
+two("C33", "10uF", C0603, n("SD_VDD"), GND, lcsc="C19702")
+two("C34", "100nF", C0402, n("SD_VDD"), GND, lcsc="C1525")
+part("TP30", "TP", "TP", TP, {1: "1"})["1"] += n("SD_VDD")
 
 # ---------------- Keys (to GND, internal pull-ups) ----------------
-for k, (nm, fp, mpn) in enumerate((("KEY_CENTER", "Mote:CK_KSC3_IP67", "C&K KSC3 (IP67)"),
-                                   ("KEY_S1", "Mote:CK_KMR7_IP67", "C&K KMR7 / KSC V2 (IP67)"),
-                                   ("KEY_S2", "Mote:CK_KMR7_IP67", "C&K KMR7 / KSC V2 (IP67)"),
-                                   ("KEY_S3", "Mote:CK_KMR7_IP67", "C&K KMR7 / KSC V2 (IP67)"))):
+# E26 / CR-P4-4 (see KEYS.md): centre = 4 mm snap dome on F.Cu pads; sides = Panasonic EVP-AKE31A side push, IP67.
+for k, (nm, fp, mpn) in enumerate((("KEY_CENTER", "Mote:SnapDome_4mm_4leg_FCu", "4 mm 4-leg metal dome 1.6 N"),
+                                   ("KEY_S1", "Mote:Panasonic_EVP-AKE31A", "Panasonic EVP-AKE31A"),
+                                   ("KEY_S2", "Mote:Panasonic_EVP-AKE31A", "Panasonic EVP-AKE31A"),
+                                   ("KEY_S3", "Mote:Panasonic_EVP-AKE31A", "Panasonic EVP-AKE31A"))):
     sw = part(f"SW{k+1}", "SW_Push", mpn, fp, {1: "1", 2: "2"}, mpn)
     sw["1"] += n(nm); sw["2"] += GND
     two(f"C{35+k}", "10nF", C0402, n(nm), GND)  # debounce + ESD help

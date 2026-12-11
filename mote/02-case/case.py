@@ -67,22 +67,38 @@ def build(v):
     outer_g = slab(W + 2 * (gc + gw / 2), Lg + 2 * (gc + gw / 2), R_CAV + gc + gw / 2, back - 0.01, gd + 0.01, cx, cy)
     inner_g = slab(W + 2 * (gc - gw / 2), Lg + 2 * (gc - gw / 2), R_CAV + gc - gw / 2, back - 0.02, gd + 0.03, cx, cy)
     tub = tub.cut(outer_g.cut(inner_g))
-    # side keys (left wall, x < 0)
-    zk = z["z_pcb_back"] - 1.75
+    # side-push keys (E26, left wall): O-ring sealed plunger bores (plunger = separate part)
+    K = L.KEY
+    zk = z["z_pcb_back"] - K["z_below_board"]
     for k in ("side_key_1", "side_key_2", "side_key_3"):
         _, y0, _, l = L.PARTS[k][:4]
         tub = tub.cut(cq.Workplane("YZ").workplane(offset=-wall - 0.1).center(y0 + l / 2, zk)
-                      .slot2D(3.2, 2.2, 0).extrude(wall + 0.2))
-    # bottom wall (y < 0): USB-C, jack, mic port
-    # right wall (x > W): USB-C and jack; bottom wall (y < 0): mic port
+                      .circle(K["bore"] / 2).extrude(wall + 0.2))
+        tub = tub.cut(cq.Workplane("YZ").workplane(offset=-0.5).center(y0 + l / 2, zk)
+                      .circle(1.6).extrude(0.6))                  # inner counterbore for the plunger flange
+    # right wall (x > W): USB-C and jack
     zb = z["z_pcb_back"] + L.PCB_T / 2
     _, uy, _, ul = L.PARTS["usbc_UJ20_67_midmount"][:4]
     tub = tub.cut(cq.Workplane("YZ").workplane(offset=W - 0.1).center(uy + ul / 2, zb)
                   .slot2D(9.4, 3.6, 0).extrude(wall + 0.2))
     _, jy, _, jl = L.PARTS["jack_SJ3552B_67"][:4]
     tub = tub.cut(cq.Workplane("YZ").workplane(offset=W - 0.1).center(jy + jl / 2, zb).circle(2.1).extrude(wall + 0.2))
-    tub = tub.cut(cq.Workplane("XZ").workplane(offset=-0.1).center(42.0, z["z_pcb_back"] - 1.5)
-                  .circle(0.5).extrude(wall + 0.2))   # mic port (Gore GAW348 inside)
+    # sealed mic channel (CR-P4-3): block in the front zone, pressed on the board front by a
+    # 0.5 mm die-cut silicone ring around the bottom-port hole; channel to the left wall; Gore GAW348 outside
+    mx, my = L.MIC_HOLE
+    bx, by, bw, bl = L.MIC_BLOCK
+    zb0 = z["z_pcb_front"] + 0.5
+    tub = tub.union(box3(bx - 0.01, by, zb0, bw + 0.01, bl, z["z_front_in"] - zb0 + 0.01))
+    zc = (zb0 + z["z_front_in"]) / 2
+    tub = tub.cut(cyl(mx, my, zb0 - 0.01, zc - zb0 + 0.4, 1.0))
+    tub = tub.cut(cq.Workplane("YZ").workplane(offset=-wall - 0.1).center(my, zc).circle(0.4).extrude(wall + mx + 0.1))
+    tub = tub.cut(cq.Workplane("YZ").workplane(offset=-wall - 0.01).center(my, zc).circle(1.65).extrude(0.31))
+    tub = tub.cut(cq.Workplane("XY").workplane(offset=zb0 - 0.01).center(mx, my)
+                  .circle(1.8).circle(0.9).extrude(0.21))          # locating groove for the silicone ring
+    # FPC antenna pocket (E24, Molex 146153): 0.3 mm deep in the bottom wall inner face
+    ax, _, aw, _ = L.PARTS["fpc_antenna_2G4"][:4]
+    az0 = back + 0.1 + (L.ANT_Z[0] - 1.1)
+    tub = tub.cut(box3(ax - 0.25, -0.3, az0, aw + 0.5, 0.31, (L.ANT_Z[1] - L.ANT_Z[0]) + 0.4))
 
     # ------------------------------------------------ back lid
     lid = slab(ow, ol, p["r_out"], 0, back, cx, cy)
@@ -122,6 +138,10 @@ def build(v):
     for xx in (cx0 - 0.8, cx0 + cw):                 # side ribs
         lid = lid.union(box3(xx, cy0 + 8, back - 0.01, 0.8, cl - 16, 0.81))
 
+    # coax clips (u.FL lead to the FPC antenna) on the lid, right strip
+    for yy in (40.0, 22.0, 6.0):
+        for dx in (-1.25, 0.55):
+            lid = lid.union(box3(43.5 + dx, yy, back - 0.01, 0.7, 2.0, 1.4))
     # ------------------------------------------------ hatch plate
     hatch = slab(pw - 0.2, pl - 0.2, 1.4, 0, H["hatch_t"], hx, hy)
     hatch = hatch.union(slab(3.3, pl - 0.2, 0.5, 0, H["hatch_t"], hs_x, hy))
@@ -129,7 +149,18 @@ def build(v):
     hatch = hatch.cut(cyl(hs_x, hy, -0.01, H["hatch_t"] + 0.02, 1.6))
     hatch = hatch.cut(cyl(hs_x, hy, -0.01, 0.6, 2.8))
     hatch = hatch.cut(box3(hx + pw / 2 - 3.3, hy - 3, -0.01, 0.8, 6, 0.31))   # nail notch
-    return dict(front_tub=tub, back_lid=lid, hatch=hatch), (ow, ol, T)
+    # key plungers (one per key): shaft through the bore, O-ring groove, inner flange
+    plungers = {}
+    for n, k in enumerate(("side_key_1", "side_key_2", "side_key_3"), 1):
+        _, y0, _, l = L.PARTS[k][:4]
+        x_out, x_in = -wall - 0.3, K["actuator_x"] - 0.15
+        pl = cq.Workplane("YZ").workplane(offset=x_out).center(y0 + l / 2, zk).circle(K["bore"] / 2 - 0.05).extrude(x_in - x_out)
+        pl = pl.union(cq.Workplane("YZ").workplane(offset=-0.45).center(y0 + l / 2, zk).circle(1.5).extrude(0.3))
+        gx = -wall / 2 - 0.3
+        ring = (cq.Workplane("YZ").workplane(offset=gx).center(y0 + l / 2, zk).circle(K["bore"] / 2)
+                .circle(0.8).extrude(0.6))
+        plungers[f"key_plunger_{n}"] = pl.cut(ring)
+    return dict(front_tub=tub, back_lid=lid, hatch=hatch, **plungers), (ow, ol, T)
 
 def export(out="."):
     os.makedirs(out, exist_ok=True)
@@ -142,7 +173,7 @@ def export(out="."):
         for n, s in parts.items():
             cq.exporters.export(s, f"{out}/{v}_{n}.stl", tolerance=0.02, angularTolerance=0.1)
             cq.exporters.export(s, f"{out}/{v}_{n}.step")
-            asm.add(s, name=n, color=cq.Color(*colours[n]))
+            asm.add(s, name=n, color=cq.Color(*colours.get(n, (0.2, 0.2, 0.2, 1))))
         asm.save(f"{out}/{v}_assembly.step")
         print(v, "outer %.1f x %.1f x %.2f mm" % size)
     return sizes

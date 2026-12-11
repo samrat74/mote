@@ -1,3 +1,19 @@
+# Rev 3b (11 Dec 2026, about 00:50 GMT): overnight brief A2
+
+## Done in rev 3b
+- FPC antenna pocket (E24, Molex 146153: 34.9 x 9.0 x 0.1 mm, Molex page): 0.3 mm pocket in the bottom wall inner face, x 6.5-41.4, z about 1.2-10.2 mm above the back face (below the board). Cell 18 mm away. Cable leaves at the right end and runs up the right strip on the lid (3 clip pairs) to the u.FL.
+- CR-P4-2: OLED connector FH12-30S envelope 21.1 x 7.7 x 2.0 mm. LRA body moved to x 5-13, y 19-27 (cavity frame) to clear it.
+- CR-P4-3: sealed mic channel. A block in the front zone presses a 0.5 mm die-cut silicone ring on the board front around the mic hole (cavity 4.8, 7.8). A 0.8 mm channel runs to the left wall. A Gore GAW348 vent sits in a 3.3 mm, 0.3 mm deep recess outside. The old bottom-wall mic hole is removed.
+- E26 side keys (KEYS.md: Panasonic EVP-AKE31A, push plate at the board edge, 0.8 mm below the board back face): 2.4 mm bores in the left wall, 3 plungers (new STL/STEP parts `key_plunger_1..3`). Each plunger has a groove for a 1.5 x 0.5 mm O-ring (about 20 % squeeze) and a 3.0 mm flange in a 0.5 mm inner counterbore (stops it falling out). 0.15 mm free play to the plate. Cap stands 0.3 mm out of the wall.
+- Board outline: NOT changed (same polygon as rev 3). Only keep-out data in board_outline.json changed (connector, LRA, keys, antenna).
+- Solid checks: all tubs and lids valid; plunger/tub and tub/lid overlap = 0.
+
+## Decisions made overnight (Samrat away; each is easy to change in layout.py)
+1. Antenna cable: the route needs about 81 mm (est). 1461530050 has a 50 mm cable. Choice: use the 100 mm version (1461530100, est same body). Change request to P1/A1.
+2. Antenna stays on the bottom wall although the microSD socket is 2.1 mm away (in plan). Most of the antenna is below the socket height. Test the range on the A1 print.
+3. Plunger seal = O-ring in a bore (not a thin PETG web), because it works the same in PETG, resin and CNC.
+4. Mic vent outside the wall (in a recess), because the channel is too thin for an inside vent.
+
 # P2 case CAD: status (10 Dec 2026, about 23:30 GMT)
 
 Concept render. Designed for IP67, not yet tested. All sizes are estimates (est).
@@ -24,8 +40,19 @@ Concept render. Designed for IP67, not yet tested. All sizes are estimates (est)
 - Wheel: solid 3.0 mm wall (CNC/SLA) over the electrodes, 0.8 mm flex skin and a nub over the centre-key dome, 0.3 mm finger ring.
 - OLED: 28 x 28 window, 31 x 31 lens recess (0.5 mm PC lens). Light sensor under a 0.4 mm skin.
 
+## Rev 3 (10 Dec, 23:55 GMT): WROOM-1U + FPC antenna (Samrat's choice)
+- Module = WROOM-1U, envelope 19.2 x 19.2 at cavity x 21.3, y 49.8 (P4 values). Board antenna cut-away removed (board outline changed).
+- 2.4 GHz FPC antenna (part TBD, placeholder 35 x 8 mm) on the inside of the bottom wall, x 6-41, z 2.6-10.6. Cell is 18 mm away. microSD socket is 2.1 mm away (fault), speaker 6.5 mm (moved up to y 6.8).
+- u.FL plug must stay outside the cell (x >= 38.7). Cell slot is now 34.5 mm wide (cell 34.0).
+- Coax route on the lid in the right strip (x 43.5), 3 pairs of clips. In JSON as `coax_route`.
+
+## Rev 2 (10 Dec, 23:45 GMT), P4 CR-P4-1
+- Jack moved up the right wall (y 41-47 mm), between USB-C (y 28-39.7) and module (y 50.3-68.3). No notch cuts into the wheel now (packer checks this).
+- Light sensor moved to the top-right (front, x 41 y 69).
+- Jack is 3.3 mm from the antenna zone (new fault, see 1).
+
 ## Open faults
-1. Antenna is only 1.5 mm (side) from the cell edge. R2.6 wants 15 mm. P4/P6 must judge. Fix options: smaller cell (503450) or +4-6 mm width.
+1. FPC antenna is 2.1 mm from the microSD socket (metal shell). Choose a short FPC antenna and test range on the A1 prototype.
 2. A1 wheel wall is 3.2 mm (limit 3 mm). The breadboard touch test must prove it.
 3. Case is 2 mm wider than V10 (cavity 47 mm) to give the antenna a strip beside the cell.
 4. microSD sits 8 mm below the hatch. Use tweezers or a fingernail. Check at the A1 fit test.
@@ -34,3 +61,12 @@ Concept render. Designed for IP67, not yet tested. All sizes are estimates (est)
 
 ## Not done
 - No physical test. No PCB 3D check (P4 does it with `board_outline.json`).
+
+## Paused (10 Dec 2026, 23:41 GMT), at Samrat's request
+Rev 3 (FPC antenna) is complete and saved. Nothing is half done.
+Next steps when work starts again:
+1. (Done in rev 3b.)
+2. Check the real drawings: Hirose DM3CS-SF, 1511 speaker height, SJ-3552B jack body, WROOM-1U u.FL position.
+3. Re-run the packer after P4 places the parts (use P4's placement file).
+4. If the antenna is too close to the microSD socket, try a shorter antenna on the right part of the bottom wall.
+5. A1 fit-test print: front tub + lid in PETG; check the wheel touch through 3.2 mm and the hatch access.

@@ -42,3 +42,12 @@ Replaces the decision tables in book PG-DB-010 Rev D (9 Dec 2026). Source files:
 - All pins and I2C addresses against data sheets (P1).
 - Spotify Web API play controls still in the allowed endpoint list (P3, note only).
 - DevKitC flashcard current and Spotify PC test (Samrat, week of 16 Jan).
+
+## Decisions of 11 Dec 2026, 00:07 (Samrat, decision cards)
+| # | Item | Decision | Effect |
+|---|---|---|---|
+| E24 | Antenna (10 Dec) | ESP32-S3-WROOM-1U-N16R8 + Molex 1461530050 FPC antenna inside the bottom wall, >= 12 mm from the cell | U1 change (P1), antenna pocket (P2) |
+| E25 | microSD power | P-FET load switch on GPIO45 (SD_PWR_EN; GPIO45 is low at reset, so the circuit must keep the card OFF when GPIO45 is low and must not pull GPIO45 high) | P1 netlist, P3 firmware, P4 placement |
+| E26 | Side keys | Side-push (side-actuated) IP67 keys on the board, pushed straight from the side wall | P1 part, P2 case openings, P4 footprint |
+| E27 | Layers | **4 layers only.** If routing fails the gates, move or remove parts (first candidate: haptic DRV2605L + LRA) and report to Samrat. No 6-layer board | P4 |
+| E28 | USB drive mode | Firmware: USB mass storage (TinyUSB MSC) shows the microSD card on the PC. Card unmounted from the player while USB drive mode is on | P3 only, no board change |

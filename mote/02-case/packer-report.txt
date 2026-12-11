@@ -1,41 +1,47 @@
 Mote P2 packer check (layout.py). All values est.
 
 == A1_PETG: outer 54.2 x 79.6 x 16.10 mm, 69.5 cm3 (box, est)
-Antenna zone to metal parts (target 15 mm, R2.6):
-  usbc_UJ20_67_midmount: 8.3 mm  
-  cell_603450: 1.5 mm  (< 5 mm)
-Free board-back area (pieces > 6 mm2): 1938 mm2; chips need 307 x 1.5 = 461 mm2 (est)
-Cell slot: 35.0 x 54.0 x 6.5 mm (x, y, t, incl. PCM and swelling)
+FPC antenna (bottom wall) to metal parts (target 15 mm, R2.6; cell >= 12 mm):
+u.FL cable route length (est, incl. 8 mm slack): 81 mm
+  microSD_hinge_DM3CS: 2.1 mm  (< 5 mm)
+  speaker_1511: 6.5 mm  
+Free board-back area (pieces > 6 mm2): 1963 mm2; chips need 307 x 1.5 = 461 mm2 (est)
+Cell slot: 34.5 x 54.0 x 6.5 mm (x, y, t, incl. PCM and swelling)
   603450 (P1 choice, 1,200 mAh), 6.0 x 34 x 50 + PCM: 6.0 x 34.0 x 53.0 -> FITS
   103040 (1,200 mAh) 10 x 30 x 43: 10.0 x 30.0 x 43.0 -> does NOT fit
 Z stack A1_PETG: back 1.6 + cell 6.5 + gap 0.2 + parts zone 3.6 + PCB 1.0 + gap 0.05 + OLED 1.95 + front 1.2 = 16.10 mm
 Solid wall over the wheel electrodes: 3.20 mm (AT42QT2120 note: <= 3 mm)
 FAULTS:
-  - antenna only 1.5 mm from cell_603450 (R2.6 wants 15 mm; RF risk, P4/P6 to judge)
+  - antenna cable needs about 81 mm; 1461530050 has 50 mm -> use 1461530100 (100 mm) (est)
+  - antenna only 2.1 mm from microSD_hinge_DM3CS (R2.6 wants 15 mm; RF risk, P4/P6 to judge)
   - wheel wall 3.20 mm > 3 mm (touch test must prove it)
 
 == SLA_sealed: outer 52.0 x 77.4 x 15.30 mm, 61.6 cm3 (box, est)
-Antenna zone to metal parts (target 15 mm, R2.6):
-  usbc_UJ20_67_midmount: 8.3 mm  
-  cell_603450: 1.5 mm  (< 5 mm)
-Free board-back area (pieces > 6 mm2): 1938 mm2; chips need 307 x 1.5 = 461 mm2 (est)
-Cell slot: 35.0 x 54.0 x 6.5 mm (x, y, t, incl. PCM and swelling)
+FPC antenna (bottom wall) to metal parts (target 15 mm, R2.6; cell >= 12 mm):
+u.FL cable route length (est, incl. 8 mm slack): 81 mm
+  microSD_hinge_DM3CS: 2.1 mm  (< 5 mm)
+  speaker_1511: 6.5 mm  
+Free board-back area (pieces > 6 mm2): 1963 mm2; chips need 307 x 1.5 = 461 mm2 (est)
+Cell slot: 34.5 x 54.0 x 6.5 mm (x, y, t, incl. PCM and swelling)
   603450 (P1 choice, 1,200 mAh), 6.0 x 34 x 50 + PCM: 6.0 x 34.0 x 53.0 -> FITS
   103040 (1,200 mAh) 10 x 30 x 43: 10.0 x 30.0 x 43.0 -> does NOT fit
 Z stack SLA_sealed: back 1.0 + cell 6.5 + gap 0.2 + parts zone 3.6 + PCB 1.0 + gap 0.05 + OLED 1.95 + front 1.0 = 15.30 mm
 Solid wall over the wheel electrodes: 3.00 mm (AT42QT2120 note: <= 3 mm)
 FAULTS:
-  - antenna only 1.5 mm from cell_603450 (R2.6 wants 15 mm; RF risk, P4/P6 to judge)
+  - antenna cable needs about 81 mm; 1461530050 has 50 mm -> use 1461530100 (100 mm) (est)
+  - antenna only 2.1 mm from microSD_hinge_DM3CS (R2.6 wants 15 mm; RF risk, P4/P6 to judge)
 
 == CNC_final: outer 52.0 x 77.4 x 15.30 mm, 61.6 cm3 (box, est)
-Antenna zone to metal parts (target 15 mm, R2.6):
-  usbc_UJ20_67_midmount: 8.3 mm  
-  cell_603450: 1.5 mm  (< 5 mm)
-Free board-back area (pieces > 6 mm2): 1938 mm2; chips need 307 x 1.5 = 461 mm2 (est)
-Cell slot: 35.0 x 54.0 x 6.5 mm (x, y, t, incl. PCM and swelling)
+FPC antenna (bottom wall) to metal parts (target 15 mm, R2.6; cell >= 12 mm):
+u.FL cable route length (est, incl. 8 mm slack): 81 mm
+  microSD_hinge_DM3CS: 2.1 mm  (< 5 mm)
+  speaker_1511: 6.5 mm  
+Free board-back area (pieces > 6 mm2): 1963 mm2; chips need 307 x 1.5 = 461 mm2 (est)
+Cell slot: 34.5 x 54.0 x 6.5 mm (x, y, t, incl. PCM and swelling)
   603450 (P1 choice, 1,200 mAh), 6.0 x 34 x 50 + PCM: 6.0 x 34.0 x 53.0 -> FITS
   103040 (1,200 mAh) 10 x 30 x 43: 10.0 x 30.0 x 43.0 -> does NOT fit
 Z stack CNC_final: back 1.0 + cell 6.5 + gap 0.2 + parts zone 3.6 + PCB 1.0 + gap 0.05 + OLED 1.95 + front 1.0 = 15.30 mm
 Solid wall over the wheel electrodes: 3.00 mm (AT42QT2120 note: <= 3 mm)
 FAULTS:
-  - antenna only 1.5 mm from cell_603450 (R2.6 wants 15 mm; RF risk, P4/P6 to judge)
+  - antenna cable needs about 81 mm; 1461530050 has 50 mm -> use 1461530100 (100 mm) (est)
+  - antenna only 2.1 mm from microSD_hinge_DM3CS (R2.6 wants 15 mm; RF risk, P4/P6 to judge)

@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "mote_skidl.py")
-    (date "12/10/2026 10:55 PM")
+    (date "12/11/2026 12:09 AM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -939,6 +939,34 @@
       (component_classes)
       (tstamps "be52583c-0c6c-5a62-aaf2-00548deb9ef7"))
     (comp
+      (ref "C39")
+      (value "1nF")
+      (description "")
+      (footprint "Capacitor_SMD:C_0402_1005Metric")
+      (fields
+        (field
+          (name "MPN"))
+        (field
+          (name "LCSC"))
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "C39")
+        (field
+          (name "SKiDL Line") "mote_skidl.py:21"))
+      (libsource
+        (lib "NO_LIB")
+        (part "C2"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "9232ff12-9695-5e05-9fed-a2f9376f63f8"))
+    (comp
       (ref "C4")
       (value "4.7nF")
       (description "")
@@ -966,6 +994,34 @@
         (tstamps "/"))
       (component_classes)
       (tstamps "6f9a1813-19d4-5d20-adea-8868e7232e30"))
+    (comp
+      (ref "C40")
+      (value "1uF")
+      (description "")
+      (footprint "Capacitor_SMD:C_0402_1005Metric")
+      (fields
+        (field
+          (name "MPN"))
+        (field
+          (name "LCSC") "C52923")
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "C40")
+        (field
+          (name "SKiDL Line") "mote_skidl.py:21"))
+      (libsource
+        (lib "NO_LIB")
+        (part "C2"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "0081ecb2-1219-5a6b-829c-b1719e0c4f05"))
     (comp
       (ref "C5")
       (value "1uF 25V")
@@ -2311,6 +2367,62 @@
       (component_classes)
       (tstamps "a3a00a8b-c8d1-582e-9de2-300987de8d24"))
     (comp
+      (ref "R40")
+      (value "100k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "MPN"))
+        (field
+          (name "LCSC"))
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "R40")
+        (field
+          (name "SKiDL Line") "mote_skidl.py:21"))
+      (libsource
+        (lib "NO_LIB")
+        (part "R2"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "41c31ee5-198b-5a8d-ad90-051eccd89ff2"))
+    (comp
+      (ref "R41")
+      (value "100k")
+      (description "")
+      (footprint "Resistor_SMD:R_0402_1005Metric")
+      (fields
+        (field
+          (name "MPN"))
+        (field
+          (name "LCSC"))
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "R41")
+        (field
+          (name "SKiDL Line") "mote_skidl.py:21"))
+      (libsource
+        (lib "NO_LIB")
+        (part "R2"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "0eeb2e24-c85a-546d-90d3-6410ab1f1e2f"))
+    (comp
       (ref "R5")
       (value "1M")
       (description "")
@@ -2480,18 +2592,18 @@
       (tstamps "0024ad63-37de-5ca4-b6be-5ecd4142d0a6"))
     (comp
       (ref "SW1")
-      (value "C&K KSC3 (IP67)")
+      (value "4 mm 4-leg metal dome 1.6 N")
       (description "")
-      (footprint "Mote:CK_KSC3_IP67")
+      (footprint "Mote:SnapDome_4mm_4leg_FCu")
       (fields
         (field
-          (name "MPN") "C&K KSC3 (IP67)")
+          (name "MPN") "4 mm 4-leg metal dome 1.6 N")
         (field
           (name "LCSC"))
         (field
           (name "Description"))
         (field
-          (name "Footprint") "Mote:CK_KSC3_IP67")
+          (name "Footprint") "Mote:SnapDome_4mm_4leg_FCu")
         (field
           (name "Datasheet"))
         (field
@@ -2508,18 +2620,18 @@
       (tstamps "ccd6b1b1-065e-52d8-bb15-76892f2b4e17"))
     (comp
       (ref "SW2")
-      (value "C&K KMR7 / KSC V2 (IP67)")
+      (value "Panasonic EVP-AKE31A")
       (description "")
-      (footprint "Mote:CK_KMR7_IP67")
+      (footprint "Mote:Panasonic_EVP-AKE31A")
       (fields
         (field
-          (name "MPN") "C&K KMR7 / KSC V2 (IP67)")
+          (name "MPN") "Panasonic EVP-AKE31A")
         (field
           (name "LCSC"))
         (field
           (name "Description"))
         (field
-          (name "Footprint") "Mote:CK_KMR7_IP67")
+          (name "Footprint") "Mote:Panasonic_EVP-AKE31A")
         (field
           (name "Datasheet"))
         (field
@@ -2536,18 +2648,18 @@
       (tstamps "7c5f82e1-e6ee-534e-8457-a60c4c3a8cf6"))
     (comp
       (ref "SW3")
-      (value "C&K KMR7 / KSC V2 (IP67)")
+      (value "Panasonic EVP-AKE31A")
       (description "")
-      (footprint "Mote:CK_KMR7_IP67")
+      (footprint "Mote:Panasonic_EVP-AKE31A")
       (fields
         (field
-          (name "MPN") "C&K KMR7 / KSC V2 (IP67)")
+          (name "MPN") "Panasonic EVP-AKE31A")
         (field
           (name "LCSC"))
         (field
           (name "Description"))
         (field
-          (name "Footprint") "Mote:CK_KMR7_IP67")
+          (name "Footprint") "Mote:Panasonic_EVP-AKE31A")
         (field
           (name "Datasheet"))
         (field
@@ -2564,18 +2676,18 @@
       (tstamps "32f3e53a-973e-56f3-9588-6cb401dbdce5"))
     (comp
       (ref "SW4")
-      (value "C&K KMR7 / KSC V2 (IP67)")
+      (value "Panasonic EVP-AKE31A")
       (description "")
-      (footprint "Mote:CK_KMR7_IP67")
+      (footprint "Mote:Panasonic_EVP-AKE31A")
       (fields
         (field
-          (name "MPN") "C&K KMR7 / KSC V2 (IP67)")
+          (name "MPN") "Panasonic EVP-AKE31A")
         (field
           (name "LCSC"))
         (field
           (name "Description"))
         (field
-          (name "Footprint") "Mote:CK_KMR7_IP67")
+          (name "Footprint") "Mote:Panasonic_EVP-AKE31A")
         (field
           (name "Datasheet"))
         (field
@@ -2983,90 +3095,6 @@
       (component_classes)
       (tstamps "d7fb076b-a0ab-5730-b2ab-f47ce9113d61"))
     (comp
-      (ref "TP20_1")
-      (value "TP")
-      (description "")
-      (footprint "TestPoint:TestPoint_Pad_D1.0mm")
-      (fields
-        (field
-          (name "MPN"))
-        (field
-          (name "LCSC"))
-        (field
-          (name "Description"))
-        (field
-          (name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
-        (field
-          (name "Datasheet"))
-        (field
-          (name "SKiDL Tag") "TP20")
-        (field
-          (name "SKiDL Line") "mote_skidl.py:21"))
-      (libsource
-        (lib "NO_LIB")
-        (part "TP"))
-      (sheetpath
-        (names "/")
-        (tstamps "/"))
-      (component_classes)
-      (tstamps "d7fb076b-a0ab-5730-b2ab-f47ce9113d61"))
-    (comp
-      (ref "TP21")
-      (value "TP")
-      (description "")
-      (footprint "TestPoint:TestPoint_Pad_D1.0mm")
-      (fields
-        (field
-          (name "MPN"))
-        (field
-          (name "LCSC"))
-        (field
-          (name "Description"))
-        (field
-          (name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
-        (field
-          (name "Datasheet"))
-        (field
-          (name "SKiDL Tag") "TP21")
-        (field
-          (name "SKiDL Line") "mote_skidl.py:21"))
-      (libsource
-        (lib "NO_LIB")
-        (part "TP"))
-      (sheetpath
-        (names "/")
-        (tstamps "/"))
-      (component_classes)
-      (tstamps "9301efca-5a62-58a6-8ec9-d3f7b9277cab"))
-    (comp
-      (ref "TP22")
-      (value "TP")
-      (description "")
-      (footprint "TestPoint:TestPoint_Pad_D1.0mm")
-      (fields
-        (field
-          (name "MPN"))
-        (field
-          (name "LCSC"))
-        (field
-          (name "Description"))
-        (field
-          (name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
-        (field
-          (name "Datasheet"))
-        (field
-          (name "SKiDL Tag") "TP22")
-        (field
-          (name "SKiDL Line") "mote_skidl.py:21"))
-      (libsource
-        (lib "NO_LIB")
-        (part "TP"))
-      (sheetpath
-        (names "/")
-        (tstamps "/"))
-      (component_classes)
-      (tstamps "e766c6f0-e24d-585d-a534-6c3d7f456b7d"))
-    (comp
       (ref "TP3")
       (value "TP")
       (description "")
@@ -3095,7 +3123,7 @@
       (component_classes)
       (tstamps "a276100e-c6a6-5278-88b4-43d6f23fc86c"))
     (comp
-      (ref "TP4")
+      (ref "TP30")
       (value "TP")
       (description "")
       (footprint "TestPoint:TestPoint_Pad_D1.0mm")
@@ -3111,7 +3139,7 @@
         (field
           (name "Datasheet"))
         (field
-          (name "SKiDL Tag") "TP4")
+          (name "SKiDL Tag") "TP30")
         (field
           (name "SKiDL Line") "mote_skidl.py:21"))
       (libsource
@@ -3121,7 +3149,63 @@
         (names "/")
         (tstamps "/"))
       (component_classes)
-      (tstamps "2b772136-9490-52ee-a6b6-3823f884de0d"))
+      (tstamps "1dd0f665-1bb3-572d-af12-54dea952d2aa"))
+    (comp
+      (ref "TP31")
+      (value "TP")
+      (description "")
+      (footprint "TestPoint:TestPoint_Pad_D1.0mm")
+      (fields
+        (field
+          (name "MPN"))
+        (field
+          (name "LCSC"))
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "TP31")
+        (field
+          (name "SKiDL Line") "mote_skidl.py:21"))
+      (libsource
+        (lib "NO_LIB")
+        (part "TP"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "c0f5fe58-86bb-5ee8-aabb-1e199947ed7d"))
+    (comp
+      (ref "TP32")
+      (value "TP")
+      (description "")
+      (footprint "TestPoint:TestPoint_Pad_D1.0mm")
+      (fields
+        (field
+          (name "MPN"))
+        (field
+          (name "LCSC"))
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "TP32")
+        (field
+          (name "SKiDL Line") "mote_skidl.py:21"))
+      (libsource
+        (lib "NO_LIB")
+        (part "TP"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "058c38d7-b10a-5ee9-8b7f-5df5f3de2ed4"))
     (comp
       (ref "TP5")
       (value "TP")
@@ -3264,18 +3348,18 @@
       (tstamps "9850fe91-cf09-54be-87a9-d3a0cc96fc3e"))
     (comp
       (ref "U1")
-      (value "ESP32-S3-WROOM-1-N16R8")
+      (value "ESP32-S3-WROOM-1U-N16R8")
       (description "")
-      (footprint "RF_Module:ESP32-S3-WROOM-1")
+      (footprint "RF_Module:ESP32-S3-WROOM-1U")
       (fields
         (field
-          (name "MPN") "ESP32-S3-WROOM-1-N16R8")
+          (name "MPN") "ESP32-S3-WROOM-1U-N16R8")
         (field
-          (name "LCSC") "C2913202")
+          (name "LCSC") "C3013946")
         (field
           (name "Description"))
         (field
-          (name "Footprint") "RF_Module:ESP32-S3-WROOM-1")
+          (name "Footprint") "RF_Module:ESP32-S3-WROOM-1U")
         (field
           (name "Datasheet"))
         (field
@@ -3284,7 +3368,7 @@
           (name "SKiDL Line") "mote_skidl.py:21"))
       (libsource
         (lib "NO_LIB")
-        (part "ESP32-S3-WROOM-1"))
+        (part "ESP32-S3-WROOM-1U"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -3402,6 +3486,34 @@
         (tstamps "/"))
       (component_classes)
       (tstamps "cdcb3be2-8fff-5398-8273-cde8ec3ebf0d"))
+    (comp
+      (ref "U14")
+      (value "TPS22917DBVR")
+      (description "")
+      (footprint "Package_TO_SOT_SMD:SOT-23-6")
+      (fields
+        (field
+          (name "MPN") "TPS22917DBVR")
+        (field
+          (name "LCSC") "C2681320")
+        (field
+          (name "Description"))
+        (field
+          (name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "U14")
+        (field
+          (name "SKiDL Line") "mote_skidl.py:21"))
+      (libsource
+        (lib "NO_LIB")
+        (part "TPS22917"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "ddecac60-a4e9-546b-9868-8965b28b3d4d"))
     (comp
       (ref "U2")
       (value "USBLC6-2SC6")
@@ -3664,7 +3776,7 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "TP20_1")
+        (ref "TP20")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -3716,11 +3828,11 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "C33")
-        (pin "1")
+        (ref "C39")
+        (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "C34")
+        (ref "C40")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -3729,10 +3841,6 @@
         (pintype "PASSIVE"))
       (node
         (ref "J4")
-        (pin "4")
-        (pintype "PASSIVE"))
-      (node
-        (ref "J5")
         (pin "4")
         (pintype "PASSIVE"))
       (node
@@ -3760,26 +3868,6 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "R28")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "R29")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "R30")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "R31")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "R32")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
         (ref "R33")
         (pin "1")
         (pintype "PASSIVE"))
@@ -3789,6 +3877,10 @@
         (pintype "PASSIVE"))
       (node
         (ref "R35")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R40")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -3814,6 +3906,10 @@
       (node
         (ref "U12")
         (pin "11")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U14")
+        (pin "1")
         (pintype "PASSIVE"))
       (node
         (ref "U5")
@@ -4108,6 +4204,14 @@
       (name "CODEC_GPIO1")
       (class "Default")
       (node
+        (ref "J3")
+        (pin "6")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R40")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
         (ref "TP2")
         (pin "1")
         (pintype "PASSIVE"))
@@ -4173,18 +4277,6 @@
         (pintype "PASSIVE")))
     (net
       (code 26)
-      (name "CODEC_VOL_DET")
-      (class "Default")
-      (node
-        (ref "J3")
-        (pin "4")
-        (pintype "PASSIVE"))
-      (node
-        (ref "TP4")
-        (pin "1")
-        (pintype "PASSIVE")))
-    (net
-      (code 27)
       (name "ESP_EN")
       (class "Default")
       (node
@@ -4204,7 +4296,7 @@
         (pin "3")
         (pintype "PASSIVE")))
     (net
-      (code 28)
+      (code 27)
       (name "GAUGE_ALRT")
       (class "Default")
       (node
@@ -4220,7 +4312,7 @@
         (pin "12")
         (pintype "PASSIVE")))
     (net
-      (code 29)
+      (code 28)
       (name "GAUGE_CSN")
       (class "Default")
       (node
@@ -4232,7 +4324,7 @@
         (pin "7")
         (pintype "PASSIVE")))
     (net
-      (code 30)
+      (code 29)
       (name "GAUGE_REG")
       (class "Default")
       (node
@@ -4244,7 +4336,7 @@
         (pin "11")
         (pintype "PASSIVE")))
     (net
-      (code 31)
+      (code 30)
       (name "GND")
       (class "Default")
       (node
@@ -4372,6 +4464,10 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
+        (ref "C40")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
         (ref "C5")
         (pin "2")
         (pintype "PASSIVE"))
@@ -4402,6 +4498,14 @@
       (node
         (ref "J3")
         (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "5")
         (pintype "PASSIVE"))
       (node
         (ref "J4")
@@ -4454,6 +4558,10 @@
       (node
         (ref "J4")
         (pin "MP")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J5")
+        (pin "10")
         (pintype "PASSIVE"))
       (node
         (ref "J5")
@@ -4513,6 +4621,10 @@
         (pintype "PASSIVE"))
       (node
         (ref "R4")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R41")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -4592,6 +4704,10 @@
         (pin "8")
         (pintype "PASSIVE"))
       (node
+        (ref "U14")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
         (ref "U2")
         (pin "2")
         (pintype "PASSIVE"))
@@ -4601,11 +4717,11 @@
         (pintype "PASSIVE"))
       (node
         (ref "U3")
-        (pin "2")
+        (pin "4")
         (pintype "PASSIVE"))
       (node
         (ref "U3")
-        (pin "4")
+        (pin "5")
         (pintype "PASSIVE"))
       (node
         (ref "U5")
@@ -4664,7 +4780,7 @@
         (pin "5")
         (pintype "PASSIVE")))
     (net
-      (code 32)
+      (code 31)
       (name "HAPTIC_EN")
       (class "Default")
       (node
@@ -4680,7 +4796,7 @@
         (pin "5")
         (pintype "PASSIVE")))
     (net
-      (code 33)
+      (code 32)
       (name "HAPTIC_REG")
       (class "Default")
       (node
@@ -4692,7 +4808,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 34)
+      (code 33)
       (name "HPL")
       (class "Default")
       (node
@@ -4704,7 +4820,7 @@
         (pin "27")
         (pintype "PASSIVE")))
     (net
-      (code 35)
+      (code 34)
       (name "HPR")
       (class "Default")
       (node
@@ -4716,7 +4832,7 @@
         (pin "30")
         (pintype "PASSIVE")))
     (net
-      (code 36)
+      (code 35)
       (name "HP_L_JACK")
       (class "Default")
       (node
@@ -4728,7 +4844,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 37)
+      (code 36)
       (name "HP_R_JACK")
       (class "Default")
       (node
@@ -4740,7 +4856,7 @@
         (pin "3")
         (pintype "PASSIVE")))
     (net
-      (code 38)
+      (code 37)
       (name "I2C_SCL")
       (class "Default")
       (node
@@ -4780,7 +4896,7 @@
         (pin "10")
         (pintype "PASSIVE")))
     (net
-      (code 39)
+      (code 38)
       (name "I2C_SDA")
       (class "Default")
       (node
@@ -4820,7 +4936,7 @@
         (pin "9")
         (pintype "PASSIVE")))
     (net
-      (code 40)
+      (code 39)
       (name "I2S_BCLK")
       (class "Default")
       (node
@@ -4832,7 +4948,7 @@
         (pin "7")
         (pintype "PASSIVE")))
     (net
-      (code 41)
+      (code 40)
       (name "I2S_DOUT")
       (class "Default")
       (node
@@ -4844,7 +4960,7 @@
         (pin "5")
         (pintype "PASSIVE")))
     (net
-      (code 42)
+      (code 41)
       (name "I2S_WS")
       (class "Default")
       (node
@@ -4856,11 +4972,11 @@
         (pin "6")
         (pintype "PASSIVE")))
     (net
-      (code 43)
+      (code 42)
       (name "IO3_SPARE")
       (class "Default")
       (node
-        (ref "TP20")
+        (ref "TP31")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -4868,23 +4984,11 @@
         (pin "15")
         (pintype "PASSIVE")))
     (net
-      (code 44)
-      (name "IO45_SPARE")
-      (class "Default")
-      (node
-        (ref "TP21")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "U1")
-        (pin "26")
-        (pintype "PASSIVE")))
-    (net
-      (code 45)
+      (code 43)
       (name "IO46_SPARE")
       (class "Default")
       (node
-        (ref "TP22")
+        (ref "TP32")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -4892,7 +4996,7 @@
         (pin "16")
         (pintype "PASSIVE")))
     (net
-      (code 46)
+      (code 44)
       (name "KEY_CENTER")
       (class "Default")
       (node
@@ -4908,7 +5012,7 @@
         (pin "7")
         (pintype "PASSIVE")))
     (net
-      (code 47)
+      (code 45)
       (name "KEY_S1")
       (class "Default")
       (node
@@ -4924,7 +5028,7 @@
         (pin "8")
         (pintype "PASSIVE")))
     (net
-      (code 48)
+      (code 46)
       (name "KEY_S2")
       (class "Default")
       (node
@@ -4940,7 +5044,7 @@
         (pin "9")
         (pintype "PASSIVE")))
     (net
-      (code 49)
+      (code 47)
       (name "KEY_S3")
       (class "Default")
       (node
@@ -4956,7 +5060,7 @@
         (pin "10")
         (pintype "PASSIVE")))
     (net
-      (code 50)
+      (code 48)
       (name "LRA_N")
       (class "Default")
       (node
@@ -4968,7 +5072,7 @@
         (pin "9")
         (pintype "PASSIVE")))
     (net
-      (code 51)
+      (code 49)
       (name "LRA_P")
       (class "Default")
       (node
@@ -4980,7 +5084,7 @@
         (pin "7")
         (pintype "PASSIVE")))
     (net
-      (code 52)
+      (code 50)
       (name "MIC_DATA")
       (class "Default")
       (node
@@ -4992,7 +5096,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 53)
+      (code 51)
       (name "OLED_CS")
       (class "Default")
       (node
@@ -5004,7 +5108,7 @@
         (pin "18")
         (pintype "PASSIVE")))
     (net
-      (code 54)
+      (code 52)
       (name "OLED_DC")
       (class "Default")
       (node
@@ -5016,7 +5120,7 @@
         (pin "17")
         (pintype "PASSIVE")))
     (net
-      (code 55)
+      (code 53)
       (name "OLED_IREF")
       (class "Default")
       (node
@@ -5028,7 +5132,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 56)
+      (code 54)
       (name "OLED_MOSI")
       (class "Default")
       (node
@@ -5040,7 +5144,7 @@
         (pin "19")
         (pintype "PASSIVE")))
     (net
-      (code 57)
+      (code 55)
       (name "OLED_RES")
       (class "Default")
       (node
@@ -5052,7 +5156,7 @@
         (pin "12")
         (pintype "PASSIVE")))
     (net
-      (code 58)
+      (code 56)
       (name "OLED_SCLK")
       (class "Default")
       (node
@@ -5064,7 +5168,7 @@
         (pin "20")
         (pintype "PASSIVE")))
     (net
-      (code 59)
+      (code 57)
       (name "OLED_VCOMH")
       (class "Default")
       (node
@@ -5076,7 +5180,7 @@
         (pin "3")
         (pintype "PASSIVE")))
     (net
-      (code 60)
+      (code 58)
       (name "OLED_VDD")
       (class "Default")
       (node
@@ -5088,7 +5192,7 @@
         (pin "26")
         (pintype "PASSIVE")))
     (net
-      (code 61)
+      (code 59)
       (name "OLED_VSL")
       (class "Default")
       (node
@@ -5100,7 +5204,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 62)
+      (code 60)
       (name "PDM_CLK_TXD0")
       (class "Default")
       (node
@@ -5116,7 +5220,7 @@
         (pin "3")
         (pintype "PASSIVE")))
     (net
-      (code 63)
+      (code 61)
       (name "PDM_DATA_RXD0")
       (class "Default")
       (node
@@ -5132,7 +5236,7 @@
         (pin "36")
         (pintype "PASSIVE")))
     (net
-      (code 64)
+      (code 62)
       (name "QT_KEY0")
       (class "Default")
       (node
@@ -5144,7 +5248,7 @@
         (pin "9")
         (pintype "PASSIVE")))
     (net
-      (code 65)
+      (code 63)
       (name "QT_KEY1")
       (class "Default")
       (node
@@ -5156,7 +5260,7 @@
         (pin "8")
         (pintype "PASSIVE")))
     (net
-      (code 66)
+      (code 64)
       (name "QT_KEY2")
       (class "Default")
       (node
@@ -5168,7 +5272,7 @@
         (pin "7")
         (pintype "PASSIVE")))
     (net
-      (code 67)
+      (code 65)
       (name "SD_CD")
       (class "Default")
       (node
@@ -5184,7 +5288,7 @@
         (pin "25")
         (pintype "PASSIVE")))
     (net
-      (code 68)
+      (code 66)
       (name "SD_CLK")
       (class "Default")
       (node
@@ -5196,7 +5300,7 @@
         (pin "34")
         (pintype "PASSIVE")))
     (net
-      (code 69)
+      (code 67)
       (name "SD_CLK_J")
       (class "Default")
       (node
@@ -5208,7 +5312,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 70)
+      (code 68)
       (name "SD_CMD")
       (class "Default")
       (node
@@ -5224,7 +5328,7 @@
         (pin "35")
         (pintype "PASSIVE")))
     (net
-      (code 71)
+      (code 69)
       (name "SD_D0")
       (class "Default")
       (node
@@ -5240,7 +5344,7 @@
         (pin "24")
         (pintype "PASSIVE")))
     (net
-      (code 72)
+      (code 70)
       (name "SD_D1")
       (class "Default")
       (node
@@ -5256,7 +5360,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 73)
+      (code 71)
       (name "SD_D2")
       (class "Default")
       (node
@@ -5272,7 +5376,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 74)
+      (code 72)
       (name "SD_D3")
       (class "Default")
       (node
@@ -5288,7 +5392,83 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
+      (code 73)
+      (name "SD_PWR_EN")
+      (class "Default")
+      (node
+        (ref "R41")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1")
+        (pin "26")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U14")
+        (pin "3")
+        (pintype "PASSIVE")))
+    (net
+      (code 74)
+      (name "SD_SW_CT")
+      (class "Default")
+      (node
+        (ref "C39")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U14")
+        (pin "4")
+        (pintype "PASSIVE")))
+    (net
       (code 75)
+      (name "SD_VDD")
+      (class "Default")
+      (node
+        (ref "C33")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C34")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J5")
+        (pin "4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R28")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R29")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R30")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R31")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R32")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "TP30")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U14")
+        (pin "5")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U14")
+        (pin "6")
+        (pintype "PASSIVE")))
+    (net
+      (code 76)
       (name "SPK_M")
       (class "Default")
       (node
@@ -5304,7 +5484,7 @@
         (pin "23")
         (pintype "PASSIVE")))
     (net
-      (code 76)
+      (code 77)
       (name "SPK_M_OUT")
       (class "Default")
       (node
@@ -5316,7 +5496,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 77)
+      (code 78)
       (name "SPK_P")
       (class "Default")
       (node
@@ -5332,7 +5512,7 @@
         (pin "26")
         (pintype "PASSIVE")))
     (net
-      (code 78)
+      (code 79)
       (name "SPK_P_OUT")
       (class "Default")
       (node
@@ -5344,7 +5524,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 79)
+      (code 80)
       (name "SYS")
       (class "Default")
       (node
@@ -5397,7 +5577,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U3")
-        (pin "10")
+        (pin "1")
         (pintype "PASSIVE"))
       (node
         (ref "U5")
@@ -5420,7 +5600,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 80)
+      (code 81)
       (name "TOUCH_INT")
       (class "Default")
       (node
@@ -5436,7 +5616,7 @@
         (pin "17")
         (pintype "PASSIVE")))
     (net
-      (code 81)
+      (code 82)
       (name "TOUCH_RESET")
       (class "Default")
       (node
@@ -5448,7 +5628,7 @@
         (pin "14")
         (pintype "PASSIVE")))
     (net
-      (code 82)
+      (code 83)
       (name "USB_C_DN")
       (class "Default")
       (node
@@ -5464,7 +5644,7 @@
         (pin "3")
         (pintype "PASSIVE")))
     (net
-      (code 83)
+      (code 84)
       (name "USB_C_DP")
       (class "Default")
       (node
@@ -5480,7 +5660,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 84)
+      (code 85)
       (name "USB_DN")
       (class "Default")
       (node
@@ -5492,7 +5672,7 @@
         (pin "4")
         (pintype "PASSIVE")))
     (net
-      (code 85)
+      (code 86)
       (name "USB_DP")
       (class "Default")
       (node
@@ -5504,7 +5684,7 @@
         (pin "6")
         (pintype "PASSIVE")))
     (net
-      (code 86)
+      (code 87)
       (name "USB_SHIELD")
       (class "Default")
       (node
@@ -5520,7 +5700,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 87)
+      (code 88)
       (name "VBAT")
       (class "Default")
       (node
@@ -5541,7 +5721,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U3")
-        (pin "5")
+        (pin "2")
         (pintype "PASSIVE"))
       (node
         (ref "U4")
@@ -5552,7 +5732,7 @@
         (pin "6")
         (pintype "PASSIVE")))
     (net
-      (code 88)
+      (code 89)
       (name "VBUS")
       (class "Default")
       (node
@@ -5585,10 +5765,10 @@
         (pintype "PASSIVE"))
       (node
         (ref "U3")
-        (pin "1")
+        (pin "10")
         (pintype "PASSIVE")))
     (net
-      (code 89)
+      (code 90)
       (name "WHEEL_0")
       (class "Default")
       (node
@@ -5600,7 +5780,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 90)
+      (code 91)
       (name "WHEEL_1")
       (class "Default")
       (node
@@ -5612,7 +5792,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 91)
+      (code 92)
       (name "WHEEL_2")
       (class "Default")
       (node
