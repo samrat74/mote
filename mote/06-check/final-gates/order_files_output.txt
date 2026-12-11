@@ -1,0 +1,5 @@
+PASS G12 (P6 rule): 51 BOM lines, 104 JLCPCB-placed parts, missing LCSC/consign: none
+consign (send to JLCPCB): J1 J3 R8 SW2 SW3 SW4 U12 U4
+hand-fit / no part (not in BOM/CPL): E1 J6 LS1 M1 SW1 SW5
+placed on Top: U11 | on Bottom: 103
+CPL rotation: KiCad values, NOT checked in the JLCPCB viewer

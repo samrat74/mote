@@ -16,7 +16,9 @@ typedef struct { i2c_master_bus_handle_t bus; int pwr_en_gpio; int reset_gpio; }
 esp_err_t codec_init(const codec_cfg_t *c);   /* powers up, resets, programs clocks and outputs */
 void codec_power(bool on);                    /* AUDIO_PWR_EN (GPIO39) */
 void codec_volume(int vol_0_30);              /* DAC digital volume */
-void codec_route(bool speaker);               /* speaker or headphones (jack detect: TODO) */
+void codec_route(bool speaker);               /* speaker or headphones */
+/* Jack detect on codec GPIO1 (CR-P4-6): LOW = plug in. *ok = false if the codec does not answer. */
+bool codec_jack_plugged(bool *ok);
 #ifdef __cplusplus
 }
 #endif

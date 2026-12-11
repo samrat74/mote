@@ -1,7 +1,7 @@
 # Mote firmware (P3)
 
 ESP-IDF 5.5 project for the ESP32-S3-WROOM-1-N16R8. MIT licence. **Planned software. Not yet built on hardware.**
-Cloud builds pass (10 Dec 2026): Mote V1 board, DevKitC current-test build, and the security build.
+Cloud builds pass (11 Dec 2026): Mote V1 board, DevKitC current-test build, and the security build.
 
 ## Folders
 | Path | What |
@@ -10,14 +10,14 @@ Cloud builds pass (10 Dec 2026): Mote V1 board, DevKitC current-test build, and 
 | `components/mote_ui/` | LVGL 9 screens + `mote_hal.h` (adopted from P5) + `theme.h` (palette) |
 | `components/mote_audio/` | Opus player (micro-opus) + TLV320DAC3100 setup (BCLK PLL, CR-2) |
 | `components/mote_spotify/` | cspot stub behind `CONFIG_MOTE_CSPOT` |
-| `main/` | `app_main.c`, board pins (`board.h`), drivers: SSD1351, keys + wheel, I2C chips, microSD, power |
+| `main/` | `app_main.c`, board pins (`board.h`), drivers: SSD1351, keys + wheel, I2C chips (charger, gauge, light, wheel, haptic), microSD with power switch, power, USB drive mode (`usb_drive.c`), BLE phone remote (`ble_remote.c`) |
 | `test_host/` | PC unit tests (R7.3) |
 | `test_sim/` | Builds `mote_ui` inside the P5 headless simulator; screenshots in `docs/screens/` |
 | `docs/` | `ble-remote.md` (GATT service), `design-notes.md` (ideas, licences, file formats) |
 
 ## Build (Linux, macOS or Git Bash on Windows)
 ```
-sh tools/fetch_deps.sh                       # LVGL 9.2.2 + micro-opus 0.4.1 into ext/
+sh tools/fetch_deps.sh                       # LVGL 9.2.2, micro-opus 0.4.1, esp_tinyusb 3.0.1 into ext/
 idf.py build                                  # Mote V1 board
 idf.py -B build_devkitc -D SDKCONFIG=build_devkitc/sdkconfig \
        -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.devkitc" build   # DevKitC test
@@ -39,3 +39,8 @@ cmake -S test_host -B build_host && cmake --build build_host && ctest --test-dir
 ## Security build (do NOT use before bring-up is done)
 `sdkconfig.security` turns on secure boot V2 and flash encryption. They burn eFuses on first
 boot. That cannot be undone. Keep the signing key off the device and out of the repo.
+
+## USB drive mode (E28)
+Settings > USB drive. Connect the cable first. Centre = yes. The PC then sees the microSD card.
+Music stops while the PC has the card. Eject on the PC, then press centre: Mote restarts and plays again.
+If you pull the cable without an eject, Mote restarts too, but check the card on the PC.

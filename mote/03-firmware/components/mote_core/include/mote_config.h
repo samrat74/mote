@@ -10,7 +10,7 @@ extern "C" {
 #endif
 typedef struct {
     int8_t bright_offset;  /* -3..3 */
-    uint8_t crossfeed, hrtf, brown_noise, source; /* source: 0 card, 1 Spotify (cspot) */
+    uint8_t crossfeed, hrtf, brown_noise, source; /* source: 0 card, 1 Spotify (cspot), 2 phone remote (BLE) */
     uint8_t volume;        /* 0..30 */
     uint8_t focus_min;     /* 5..90 */
 } mote_config_t;

@@ -38,7 +38,10 @@ typedef enum {
     MOTE_ACT_VOLUME,         /* arg = 0..30 */
     MOTE_ACT_CONFIG,         /* settings changed: platform reads mote_ui_config() and saves it */
     MOTE_ACT_BROWN_NOISE,    /* arg = 1 on, 0 off */
-    MOTE_ACT_HAPTIC          /* arg = effect id (DRV2605L library) */
+    MOTE_ACT_HAPTIC,         /* arg = effect id (DRV2605L library) */
+    MOTE_ACT_USB_DRIVE,      /* user asked for USB drive mode (E28) */
+    MOTE_ACT_USB_KEY,        /* key on the USB screen: arg 0 = centre, 1 = back */
+    MOTE_ACT_PAIR_ANSWER     /* BLE numeric comparison: arg 1 = yes, 0 = no */
 } mote_action_t;
 void mote_hal_action(mote_action_t a, int32_t arg, const char *str);
 #ifdef __cplusplus

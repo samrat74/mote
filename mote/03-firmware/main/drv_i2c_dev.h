@@ -1,6 +1,6 @@
 /* Shared I2C bus and the small I2C chips: wheel (AT42QT2120), light (LTR-303ALS),
  * gauge (MAX17260), haptic (DRV2605L). Register maps from data sheets; NOT checked on
- * hardware. Codec is in components/mote_audio. Charger (BQ25186) setup: TODO (CR-7, CR-8). */
+ * hardware. Codec is in components/mote_audio. */
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -17,7 +17,13 @@ bool  wheel_init(void);
 int   wheel_read_steps(bool *touching);    /* +cw / -ccw steps since last call */
 bool  light_init(void);
 float light_read_lux(void);                 /* -1 on error */
-bool  gauge_init(void);
+bool  gauge_init(void);                     /* MAX17260 EZ config on power-on reset (CR-7, CR-8) */
 int   gauge_soc(void);                      /* %, -1 on error */
+int   gauge_temp_c10(void);                 /* cell NTC on TH, 0.1 C; INT32_MIN on error */
+/* BQ25186 (CR-7, CR-8): ICHG 550 mA, input 500 mA, 4.20 V, JEITA 0-45 C on TS, watchdog off. */
+bool  charger_init(void);
+bool  charger_vin_good(void);               /* USB power present; true if no charger (DevKitC) */
+int   charger_state(void);                  /* 0 not charging, 1 CC, 2 CV, 3 done; -1 error */
+void  charger_ship_mode(void);              /* lowest drain; wakes on USB power */
 bool  haptic_init(void);
 void  haptic_play(uint8_t effect);

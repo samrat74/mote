@@ -38,5 +38,22 @@ int main(void) {
     CHECK_EQ(p.state, MOTE_PWR_ACTIVE);  /* only 8.2 s passed */
     mote_pwr_event(&p, MOTE_EV_TICK, 0, 0x00002000u); CHECK_EQ(p.state, MOTE_PWR_STANDBY);
     CHECK_STR(mote_pwr_state_str(MOTE_PWR_SCREEN_OFF), "screen-off");
+    /* E25: card power cut after 60 s of standby, back on at wake */
+    mote_pwr_init(&p, NULL, 0);
+    CHECK(p.pol.card_power);
+    mote_pwr_event(&p, MOTE_EV_TICK, 0, 10000); CHECK_EQ(p.state, MOTE_PWR_STANDBY); CHECK(p.pol.card_power);
+    CHECK(mote_pwr_event(&p, MOTE_EV_TICK, 0, 70000)); CHECK(!p.pol.card_power);
+    mote_pwr_event(&p, MOTE_EV_INPUT, 0, 80000); CHECK(p.pol.card_power);
+    /* music with the screen off keeps the card on */
+    mote_pwr_event(&p, MOTE_EV_AUDIO, 1, 80000); mote_pwr_event(&p, MOTE_EV_TICK, 0, 200000);
+    CHECK_EQ(p.state, MOTE_PWR_SCREEN_OFF); CHECK(p.pol.card_power);
+    /* E28: USB drive mode stops audio, keeps the card and the CPU awake */
+    mote_pwr_event(&p, MOTE_EV_USB_DRIVE, 1, 200000);
+    CHECK(!p.audio); CHECK(!p.pol.light_sleep_ok); CHECK(p.pol.card_power); CHECK_EQ(p.pol.cpu_max_mhz, 160);
+    mote_pwr_event(&p, MOTE_EV_TICK, 0, 900000); CHECK(p.pol.card_power);
+    /* phone remote source: BLE on, Wi-Fi off; not in USB drive mode */
+    mote_pwr_event(&p, MOTE_EV_SOURCE, MOTE_SRC_PHONE, 900000); CHECK(!p.pol.ble_on);
+    mote_pwr_event(&p, MOTE_EV_USB_DRIVE, 0, 900000); CHECK(p.pol.ble_on); CHECK(!p.pol.wifi_on);
+    mote_pwr_event(&p, MOTE_EV_OFF_KEY, 0, 900001); CHECK(!p.pol.ble_on); CHECK(!p.pol.card_power);
     DONE();
 }

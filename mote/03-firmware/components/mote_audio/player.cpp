@@ -9,6 +9,7 @@
 #include "driver/i2s_std.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/semphr.h"
@@ -20,7 +21,7 @@
 static const char *TAG = "player";
 
 namespace {
-enum Cmd : uint8_t { PLAYLIST, TOGGLE, NEXT, PREV, VOLUME, DSP, BROWN };
+enum Cmd : uint8_t { PLAYLIST, TOGGLE, NEXT, PREV, VOLUME, DSP, BROWN, STOP };
 struct Msg { Cmd cmd; int arg; char path[MOTE_PATH_MAX]; };
 
 constexpr int kMaxTracks = 1000;
@@ -43,9 +44,28 @@ mote_player_status_t st;
 int volume = 12;
 uint32_t idle_ms;
 
+int64_t last_jack_us;
+int jack_state = -1;     // -1 unknown, 0 speaker, 1 headphones
+// Jack detect is read in the player task, because this task owns the codec page register.
+void jack_poll(bool force) {
+    int64_t now = esp_timer_get_time();
+    if (!force && now - last_jack_us < 500000) return;
+    last_jack_us = now;
+    bool ok = false;
+    bool hp = codec_jack_plugged(&ok);
+    if (!ok) return;
+    if (hp != (jack_state == 1)) {
+        jack_state = hp;
+        codec_route(!hp);
+        xSemaphoreTake(lock, portMAX_DELAY); st.headphones = hp; xSemaphoreGive(lock);
+        ESP_LOGI(TAG, "output: %s", hp ? "headphones" : "speaker");
+    }
+}
+
 void i2s_start() {
     if (i2s_on || cfg.bclk < 0) return;
     codec_power(true);
+    jack_poll(true);
     i2s_channel_enable(tx);   // takes a PM lock: no light sleep while audio plays
     i2s_on = true;
 }
@@ -74,8 +94,11 @@ int add_track(const mote_pl_entry_t *e, void *) {
 
 void skip_cb(int line, mote_pl_skip_t why, void *) { ESP_LOGW(TAG, "playlist line %d skipped (%d)", line, why); }
 
+bool card() { return !cfg.card_ensure || cfg.card_ensure(); }
+
 void load_playlist(const char *card_path) {
     char full[MOTE_PATH_MAX + 16];
+    if (!card()) { ESP_LOGW(TAG, "no card"); return; }
     snprintf(full, sizeof full, "%s%s", cfg.mount, card_path);
     FILE *f = fopen(full, "rb");
     if (!f) { ESP_LOGW(TAG, "no %s", full); return; }
@@ -119,6 +142,7 @@ bool handle(const Msg &m) {   // returns true if the current track must stop
     case VOLUME: volume = m.arg; codec_volume(volume); return false;
     case DSP: dsp.crossfeed = m.arg & 1; dsp.hrtf = m.arg & 2; return false;
     case BROWN: brown = m.arg; return false;
+    case STOP: playing = false; brown = false; return true;
     }
     return false;
 }
@@ -126,6 +150,7 @@ bool handle(const Msg &m) {   // returns true if the current track must stop
 void play_track(int16_t *out, uint8_t *in) {
     char full[MOTE_PATH_MAX + 16];
     snprintf(full, sizeof full, "%s%s", cfg.mount, tracks[cur]);
+    if (!card()) { playing = false; return; }
     FILE *f = fopen(full, "rb");
     if (!f) { ESP_LOGW(TAG, "missing %s", full); cur = (cur + 1) % ntracks; return; }
     micro_opus::OggOpusDecoder dec(false, kRate, 2);   // CRC off for local files; always stereo out
@@ -152,6 +177,7 @@ void play_track(int16_t *out, uint8_t *in) {
         if (r != micro_opus::OGG_OPUS_OK) { ESP_LOGW(TAG, "decode error %d", (int)r); fclose(f); cur = (cur + 1) % ntracks; return; }
         if (!dur_done && dec.get_sample_rate()) { uint32_t d = duration_s(f, dec.get_pre_skip()); xSemaphoreTake(lock, portMAX_DELAY); st.dur_s = d; xSemaphoreGive(lock); dur_done = true; }
         if (frames == 0) continue;
+        jack_poll(false);
         mote_dsp_run(&dsp, out, frames);
         size_t w;
         i2s_channel_write(tx, out, frames * 4, &w, portMAX_DELAY);
@@ -228,6 +254,7 @@ bool mote_player_init(const mote_player_cfg_t *c) {
 }
 void mote_player_play_playlist(const char *p) { send(PLAYLIST, 0, p); }
 void mote_player_toggle(void) { send(TOGGLE, 0); }
+void mote_player_stop(void) { send(STOP, 0); }
 void mote_player_next(void) { send(NEXT, 0); }
 void mote_player_prev(void) { send(PREV, 0); }
 void mote_player_volume(int v) { send(VOLUME, v); }

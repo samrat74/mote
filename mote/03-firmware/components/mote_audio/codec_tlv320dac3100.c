@@ -44,6 +44,7 @@ esp_err_t codec_init(const codec_cfg_t *c) {
     e |= wr(0x0D, 0x00); e |= wr(0x0E, 0x80);         /* DOSR = 128 */
     e |= wr(0x1B, 0x00);                              /* I2S, 16-bit, BCLK and WCLK are inputs */
     e |= wr(0x3C, 0x01);                              /* processing block PRB_P1 */
+    e |= wr(0x33, 0x04);                              /* GPIO1 = general-purpose input (reg 51 bits 5:2 = 0001), CR-P4-6 */
     /* analog: page 1 */
     e |= page(1);
     e |= wr(0x1F, 0x04);                              /* HP drivers off for now, common mode (check) */
@@ -55,7 +56,7 @@ esp_err_t codec_init(const codec_cfg_t *c) {
     e |= page(0);
     e |= wr(0x3F, 0xD4);                              /* DAC L and R on, L<-left, R<-right */
     e |= wr(0x40, 0x00);                              /* unmute */
-    codec_route(false);
+    codec_route(true);                                /* speaker until the jack is read */
     if (e != ESP_OK) ESP_LOGE(TAG, "codec init: I2C error");
     return e == ESP_OK ? ESP_OK : ESP_FAIL;
 }
@@ -69,6 +70,16 @@ void codec_volume(int v) {
     page(0);
     wr(0x41, (uint8_t)(int8_t)half_db);
     wr(0x42, (uint8_t)(int8_t)half_db);
+}
+
+bool codec_jack_plugged(bool *ok) {
+    uint8_t reg = 0x33, v = 0;
+    *ok = false;
+    if (!s_dev) return false;
+    if (page(0) != ESP_OK) return false;
+    if (i2c_master_transmit_receive(s_dev, &reg, 1, &v, 1, 50) != ESP_OK) return false;
+    *ok = true;
+    return (v & 0x02) == 0;                           /* bit 1 = GPIO1 input value; LOW = plug in (check DS) */
 }
 
 void codec_route(bool speaker) {

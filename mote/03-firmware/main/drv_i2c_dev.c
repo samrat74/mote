@@ -5,6 +5,7 @@
 #include "mote_bright.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include <stdint.h>
 
 static const char *TAG = "i2c";
 static i2c_master_bus_handle_t s_bus;
@@ -83,12 +84,113 @@ float light_read_lux(void) {
     return mote_ltr303_lux(ch0, ch1, 1, 100);
 }
 
-/* ---- MAX17260: RepSOC register 0x06, 1/256 % per bit. EZ config (cell 1,200 mAh): TODO ---- */
-bool gauge_init(void) { return i2cd_add(I2C_ADDR_MAX17260, &s_gauge) == ESP_OK; }
-int gauge_soc(void) {
+/* ---- MAX17260 fuel gauge. Rsense = 10 mOhm (bom R8): capacity LSB 0.5 mAh, current LSB 156.25 uA.
+ * EZ config from the ADI "MAX1726x software implementation guide" (register names and steps). ---- */
+static esp_err_t g_rd16(uint8_t reg, uint16_t *v) {
     uint8_t b[2];
-    if (!s_gauge || i2cd_rd(s_gauge, 0x06, b, 2) != ESP_OK) return -1;
-    return (b[0] | b[1] << 8) >> 8;
+    esp_err_t e = i2cd_rd(s_gauge, reg, b, 2);
+    *v = (uint16_t)(b[0] | b[1] << 8);
+    return e;
+}
+static esp_err_t g_wr16(uint8_t reg, uint16_t v) {
+    uint8_t b[3] = {reg, (uint8_t)v, (uint8_t)(v >> 8)};
+    return i2c_master_transmit(s_gauge, b, 3, 50);
+}
+#define MAX_STATUS   0x00
+#define MAX_REPSOC   0x06
+#define MAX_TEMP     0x08
+#define MAX_DESIGNCAP 0x18
+#define MAX_ICHGTERM 0x1E
+#define MAX_VEMPTY   0x3A
+#define MAX_FSTAT    0x3D
+#define MAX_CMD      0x60
+#define MAX_HIBCFG   0xBA
+#define MAX_MODELCFG 0xDB
+#define MAX_DESIGN_MAH   1200
+#define MAX_ITERM_MA     55      /* BQ25186 ITERM = 10 % of 550 mA */
+/* VEmpty: VE = 3.10 V (10 mV LSB, bits 15:7) - above the charger BUVLO 3.0 V, so the gauge says
+ * 0 % before the hardware cuts off. VR = 3.88 V (40 mV LSB, bits 6:0). */
+#define MAX_VEMPTY_VAL   ((310u << 7) | 97u)
+/* Cell NTC on TH (CR-8): set MAX17260_USE_TH_NTC to 1 after the Config register bits
+ * (TSel / ETHRM) and the NTC TGain/TOff values are checked in the data sheet. Off now. */
+#define MAX17260_USE_TH_NTC 0
+
+bool gauge_init(void) {
+    if (i2cd_add(I2C_ADDR_MAX17260, &s_gauge) != ESP_OK) return false;
+    uint16_t st = 0;
+    if (g_rd16(MAX_STATUS, &st) != ESP_OK) return false;
+    if (!(st & 0x0002)) return true;                 /* POR bit clear: model already loaded */
+    uint16_t f = 1;
+    for (int i = 0; i < 100 && (f & 1); i++) {       /* wait for FStat.DNR = 0 */
+        g_rd16(MAX_FSTAT, &f);
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+    uint16_t hib = 0;
+    g_rd16(MAX_HIBCFG, &hib);
+    g_wr16(MAX_CMD, 0x90);                           /* exit hibernate */
+    g_wr16(MAX_HIBCFG, 0x0000);
+    g_wr16(MAX_CMD, 0x0000);
+    g_wr16(MAX_DESIGNCAP, MAX_DESIGN_MAH * 2);       /* 0.5 mAh LSB */
+    g_wr16(MAX_ICHGTERM, (uint16_t)(MAX_ITERM_MA * 1000 / 156));   /* 156.25 uA LSB */
+    g_wr16(MAX_VEMPTY, MAX_VEMPTY_VAL);
+    g_wr16(MAX_MODELCFG, 0x8000);                    /* refresh, 4.2 V charge, model 0 (LiCoO2) */
+    uint16_t m = 0x8000;
+    for (int i = 0; i < 100 && (m & 0x8000); i++) {  /* wait for the model refresh */
+        g_rd16(MAX_MODELCFG, &m);
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+    g_wr16(MAX_HIBCFG, hib);
+    g_rd16(MAX_STATUS, &st);
+    g_wr16(MAX_STATUS, st & ~0x0002);               /* clear POR */
+    ESP_LOGI(TAG, "MAX17260 EZ config loaded (1200 mAh)");
+    return true;
+}
+int gauge_soc(void) {
+    uint16_t v;
+    if (!s_gauge || g_rd16(MAX_REPSOC, &v) != ESP_OK) return -1;
+    return v >> 8;
+}
+int gauge_temp_c10(void) {
+    uint16_t v;
+    if (!MAX17260_USE_TH_NTC || !s_gauge || g_rd16(MAX_TEMP, &v) != ESP_OK) return INT32_MIN;
+    return (int16_t)v * 10 / 256;                    /* 1/256 C LSB */
+}
+
+/* ---- BQ25186 charger. Register map: TI SLUSF69 (register summary). ---- */
+static i2c_master_dev_handle_t s_chg;
+#define BQ_STAT0     0x00
+#define BQ_VBAT_CTRL 0x03
+#define BQ_ICHG_CTRL 0x04
+#define BQ_CHGCTRL0  0x05
+#define BQ_IC_CTRL   0x07
+#define BQ_TMR_ILIM  0x08
+#define BQ_SHIP_RST  0x09
+#define BQ_TS_CTRL   0x0B
+bool charger_init(void) {
+    if (i2cd_add(I2C_ADDR_BQ25186, &s_chg) != ESP_OK) return false;
+    esp_err_t e = ESP_OK;
+    e |= i2cd_wr8(s_chg, BQ_IC_CTRL, 0x87);    /* TS_EN, VLOWV 3.0 V, VRCH 100 mV, safety 6 h, WATCHDOG OFF
+                                                 (else all registers go back to defaults after 160 s) */
+    e |= i2cd_wr8(s_chg, BQ_VBAT_CTRL, 0x46);  /* 3.5 V + 70 x 10 mV = 4.20 V */
+    e |= i2cd_wr8(s_chg, BQ_ICHG_CTRL, 0x52);  /* 40 + (82 - 31) x 10 = 550 mA, charge on (CR-7: 0.5C) */
+    e |= i2cd_wr8(s_chg, BQ_CHGCTRL0, 0x24);   /* ITERM 10 %, VINDPM 4.5 V, thermal reg 100 C */
+    e |= i2cd_wr8(s_chg, BQ_TMR_ILIM, 0x4D);   /* input limit 500 mA (USB 2.0 safe default) */
+    e |= i2cd_wr8(s_chg, BQ_TS_CTRL, 0xC8);    /* JEITA: hot 45 C, cold 0 C, warm off, cool 10 C at 0.5x ICHG (R1.6) */
+    if (e != ESP_OK) ESP_LOGE(TAG, "BQ25186 setup failed");
+    return e == ESP_OK;
+}
+bool charger_vin_good(void) {
+    uint8_t v;
+    if (!s_chg) return true;
+    return i2cd_rd(s_chg, BQ_STAT0, &v, 1) == ESP_OK && (v & 0x01);
+}
+int charger_state(void) {
+    uint8_t v;
+    if (!s_chg || i2cd_rd(s_chg, BQ_STAT0, &v, 1) != ESP_OK) return -1;
+    return (v >> 5) & 3;
+}
+void charger_ship_mode(void) {
+    if (s_chg) i2cd_wr8(s_chg, BQ_SHIP_RST, 0x51);   /* EN_RST_SHIP = 10 (ship), PB default, EN_PUSH */
 }
 
 /* ---- DRV2605L + LRA: 0x01 mode, 0x03 library, 0x04 sequence, 0x0C GO, 0x1A feedback ---- */

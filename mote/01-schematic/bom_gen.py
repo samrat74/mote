@@ -22,7 +22,7 @@ S = {  # value -> (JLCPCB class, stock, stock source/date, unit USD, consign, no
 "UJ20-C-H-G-MSMT-1A-P16-TR-67": ("not stocked", "1308", "Mouser 2026-09-12 (stale)", "1.94", "yes", "IP67 mid-mount, 1.0 mm PCB"),
 "SJ-3552B-MSMT-TR-67": ("not stocked", "not checked", "-", "?", "yes", "IP67 jack, 6 pins (P4 fix)"),
 "FH12-30S-0.5SH(55)": ("check", "not checked", "-", "?", "maybe", "or BuyDisplay ZIF 30p 0.5 mm (US$0.16)"),
-"Panasonic EVP-AKE31A": ("check", "305", "LCSC via findchips, seen " + D2 + " (undated)", "0.18", "maybe", "side push IP67, 3.9 x 2.9 x 1.6 mm (KEYS.md); 2nd choice EVP-AT1L1B000"),
+"Panasonic EVP-AKE31A": ("check", "305", "LCSC via findchips, seen " + D2 + " (undated)", "0.18", "yes", "P6: no LCSC number found 2026-12-11, consign (DigiKey/Mouser stock ~11000 via findchips); side push IP67, 3.9 x 2.9 x 1.6 mm (KEYS.md); 2nd choice EVP-AT1L1B000"),
 "4 mm 4-leg metal dome 1.6 N": ("hand fit", "-", "-", "~0.05", "n/a", "on F.Cu pads with 0.1 mm tape (KEYS.md); part number at P6"),
 "VG0832012 LRA 8 mm": ("hand fit", "830", "DigiKey UK (V9)", "2.40", "n/a", "wires to pads"),
 "8R 0.5-1W 15x11 mm": ("hand fit", "-", "-", "~0.5", "n/a", "type 1511 micro speaker; part number to choose with case (P2/P6)"),
@@ -34,6 +34,16 @@ EXTRA = [["ANT1", 1, "2.4/5 GHz FPC antenna, u.FL, 100 mm cable (A2 CR-P2-4: rou
 PASSIVE_LCSC = {("100k", "R_0402"): "C25741", ("4.7k", "R_0402"): "C25900", ("1M", "R_0402"): "C26083",
                 ("10nF", "C_0402"): "C15195", ("1nF", "C_0402"): "C14442", ("100R", "R_0402"): "C25076"}
 BASIC_OK = {"C25744", "C1525", "C52923", "C19702", "C45783", "C25905"}  # confirmed on JLCPCB/LCSC pages 11 Dec
+# P6 check (11 Dec 2026): LCSC numbers for G12, from LCSC/JLCPCB part pages via web search. key = first ref of the BOM line
+P6 = "P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11"
+REF_LCSC = {"C4": ("C1538", "Basic, 4.7nF 50V X7R"), "C5": ("C52923", "Basic, 1uF 25V X5R"), "C8": ("C47339", "0.47uF 10V X5R, GAUGE_REG 1.8 V"),
+            "C10": ("C23733", "Basic, 4.7uF 10V X5R, SYS"), "C12": ("C1525", "Basic"), "C13": ("C52923", "Basic"), "C14": ("C19702", "Basic, 10V"),
+            "C18": ("C16780", "Basic, 47uF 6.3V X5R"), "C24": ("C1779", "Basic, 4.7uF 25V X5R; at 13 V about 40 % of C stays (DC bias, est)"),
+            "C27": ("C15849", "Basic, 1uF 50V X5R 0603"), "FB1": ("C160977", "BLM15PX601SN1D, 600R, 900 mA (speaker peak ~0.5 A; BLM15AG601 300 mA is too low)"),
+            "L1": ("C337893", "DFE201612E-2R2M=P2"), "L2": ("C167706", "FNR252012S100MT 10uH Isat 0.88 A 1008"), "R9": ("C17168", "Basic 0R"),
+            "R11": ("C270622", "267k 1%, LCSC stock 8100"), "R18": ("C132339", "560k 1%"), "R19": ("C22276", "1.5M 1%"), "R20": ("C62742", "97.6k 1%, LCSC stock low (2300)"),
+            "R27": ("C25105", "Basic 33R"), "R34": ("C25879", "Basic 2.2k"), "RT1": ("C77131", "NCP15XH103F03RC is NRND; alt NCU15XH103F60RC"),
+            "J2": ("C160403", "SM03B-SRSS-TB(LF)(SN)"), "J4": ("C506793", "FH12-30S-0.5SH(55), LCSC stock 9538")}
 t = open("mote.net").read().split("(libparts")[0]
 comps = re.findall(r'\(comp\s*\(ref "([^"]+)"\)\s*\(value "([^"]*)"\).*?\(footprint "([^"]*)"\).*?\(name "MPN"\)\s*("([^"]*)")?\).*?\(name "LCSC"\)\s*("([^"]*)")?\)', t, re.S)
 rows = {}
@@ -52,6 +62,12 @@ for (val, fp, mpn, lcsc), refs in rows.items():
     if refs[0] == "SW5": cls, cons, note = "no part", "n/a", "PCB pads only"
     if not lcsc and (val, fp.split(":")[-1][:6]) in PASSIVE_LCSC:
         lcsc = PASSIVE_LCSC[(val, fp.split(":")[-1][:6])]
+    if not lcsc and refs[0] in REF_LCSC:
+        lcsc, n2 = REF_LCSC[refs[0]]; note = (note + "; " if note else "") + n2 + " (" + P6 + ")"
+    if refs[0] == "J2":
+        cls, cons = "Extended", "no"; note = "JLCPCB places the JST SH 3p header only; buy the 603450 cell (10k NTC, JST SH 3p plug) separately (P6 2026-12-11)"
+    if refs[0] == "R8" and not lcsc:
+        cons = "yes"; note = "P6: no 0603 10 mOhm LCSC number found 2026-12-11; consign, e.g. Yageo PF0603FRF7W0R01L (est MPN, PF0603 range 10-100 mOhm)"
     if lcsc in BASIC_OK:
         note = (note + "; " if note else "") + "LCSC number checked " + D2
     out.append([" ".join(refs), len(refs), val, fp, mpn, lcsc, cls, stock, src, price, cons, note])

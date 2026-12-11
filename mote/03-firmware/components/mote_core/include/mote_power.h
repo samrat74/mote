@@ -15,7 +15,7 @@ typedef enum {
 } mote_pwr_state_t;
 
 typedef enum { MOTE_APP_MENU, MOTE_APP_MUSIC, MOTE_APP_FLASHCARDS, MOTE_APP_FOCUS, MOTE_APP_SETTINGS } mote_app_t;
-typedef enum { MOTE_SRC_CARD, MOTE_SRC_SPOTIFY } mote_src_t;
+typedef enum { MOTE_SRC_CARD, MOTE_SRC_SPOTIFY, MOTE_SRC_PHONE } mote_src_t; /* PHONE = BLE remote */
 
 typedef enum {
     MOTE_EV_INPUT,        /* any key or wheel touch */
@@ -25,12 +25,15 @@ typedef enum {
     MOTE_EV_AUDIO,        /* arg = 1 playing, 0 stopped */
     MOTE_EV_USB,          /* arg = 1 power present, 0 removed */
     MOTE_EV_BATTERY,      /* arg = state of charge, % */
-    MOTE_EV_OFF_KEY       /* long press: trip mode off; from OFF a key press wakes (reset) */
+    MOTE_EV_OFF_KEY,      /* long press: trip mode off; from OFF a key press wakes (reset) */
+    MOTE_EV_USB_DRIVE     /* arg = 1 USB drive mode on (E28), 0 off */
 } mote_pwr_ev_t;
 
 typedef struct {
     bool screen_on;       /* panel on; 13 V boost follows this (R3.1) */
     bool wifi_on;         /* only for the Spotify source (R6.1) */
+    bool ble_on;          /* only for the phone-remote source (R6.2) */
+    bool card_power;      /* microSD power switch, GPIO45 (E25) */
     bool light_sleep_ok;  /* CPU may light-sleep when idle */
     bool low_batt_alert;  /* amber alert */
     bool deep_off;        /* platform must enter OFF now */
@@ -42,6 +45,7 @@ typedef struct {
     uint32_t music_timeout_ms;     /* 5 s in the music screen */
     uint8_t  low_alert_pct;        /* 15 */
     uint8_t  shutdown_pct;         /* 3 */
+    uint32_t card_off_ms;          /* standby time before the microSD power is cut: 60 s */
 } mote_pwr_cfg_t;
 
 typedef struct {
@@ -49,7 +53,8 @@ typedef struct {
     mote_pwr_state_t state;
     mote_app_t app;
     mote_src_t src;
-    bool audio, usb;
+    bool audio, usb, usb_drive;
+    uint32_t standby_since_ms;
     uint8_t soc;
     uint32_t last_input_ms, now_ms;
     mote_pwr_policy_t pol;

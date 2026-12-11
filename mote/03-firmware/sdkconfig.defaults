@@ -20,7 +20,19 @@ CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y
 CONFIG_PM_SLP_IRAM_OPT=y
 CONFIG_PM_RTOS_IDLE_OPT=y
 CONFIG_GPIO_CTRL_FUNC_IN_IRAM=y
-# BT (phone remote, R6.2) is off until docs/ble-remote.md is built
+# BLE phone remote (R6.2): NimBLE, peripheral only, started only for Source = Phone
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+# CONFIG_BT_NIMBLE_ROLE_CENTRAL is not set
+# CONFIG_BT_NIMBLE_ROLE_OBSERVER is not set
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
+CONFIG_BT_NIMBLE_NVS_PERSIST=y
+CONFIG_BT_NIMBLE_SM_SC=y
+CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL=y
+CONFIG_BT_NIMBLE_SVC_GAP_DEVICE_NAME="Mote"
+# USB drive mode (E28): TinyUSB MSC, one LUN on the microSD card
+CONFIG_TINYUSB_MSC_ENABLED=y
+# CONFIG_TINYUSB_CDC_ENABLED is not set
 # Wi-Fi stays linked but is only started for the Spotify source (power manager)
 # FATFS long names for song titles
 CONFIG_FATFS_LFN_HEAP=y

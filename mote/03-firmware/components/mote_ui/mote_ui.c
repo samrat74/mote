@@ -5,6 +5,7 @@
 #include "mote_hal.h"
 #include "mote_power.h"
 #include "mote_study.h"
+#include "mote_usbmode.h"
 #include "theme.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,10 +34,13 @@ static struct {
     uint32_t focus_end_ms, focus_left_s;
     uint32_t last_redraw_ms;
     lv_obj_t *root;
+    mote_screen_t before_overlay;
+    int usb_state; bool usb_unsafe;
+    int32_t pair_code;
 } ui;
 
 static const char *k_names[SCR_COUNT] = {"home", "player", "card_front", "card_back", "settings",
-                                         "lowbatt", "focus", "music_list", "deck_list"};
+                                         "lowbatt", "focus", "music_list", "deck_list", "usb", "pair"};
 const char *mote_ui_name(mote_screen_t s) { return (unsigned)s < SCR_COUNT ? k_names[s] : "?"; }
 mote_screen_t mote_ui_current(void) { return ui.scr; }
 const mote_config_t *mote_ui_config(void) { return &ui.cfg; }
@@ -163,15 +167,17 @@ static bool study_open(const char *deck) {
 static const char *const k_home[] = {"Music", "Flashcards", "Focus timer", "Settings"};
 static const char *const k_grades[] = {"Again", "Hard", "Good", "Easy"};
 static const int k_grade_q[] = {MOTE_GRADE_AGAIN, MOTE_GRADE_HARD, MOTE_GRADE_GOOD, MOTE_GRADE_EASY};
-#define N_SETTINGS 6
+#define N_SETTINGS 7
+static const char *const k_src[] = {"Card", "Spotify", "Phone"};
 
 static void settings_rows(char rows[N_SETTINGS][UI_NAME_MAX]) {
     snprintf(rows[0], UI_NAME_MAX, "Brightness  %+d", ui.cfg.bright_offset);
     snprintf(rows[1], UI_NAME_MAX, "Crossfeed   %s", ui.cfg.crossfeed ? "on" : "off");
     snprintf(rows[2], UI_NAME_MAX, "Virtual room %s", ui.cfg.hrtf ? "on" : "off");
-    snprintf(rows[3], UI_NAME_MAX, "Source  %s", ui.cfg.source ? "Spotify" : "Card");
+    snprintf(rows[3], UI_NAME_MAX, "Source  %s", k_src[ui.cfg.source < 3 ? ui.cfg.source : 0]);
     snprintf(rows[4], UI_NAME_MAX, "Focus  %u min", ui.cfg.focus_min);
     snprintf(rows[5], UI_NAME_MAX, "Brown noise %s", ui.cfg.brown_noise ? "on" : "off");
+    snprintf(rows[6], UI_NAME_MAX, "USB drive");
 }
 
 static void build(void) {
@@ -191,7 +197,8 @@ static void build(void) {
         break;
     }
     case SCR_PLAYER: {
-        status_bar(s, ui.st.spotify ? "SPOTIFY" : (ui.st.playing ? "PLAYING" : "PAUSED"));
+        status_bar(s, ui.st.source == 1 ? "SPOTIFY" : ui.st.source == 2 ? (ui.st.remote_connected ? "PHONE" : "NO PHONE")
+                                                       : (ui.st.playing ? "PLAYING" : "PAUSED"));
         lv_obj_t *t = label(s, ui.st.title, TH_MAIN, 4, 24, 120);
         lv_label_set_long_mode(t, LV_LABEL_LONG_SCROLL_CIRCULAR);
         label(s, ui.st.artist, TH_DIM, 4, 42, 120);
@@ -200,7 +207,7 @@ static void build(void) {
         fmt_time(c, sizeof c, ui.st.pos_s); label(s, c, TH_DIM, 4, 92, 0);
         fmt_time(b + 1, sizeof b - 1, ui.st.dur_s > ui.st.pos_s ? ui.st.dur_s - ui.st.pos_s : 0); b[0] = '-';
         lv_obj_align(label(s, b, TH_DIM, 0, 92, 0), LV_ALIGN_TOP_RIGHT, -4, 92);
-        snprintf(b, sizeof b, "Vol %u%s%s", ui.cfg.volume, ui.cfg.crossfeed ? "  XF" : "", ui.cfg.hrtf ? "  ROOM" : "");
+        snprintf(b, sizeof b, "%s %u%s%s", ui.st.headphones ? "HP" : "Vol", ui.cfg.volume, ui.cfg.crossfeed ? "  XF" : "", ui.cfg.hrtf ? "  ROOM" : "");
         label(s, b, TH_DIM, 4, 112, 0);
         break;
     }
@@ -255,6 +262,38 @@ static void build(void) {
         label(s, ui.cfg.brown_noise ? "Brown noise on" : "Brown noise off", TH_DIM, 4, 112, 0);
         break;
     }
+    case SCR_USB: {
+        status_bar(s, "USB DRIVE");
+        const char *l1 = "", *l2 = "", *l3 = "";
+        lv_color_t c1 = TH_MAIN;
+        switch (ui.usb_state) {
+        case MOTE_USB_CONFIRM: l1 = "Use the card as a"; l2 = "USB drive on the PC?"; l3 = "Centre=yes Back=no"; break;
+        case MOTE_USB_NO_CABLE: l1 = "Connect the USB-C"; l2 = "cable to the PC."; l3 = "Back: cancel"; break;
+        case MOTE_USB_STARTING: l1 = "Starting..."; break;
+        case MOTE_USB_ACTIVE: l1 = "PC has the card."; l2 = "Music is off."; l3 = "Eject on the PC."; break;
+        case MOTE_USB_FORCE_ASK: c1 = TH_AMBER; l1 = "Eject on the PC first."; l2 = "Files can be lost."; l3 = "Centre: exit anyway"; break;
+        case MOTE_USB_EJECTED: l1 = "Safe to unplug."; l2 = ""; l3 = "Centre: back to music"; break;
+        case MOTE_USB_FAILED: c1 = TH_AMBER; l1 = "No card or USB error."; l3 = "Restarting..."; break;
+        default: l1 = "Restarting..."; break;
+        }
+        label(s, l1, c1, 4, 24, 120);
+        label(s, l2, TH_MAIN, 4, 58, 120);
+        label(s, l3, TH_DIM, 4, 104, 120);
+        break;
+    }
+    case SCR_PAIR:
+        status_bar(s, "PAIR PHONE");
+        label(s, "Same code on the phone?", TH_MAIN, 4, 24, 120);
+        snprintf(b, sizeof b, "%06ld", (long)ui.pair_code);
+        {
+            lv_obj_t *t = label(s, b, TH_MAIN, 0, 0, 0);
+            lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 58);
+            lv_obj_set_style_transform_pivot_x(t, lv_pct(50), 0);
+            lv_obj_set_style_transform_pivot_y(t, lv_pct(50), 0);
+            lv_obj_set_style_transform_scale(t, 448, 0);
+        }
+        label(s, "Centre=yes Back=no", TH_DIM, 4, 108, 0);
+        break;
     case SCR_LOWBATT:
         lv_obj_align(label(s, "LOW BATTERY", TH_AMBER, 0, 0, 0), LV_ALIGN_TOP_MID, 0, 40);
         snprintf(b, sizeof b, "%u%%", ui.st.battery_pct);
@@ -290,6 +329,13 @@ bool mote_ui_handle_key(int key) {
     if (key == MOTE_KEY_NONE) return false;
     mote_hal_action(MOTE_ACT_ACTIVITY, key, NULL);
     int w = wheel_dir(key);
+    if (ui.scr == SCR_USB || ui.scr == SCR_PAIR) {           /* overlays take all keys */
+        bool centre = key == MOTE_KEY_CENTRE, back = key == MOTE_KEY_SIDE1;
+        if (!centre && !back) return true;
+        if (ui.scr == SCR_USB) mote_hal_action(MOTE_ACT_USB_KEY, back, NULL);
+        else { mote_hal_action(MOTE_ACT_PAIR_ANSWER, centre, NULL); mote_ui_show_pair(-1); }
+        return true;
+    }
     /* global media keys */
     if (key == MOTE_KEY_SIDE2) { mote_hal_action(MOTE_ACT_PLAY_PAUSE, 0, NULL); ui.st.playing = !ui.st.playing; build(); return true; }
     if (key == MOTE_KEY_SIDE3) { mote_hal_action(MOTE_ACT_NEXT, 0, NULL); return true; }
@@ -346,9 +392,10 @@ bool mote_ui_handle_key(int key) {
         case 0: ui.cfg.bright_offset = (int8_t)(ui.cfg.bright_offset >= 3 ? -3 : ui.cfg.bright_offset + 1); break;
         case 1: ui.cfg.crossfeed ^= 1; break;
         case 2: ui.cfg.hrtf ^= 1; break;
-        case 3: ui.cfg.source ^= 1; break;
+        case 3: ui.cfg.source = (uint8_t)((ui.cfg.source + 1) % 3); break;
         case 4: ui.cfg.focus_min = (uint8_t)(ui.cfg.focus_min >= 60 ? 5 : ui.cfg.focus_min + 5); break;
         case 5: ui.cfg.brown_noise ^= 1; break;
+        case 6: mote_hal_action(MOTE_ACT_USB_DRIVE, 0, NULL); return true;   /* app shows the USB screen */
         }
         config_changed(); build();
         break;
@@ -394,6 +441,26 @@ void mote_ui_set_status(const mote_ui_status_t *st) {
 
 void mote_ui_set_config(const mote_config_t *c) { ui.cfg = *c; build(); }
 
+static void overlay(mote_screen_t s) {
+    if (ui.scr != SCR_USB && ui.scr != SCR_PAIR) ui.before_overlay = ui.scr;
+    ui.scr = s;
+    build();
+}
+static void overlay_leave(void) {
+    if (ui.scr == SCR_USB || ui.scr == SCR_PAIR) { ui.scr = ui.before_overlay; build(); }
+}
+
+void mote_ui_show_usb(int state, bool unsafe) {
+    ui.usb_state = state; ui.usb_unsafe = unsafe;
+    if (state == MOTE_USB_OFF) overlay_leave(); else overlay(SCR_USB);
+}
+
+void mote_ui_show_pair(int32_t code) {
+    if (code < 0) { overlay_leave(); return; }
+    ui.pair_code = code;
+    overlay(SCR_PAIR);
+}
+
 /* Simulator and tests: show a screen with the current (demo) data. */
 void mote_ui_show(mote_screen_t s) {
     if (s == SCR_CARD_FRONT || s == SCR_CARD_BACK) {
@@ -402,6 +469,8 @@ void mote_ui_show(mote_screen_t s) {
     }
     if (s == SCR_MUSIC_LIST) load_list("/PLAYLISTS", ".m3u8", "bus");
     if (s == SCR_DECK_LIST) load_list("/DECKS", ".tsv", "demo");
+    if (s == SCR_USB) ui.usb_state = MOTE_USB_ACTIVE;       /* demo */
+    if (s == SCR_PAIR) ui.pair_code = 482193;                /* demo */
     ui.scr = s; ui.sel = 0;
     build();
 }

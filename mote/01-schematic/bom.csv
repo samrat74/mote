@@ -3,48 +3,48 @@ ANT1,1,"2.4/5 GHz FPC antenna, u.FL, 100 mm cable (A2 CR-P2-4: route needs about
 C1 C7 C20 C21 C23 C29 C31 C32 C40,9,1uF,Capacitor_SMD:C_0402_1005Metric,,C52923,Basic (passive),-,-,-,no,LCSC number checked 2026-12-11
 C2,1,22uF,Capacitor_SMD:C_0805_2012Metric,,C45783,Basic (passive),-,-,-,no,LCSC number checked 2026-12-11
 C3 C9 C22 C26 C30 C34,6,100nF,Capacitor_SMD:C_0402_1005Metric,,C1525,Basic (passive),-,-,-,no,LCSC number checked 2026-12-11
-C4,1,4.7nF,Capacitor_SMD:C_0402_1005Metric,,,Basic (passive),-,-,-,no,
-C5,1,1uF 25V,Capacitor_SMD:C_0402_1005Metric,,,Basic (passive),-,-,-,no,
+C4,1,4.7nF,Capacitor_SMD:C_0402_1005Metric,,C1538,Basic (passive),-,-,-,no,"Basic, 4.7nF 50V X7R (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)"
+C5,1,1uF 25V,Capacitor_SMD:C_0402_1005Metric,,C52923,Basic (passive),-,-,-,no,"Basic, 1uF 25V X5R (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11); LCSC number checked 2026-12-11"
 C6 C11 C28 C33,4,10uF,Capacitor_SMD:C_0603_1608Metric,,C19702,Basic (passive),-,-,-,no,LCSC number checked 2026-12-11
-C8,1,0.47uF,Capacitor_SMD:C_0402_1005Metric,,,Basic (passive),-,-,-,no,
-C10,1,4.7uF,Capacitor_SMD:C_0402_1005Metric,,,Basic (passive),-,-,-,no,
-C12 C15 C17,3,100nF,Capacitor_SMD:C_0402_1005Metric,,,Basic (passive),-,-,-,no,
-C13,1,1uF,Capacitor_SMD:C_0402_1005Metric,,,Basic (passive),-,-,-,no,
-C14 C16,2,10uF,Capacitor_SMD:C_0603_1608Metric,,,Basic (passive),-,-,-,no,
-C18 C19,2,47uF 6.3V,Capacitor_SMD:C_0805_2012Metric,,,Basic (passive),-,-,-,no,
-C24 C25,2,4.7uF 25V,Capacitor_SMD:C_0805_2012Metric,,,Basic (passive),-,-,-,no,
-C27,1,1uF 25V,Capacitor_SMD:C_0603_1608Metric,,,Basic (passive),-,-,-,no,
+C8,1,0.47uF,Capacitor_SMD:C_0402_1005Metric,,C47339,Basic (passive),-,-,-,no,"0.47uF 10V X5R, GAUGE_REG 1.8 V (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)"
+C10,1,4.7uF,Capacitor_SMD:C_0402_1005Metric,,C23733,Basic (passive),-,-,-,no,"Basic, 4.7uF 10V X5R, SYS (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)"
+C12 C15 C17,3,100nF,Capacitor_SMD:C_0402_1005Metric,,C1525,Basic (passive),-,-,-,no,Basic (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11); LCSC number checked 2026-12-11
+C13,1,1uF,Capacitor_SMD:C_0402_1005Metric,,C52923,Basic (passive),-,-,-,no,Basic (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11); LCSC number checked 2026-12-11
+C14 C16,2,10uF,Capacitor_SMD:C_0603_1608Metric,,C19702,Basic (passive),-,-,-,no,"Basic, 10V (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11); LCSC number checked 2026-12-11"
+C18 C19,2,47uF 6.3V,Capacitor_SMD:C_0805_2012Metric,,C16780,Basic (passive),-,-,-,no,"Basic, 47uF 6.3V X5R (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)"
+C24 C25,2,4.7uF 25V,Capacitor_SMD:C_0805_2012Metric,,C1779,Basic (passive),-,-,-,no,"Basic, 4.7uF 25V X5R; at 13 V about 40 % of C stays (DC bias, est) (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)"
+C27,1,1uF 25V,Capacitor_SMD:C_0603_1608Metric,,C15849,Basic (passive),-,-,-,no,"Basic, 1uF 50V X5R 0603 (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)"
 C35 C36 C37 C38,4,10nF,Capacitor_SMD:C_0402_1005Metric,,C15195,Basic (passive),-,-,-,no,
 C39,1,1nF,Capacitor_SMD:C_0402_1005Metric,,C14442,Basic (passive),-,-,-,no,
 E1,1,"Wheel 34 mm, 3 ch",Mote:Wheel_34mm_3ch_interpolated,,,no part,-,-,-,n/a,copper on top layer
-FB1 FB2,2,600R@100MHz,Inductor_SMD:L_0402_1005Metric,,,Basic (passive),-,-,-,no,
+FB1 FB2,2,600R@100MHz,Inductor_SMD:L_0402_1005Metric,,C160977,Basic (passive),-,-,-,no,"BLM15PX601SN1D, 600R, 900 mA (speaker peak ~0.5 A; BLM15AG601 300 mA is too low) (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)"
 J1,1,UJ20-C-H-G-MSMT-1A-P16-TR-67,Mote:SameSky_UJ20-C-H-G-MSMT-P16-67,UJ20-C-H-G-MSMT-1A-P16-TR-67,,not stocked,1308,Mouser 2026-09-12 (stale),1.94,yes,"IP67 mid-mount, 1.0 mm PCB"
-J2,1,"Cell 603450 1200mAh, JST SH 3p",Connector_JST:JST_SH_SM03B-SRSS-TB_1x03-1MP_P1.00mm_Horizontal,,,hand fit,-,-,~4,n/a,6.0 x 34 x 50 mm + PCM; ask for 10k NTC lead and JST SH 3p
+J2,1,"Cell 603450 1200mAh, JST SH 3p",Connector_JST:JST_SH_SM03B-SRSS-TB_1x03-1MP_P1.00mm_Horizontal,,C160403,Extended,-,-,~4,no,"JLCPCB places the JST SH 3p header only; buy the 603450 cell (10k NTC, JST SH 3p plug) separately (P6 2026-12-11)"
 J3,1,SJ-3552B-MSMT-TR-67,Mote:SameSky_SJ-3552B-MSMT-TR-67,SJ-3552B-MSMT-TR-67,,not stocked,not checked,-,?,yes,"IP67 jack, 6 pins (P4 fix)"
-J4,1,FH12-30S-0.5SH(55),Connector_FFC-FPC:Hirose_FH12-30S-0.5SH_1x30-1MP_P0.50mm_Horizontal,Hirose FH12-30S-0.5SH(55),,check,not checked,-,?,maybe,or BuyDisplay ZIF 30p 0.5 mm (US$0.16)
+J4,1,FH12-30S-0.5SH(55),Connector_FFC-FPC:Hirose_FH12-30S-0.5SH_1x30-1MP_P0.50mm_Horizontal,Hirose FH12-30S-0.5SH(55),C506793,check,not checked,-,?,maybe,"or BuyDisplay ZIF 30p 0.5 mm (US$0.16); FH12-30S-0.5SH(55), LCSC stock 9538 (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)"
 J5,1,DM3CS-SF,Mote:Hirose_DM3CS-SF,Hirose DM3CS-SF,C202111,Extended,9426,LCSC (V9 notes),0.98,no,hinge microSD
 J6,1,Tag-Connect TC2030 (no legs),Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical,,,no part,-,-,-,n/a,PCB pads only
-L1,1,2.2uH,Inductor_SMD:L_0806_2016Metric,Murata DFE201612E-2R2M,,Basic (passive),-,-,-,no,
-L2,1,10uH,Inductor_SMD:L_1008_2520Metric,,,Basic (passive),-,-,-,no,
+L1,1,2.2uH,Inductor_SMD:L_0806_2016Metric,Murata DFE201612E-2R2M,C337893,Basic (passive),-,-,-,no,DFE201612E-2R2M=P2 (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)
+L2,1,10uH,Inductor_SMD:L_1008_2520Metric,,C167706,Basic (passive),-,-,-,no,FNR252012S100MT 10uH Isat 0.88 A 1008 (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)
 LS1,1,8R 0.5-1W 15x11 mm,Mote:Pads_2x_1.5mm,,,hand fit,-,-,~0.5,n/a,type 1511 micro speaker; part number to choose with case (P2/P6)
 M1,1,VG0832012 LRA 8 mm,Mote:Pads_2x_1.5mm,Vybronics VG0832012,,hand fit,830,DigiKey UK (V9),2.40,n/a,wires to pads
 R1 R2 R7 R10 R12 R14 R15 R22 R28 R29 R30 R31 R32 R33,14,10k,Resistor_SMD:R_0402_1005Metric,,C25744,Basic (passive),-,-,-,no,LCSC number checked 2026-12-11
 R3 R4,2,5.1k,Resistor_SMD:R_0402_1005Metric,,C25905,Basic (passive),-,-,-,no,LCSC number checked 2026-12-11
 R5,1,1M,Resistor_SMD:R_0402_1005Metric,,C26083,Basic (passive),-,-,-,no,
 R6 R13 R16 R21 R26 R40 R41,7,100k,Resistor_SMD:R_0402_1005Metric,,C25741,Basic (passive),-,-,-,no,
-R8,1,10m 1%,Resistor_SMD:R_0603_1608Metric,10 mOhm 0603 1%,,Basic (passive),-,-,-,no,
-R9,1,0R kelvin,Resistor_SMD:R_0402_1005Metric,,,Basic (passive),-,-,-,no,
-R11,1,267k 1%,Resistor_SMD:R_0402_1005Metric,,,Basic (passive),-,-,-,no,
+R8,1,10m 1%,Resistor_SMD:R_0603_1608Metric,10 mOhm 0603 1%,,Basic (passive),-,-,-,yes,"P6: no 0603 10 mOhm LCSC number found 2026-12-11; consign, e.g. Yageo PF0603FRF7W0R01L (est MPN, PF0603 range 10-100 mOhm)"
+R9,1,0R kelvin,Resistor_SMD:R_0402_1005Metric,,C17168,Basic (passive),-,-,-,no,Basic 0R (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)
+R11,1,267k 1%,Resistor_SMD:R_0402_1005Metric,,C270622,Basic (passive),-,-,-,no,"267k 1%, LCSC stock 8100 (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)"
 R17,1,100R,Resistor_SMD:R_0402_1005Metric,,C25076,Basic (passive),-,-,-,no,
-R18,1,560k,Resistor_SMD:R_0402_1005Metric,,,Basic (passive),-,-,-,no,
-R19,1,1.5M 1%,Resistor_SMD:R_0402_1005Metric,,,Basic (passive),-,-,-,no,
-R20,1,97.6k 1%,Resistor_SMD:R_0402_1005Metric,,,Basic (passive),-,-,-,no,
+R18,1,560k,Resistor_SMD:R_0402_1005Metric,,C132339,Basic (passive),-,-,-,no,560k 1% (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)
+R19,1,1.5M 1%,Resistor_SMD:R_0402_1005Metric,,C22276,Basic (passive),-,-,-,no,1.5M 1% (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)
+R20,1,97.6k 1%,Resistor_SMD:R_0402_1005Metric,,C62742,Basic (passive),-,-,-,no,"97.6k 1%, LCSC stock low (2300) (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)"
 R23 R24 R25,3,4.7k,Resistor_SMD:R_0402_1005Metric,,C25900,Basic (passive),-,-,-,no,
-R27,1,33R,Resistor_SMD:R_0402_1005Metric,,,Basic (passive),-,-,-,no,
-R34 R35,2,2.2k,Resistor_SMD:R_0402_1005Metric,,,Basic (passive),-,-,-,no,
-RT1,1,10k NTC B3435,Resistor_SMD:R_0402_1005Metric,NCP15XH103F03RC,,Basic (passive),-,-,-,no,
+R27,1,33R,Resistor_SMD:R_0402_1005Metric,,C25105,Basic (passive),-,-,-,no,Basic 33R (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)
+R34 R35,2,2.2k,Resistor_SMD:R_0402_1005Metric,,C25879,Basic (passive),-,-,-,no,Basic 2.2k (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)
+RT1,1,10k NTC B3435,Resistor_SMD:R_0402_1005Metric,NCP15XH103F03RC,C77131,Basic (passive),-,-,-,no,NCP15XH103F03RC is NRND; alt NCU15XH103F60RC (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)
 SW1,1,4 mm 4-leg metal dome 1.6 N,Mote:SnapDome_4mm_4leg_FCu,4 mm 4-leg metal dome 1.6 N,,hand fit,-,-,~0.05,n/a,on F.Cu pads with 0.1 mm tape (KEYS.md); part number at P6
-SW2 SW3 SW4,3,Panasonic EVP-AKE31A,Mote:Panasonic_EVP-AKE31A,Panasonic EVP-AKE31A,,check,305,"LCSC via findchips, seen 2026-12-11 (undated)",0.18,maybe,"side push IP67, 3.9 x 2.9 x 1.6 mm (KEYS.md); 2nd choice EVP-AT1L1B000"
+SW2 SW3 SW4,3,Panasonic EVP-AKE31A,Mote:Panasonic_EVP-AKE31A,Panasonic EVP-AKE31A,,check,305,"LCSC via findchips, seen 2026-12-11 (undated)",0.18,yes,"P6: no LCSC number found 2026-12-11, consign (DigiKey/Mouser stock ~11000 via findchips); side push IP67, 3.9 x 2.9 x 1.6 mm (KEYS.md); 2nd choice EVP-AT1L1B000"
 SW5,1,BOOT pad (GPIO0),Mote:Pad_Boot_2x1mm,,,no part,-,-,-,n/a,PCB pads only
 U1,1,ESP32-S3-WROOM-1U-N16R8,RF_Module:ESP32-S3-WROOM-1U,ESP32-S3-WROOM-1U-N16R8,C3013946,"Extended, Standard PCBA only",8415,"LCSC page 2026-12-10 (DigiKey 1,654)",5.02,no,"u.FL module, 18 x 19.2 mm; same pad pattern as WROOM-1 (body 6.3 mm shorter); MSL3"
 U2,1,USBLC6-2SC6,Package_TO_SOT_SMD:SOT-23-6,USBLC6-2SC6,C7519,Extended,36998,JLCPCB page 2026-12-10,0.16,no,

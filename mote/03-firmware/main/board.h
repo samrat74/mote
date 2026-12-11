@@ -26,12 +26,14 @@
 #define PIN_I2S_WS        21
 #define PIN_I2S_DOUT      38
 #define PIN_I2S_MCLK      PIN_NC  /* CR-2: removed, codec PLL runs from BCLK */
+/* Jack detect: codec GPIO1 (CR-P4-6), LOW = plug in. Read over I2C, no ESP pin. */
 #define PIN_AUDIO_PWR_EN  39      /* CR-2: codec LDOs on/off, 100k pull-down */
 #define PIN_CODEC_RESET   40
 #define PIN_SD_CLK        41
 #define PIN_SD_CMD        42
 #define PIN_SD_D0         47
-#define PIN_SD_DET        48
+#define PIN_SD_DET        48      /* CR-P4-6: HIGH = card in (DM3CS switch closed without a card) */
+#define PIN_SD_PWR_EN     45      /* E25: HIGH = card powered. Strap pin: low at reset = card off */
 #define PIN_PDM_CLK       43
 #define PIN_PDM_DATA      44
 #define BOARD_HAS_I2C     1
@@ -67,6 +69,7 @@
 #define PIN_SD_CMD        PIN_NC
 #define PIN_SD_D0         PIN_NC
 #define PIN_SD_DET        PIN_NC
+#define PIN_SD_PWR_EN     PIN_NC
 #define BOARD_HAS_I2C     0
 #define BOARD_HAS_AUDIO   0
 #endif

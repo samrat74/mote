@@ -33,7 +33,7 @@ void mote_config_parse(const char *b, size_t len, mote_config_t *c) {
         else if (!strcmp(key, "crossfeed")) c->crossfeed = v != 0;
         else if (!strcmp(key, "hrtf")) c->hrtf = v != 0;
         else if (!strcmp(key, "brown_noise")) c->brown_noise = v != 0;
-        else if (!strcmp(key, "source")) c->source = (uint8_t)clampi(v, 0, 1);
+        else if (!strcmp(key, "source")) c->source = (uint8_t)clampi(v, 0, 2);
         else if (!strcmp(key, "volume")) c->volume = (uint8_t)clampi(v, 0, 30);
         else if (!strcmp(key, "focus_min")) c->focus_min = (uint8_t)clampi(v, 5, 90);
     }

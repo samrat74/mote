@@ -1,12 +1,17 @@
 #include "mote_power.h"
 #include <string.h>
 
-static const mote_pwr_cfg_t k_default = {10000, 5000, 15, 3};
+static const mote_pwr_cfg_t k_default = {10000, 5000, 15, 3, 60000};
 
 static void compute(mote_pwr_t *p) {
     mote_pwr_policy_t q = {0};
     q.screen_on = p->state == MOTE_PWR_ACTIVE;
-    q.wifi_on = p->state != MOTE_PWR_OFF && p->src == MOTE_SRC_SPOTIFY;
+    q.wifi_on = p->state != MOTE_PWR_OFF && p->src == MOTE_SRC_SPOTIFY && !p->usb_drive;
+    q.ble_on = p->state != MOTE_PWR_OFF && p->src == MOTE_SRC_PHONE && !p->usb_drive;
+    /* Card power: on, except in OFF and after card_off_ms of standby (E25). In USB drive mode
+     * the PC owns the card, so it stays powered. */
+    q.card_power = p->state != MOTE_PWR_OFF &&
+        (p->usb_drive || p->state != MOTE_PWR_STANDBY || p->now_ms - p->standby_since_ms < p->cfg.card_off_ms);
     q.low_batt_alert = !p->usb && p->soc <= p->cfg.low_alert_pct;
     q.deep_off = p->state == MOTE_PWR_OFF;
     /* Clock plan (est, from the processor notes): flashcards and menus run at 80 MHz with light
@@ -14,8 +19,9 @@ static void compute(mote_pwr_t *p) {
      * channel holds a power lock, so light sleep only happens when no audio plays. */
     if (p->audio) q.cpu_max_mhz = p->src == MOTE_SRC_SPOTIFY ? 240 : 160;
     else q.cpu_max_mhz = 80;
-    q.light_sleep_ok = !p->audio && !q.wifi_on;
-    if (q.deep_off) { q.cpu_max_mhz = 80; q.light_sleep_ok = true; }
+    q.light_sleep_ok = !p->audio && !q.wifi_on && !p->usb_drive;   /* USB drive: on USB power, stay awake */
+    if (p->usb_drive) q.cpu_max_mhz = 160;
+    if (q.deep_off) { q.cpu_max_mhz = 80; q.light_sleep_ok = true; q.card_power = false; }
     p->pol = q;
 }
 
@@ -74,7 +80,12 @@ bool mote_pwr_event(mote_pwr_t *p, mote_pwr_ev_t ev, int32_t arg, uint32_t now) 
     case MOTE_EV_OFF_KEY:
         p->state = MOTE_PWR_OFF;
         break;
+    case MOTE_EV_USB_DRIVE:
+        p->usb_drive = arg != 0;
+        if (p->usb_drive) p->audio = false;
+        break;
     }
+    if (p->state == MOTE_PWR_STANDBY && old_state != MOTE_PWR_STANDBY) p->standby_since_ms = now;
     if (p->state == MOTE_PWR_OFF) p->audio = false;
     compute(p);
     return old_state != p->state || memcmp(&old, &p->pol, sizeof old) != 0;

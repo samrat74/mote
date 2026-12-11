@@ -1,6 +1,7 @@
 # Mote BLE phone remote: GATT service (P3 device side, P7 phone side)
 
-Status: **Planned software. Not yet built.** Requirement R6.2 (Should). Decision E7 (2).
+Status: device side written and built (11 Dec 2026, `main/ble_remote.c`, message format in
+`components/mote_core/src/blemsg.c` with host tests). **Not yet tested with a phone.** Requirement R6.2 (Should). Decision E7 (2).
 
 ## Roles
 - Mote is the **GATT server** and the BLE **peripheral**. The phone app (P7) is the central.
@@ -21,13 +22,19 @@ Base UUID: `4d4f5445-xxxx-4b8c-8c3b-602e6e0a0ef2` ("MOTE" in the first 4 bytes).
 | Protocol version | `0006` | read | 1 byte, now 1. The phone checks it first. |
 
 ## Flow
-1. User turns on "Phone remote" in Settings. Mote advertises the service (connectable, 1 s
-   advertising interval to save power; stops after 60 s with no connection).
+1. User sets Settings > Source = Phone. Mote starts NimBLE and advertises as "Mote" with the
+   service UUID (connectable, 1 s interval; stops after 60 s with no connection; set Source
+   again to restart). Source = Card or Spotify turns BLE fully off.
 2. First time: pairing with LE Secure Connections, **numeric comparison** (Mote shows 6 digits,
    centre key = yes). Mote stores the bond in NVS. Later connections need no user action.
 3. The phone subscribes to Command and Volume, writes Clock once, then writes Now Playing on
    every song or play-state change, and position every 10 s while the Mote screen is on.
-4. Mote wheel on the player screen sends volume up/down; side keys send play/pause and next.
+4. Mote wheel on the player screen sends Command 4/5 (volume up/down), one per wheel step;
+   centre and side key 2 send 1 (play/pause); side key 3 sends 2 (next).
+5. Mote asks for encryption at connect. Characteristics 0002-0005 need an encrypted link
+   (NimBLE answers "insufficient authentication" before pairing). 0006 is open, so the phone
+   can check the version first.
+6. If the phone forgot the bond, Mote deletes its old bond and pairs again.
 
 ## Power (est)
 - Connection interval 500-1,000 ms, peripheral latency 4: radio duty below 1 %.

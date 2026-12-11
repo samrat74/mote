@@ -19,7 +19,7 @@ mote_key_t mote_hal_poll_key(void) { return input_get(); }
 uint32_t mote_hal_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 
 int mote_hal_read_file(const char *path, void *buf, size_t max) {
-    if (!sd_ok()) return -1;
+    if (!sd_ensure()) return -1;
     char p[300]; full(p, sizeof p, path);
     FILE *f = fopen(p, "rb");
     if (!f) return -1;
@@ -35,7 +35,7 @@ static void mkdirs(const char *p) {       /* make parent folders of a file path 
 }
 
 int mote_hal_write_file(const char *path, const void *buf, size_t len) {
-    if (!sd_ok()) return -1;
+    if (!sd_ensure()) return -1;
     char p[300], tmp[310];
     full(p, sizeof p, path);
     snprintf(tmp, sizeof tmp, "%s.tmp", p);
@@ -50,7 +50,7 @@ int mote_hal_write_file(const char *path, const void *buf, size_t len) {
 }
 
 int mote_hal_list_dir(const char *dir, void (*cb)(const char *, bool, void *), void *ctx) {
-    if (!sd_ok()) return -1;
+    if (!sd_ensure()) return -1;
     char p[300]; full(p, sizeof p, dir);
     DIR *d = opendir(p);
     if (!d) return -1;
