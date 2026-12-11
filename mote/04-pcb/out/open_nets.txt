@@ -1,22 +1,18 @@
-@(139.3300 mm, 137.0800 mm): Pad A5 [CC1] of J1 on B.Cu
-@(143.0873 mm, 145.2742 mm): Pad 1 [CC1] of R3 on B.Cu
+@(111.7500 mm, 119.3625 mm): Pad 12 [CODEC_MICBIAS] of U6 on B.Cu
+@(112.7511 mm, 134.5776 mm): Pad 1 [CODEC_MICBIAS] of TP3 on B.Cu
 @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
 @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
 @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
 @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(105.4100 mm, 163.7200 mm): Pad 5 [GND] of U9 on B.Cu
 @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
 @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
 @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-@(118.5093 mm, 127.7245 mm): Pad 1 [VBAT] of C9 on B.Cu
+@(114.4375 mm, 122.5500 mm): Pad 22 [SPK_P] of U6 on B.Cu
+@(113.2500 mm, 124.2375 mm): Pad 26 [SPK_P] of U6 on B.Cu
+@(114.4375 mm, 123.5500 mm): Pad 24 [SYS] of U6 on B.Cu
+@(114.4375 mm, 122.0500 mm): Pad 21 [SYS] of U6 on B.Cu
+@(118.3646 mm, 125.6146 mm): Track [VBAT] on In2.Cu, length 0.5582 mm
 @(120.5125 mm, 126.7000 mm): Pad 6 [VBAT] of U4 on B.Cu
-@(123.3893 mm, 124.3585 mm): Track [VBAT] on B.Cu, length 0.2381 mm
+@(123.3893 mm, 124.3585 mm): Track [VBAT] on B.Cu, length 0.4270 mm
 @(123.4875 mm, 127.1000 mm): Pad 10 [VBAT] of U4 on B.Cu

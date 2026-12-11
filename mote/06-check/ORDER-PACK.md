@@ -10,7 +10,7 @@ Made 11 Dec 2026 by the check thread. Details and sources: `CHECK-REPORT.md`.
 | Area | State on 11 Dec 2026 (from tool output) |
 |---|---|
 | Schematic / netlist | 132 parts, 92 nets, 0 SKiDL errors. Firmware pins agree 28 of 28. |
-| PCB | **FAIL.** Tool output on the 05:08 board: G1, G4, G6, G9, G12 PASS; G2 (32 open), G3 (51 DRC errors), G5, G7 FAIL. |
+| PCB | **FAIL.** Tool output on rev 4c (05:30): G1, G4, G5, G6, G9, G12 PASS; G2 (11 open), G3 (48 DRC errors), G7 FAIL. |
 | BOM | Every JLCPCB-placed part has an LCSC number or a consign mark (P6 G12 PASS). CPL rotations NOT checked. |
 | Footprints | 1 PASS (U1), 1 FIXED (U5), 4 NOT VERIFIED (J1, J3, J5, SW2-SW4). |
 | Firmware | Builds in the cloud (A3). Host tests 12 of 12 PASS (re-run here). Not run on hardware. |
@@ -19,7 +19,7 @@ Made 11 Dec 2026 by the check thread. Details and sources: `CHECK-REPORT.md`.
 Samrat approves by writing "approve order" in the project chat after the 16 Jan checks in section 7.
 
 ## 2. What is not ready (each line must close before the order)
-1. **PCB routing (G2, G3, G5)**: 32 unconnected items (27 GND, VBAT 2, USB_SHIELD 2, CC1 1), 51 DRC errors, 2 thin SYS segments. Needs one more PCB session (est 1-2 h). Then re-run `04-pcb/scripts/gates.py` and `06-check/scripts/order_files.py`.
+1. **PCB routing (G2, G3)**: 11 unconnected items (CC1, VBAT x2, 8 GND pieces) and 48 DRC errors (24 at the board edge). Needs one more PCB session. Then re-run `04-pcb/scripts/gates.py` and `06-check/scripts/order_files.py`. Also: J1 shell pads removed in rev 4c (CR-P4-11): check them against the Same Sky drawing.
 2. **G7 USB pair**: D+ and D- length mismatch is above the 0.15 mm plan limit. At 12 Mb/s this has no effect (est); Samrat can accept it in writing, or the PCB session tunes it.
 3. **G9 fit in 3D**: not run (no 3D part models in cloud KiCad 7). Run the STEP collision check on the PC, or check the A1 print with the real board.
 4. **G10 DFM**: needs the free JLCPCB DFM check after upload (16 Jan).

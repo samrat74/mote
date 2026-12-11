@@ -46,4 +46,19 @@ def fix_dsn(path):
         nums = [float(v) for v in km.group(1).split()]
         poly = Polygon(list(zip(nums[0::2], nums[1::2]))).buffer(350, join_style=2)
         t = t[:km.start(1)] + " ".join(f"{x:.0f} {y:.0f}" for x, y in poly.exterior.coords) + t[km.end(1):]
+    # board edge 0.3 mm: keep-out strips along every boundary segment (Freerouting keeps only the wire clearance
+    # from the boundary; a shrunk boundary made it hang, D21). Strip = segment buffered by EDGEKO um (round ends).
+    eko = float(__import__("os").environ.get("EDGEKO", "220"))
+    if eko > 0:
+        from shapely.geometry import LineString
+        segs = []
+        for ring in [poly.exterior] if False else []: pass
+        bm2 = re.search(r"\(boundary\s*\(path pcb 0\s+([-\d.\s]+)\)", t); nb = [float(v) for v in bm2.group(1).split()]
+        bp = list(zip(nb[0::2], nb[1::2])); ko = []
+        for a, c in zip(bp, bp[1:] + bp[:1]):
+            if a == c: continue
+            g = LineString([a, c]).buffer(eko, resolution=2)
+            ko.append(f'    (keepout "edge" (polygon signal 0 ' + " ".join(f"{x:.0f} {y:.0f}" for x, y in list(g.exterior.coords)[:-1]) + "))\n")
+        k = t.index("    (keepout")
+        t = t[:k] + "".join(ko) + t[k:]
     open(path, "w").write(t)
