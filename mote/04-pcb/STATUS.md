@@ -39,7 +39,6 @@ Board: `out/mote.kicad_pcb` (rev 4d). Gate command (same as thread C): `scripts/
 ### Gates (tool output, `out/gates.md`)
 | Gate | Pass | Result |
 |---|---|---|
-| Gate | Pass | Result |
 | G1 netlist compare | PASS | 424 pad-net pairs, 0 diffs, missing parts [] |
 | G2 unconnected | FAIL | 9 unconnected |
 | G3 DRC errors | FAIL | errors {'copper_edge_clearance': 9, 'hole_clearance': 1}; warnings {'lib_footprint_issues': 132} |
