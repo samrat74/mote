@@ -18,6 +18,7 @@ if os.path.exists(BOMCSV):
         for r in row["refs"].split():
             if r in comps and row.get("lcsc"): comps[r]["LCSC"] = row["lcsc"]
             if r in comps and row.get("consign", "").lower().startswith("yes"): comps[r]["consign"] = True
+            if r in comps and row.get("consign", "").lower() == "n/a": comps[r]["nofit"] = True   # no part / hand fit: not in JLCPCB BOM/CPL
 want = {}
 for n in kids(one(net, "nets"), "net"):
     name = S(one(n, "name")[1]).lstrip("/")
@@ -48,14 +49,15 @@ rep.append(("G3 DRC errors", not err, f"errors {dict(err)}; warnings {dict(war)}
 rep.append(("G4 DRC repeat", sorted(it1) == sorted(it2), f"{len(it1)} vs {len(it2)} items", []))
 # G5 power widths
 POWER = {"VBUS", "SYS", "VBAT", "+3V3", "GND", "SPK_P", "SPK_M", "+13V_OLED", "BOOST_SW", "BUCK_SW", "AVDD_3V3", "+1V8_CODEC"}
-thin = collections.Counter(); neck = collections.Counter(); length = collections.defaultdict(float)
+thin4 = collections.Counter(); thin = collections.Counter(); neck = collections.Counter(); length = collections.defaultdict(float)
 for t in b.GetTracks():
     if t.Type() != pcbnew.PCB_TRACE_T: continue
     n = t.GetNetname(); length[n] += pcbnew.ToMM(t.GetLength())
+    if n in ("SYS", "VBAT", "VBUS") and pcbnew.ToMM(t.GetWidth()) < 0.399 and pcbnew.ToMM(t.GetLength()) > 1.0: thin4[n] += 1
     if n in POWER and pcbnew.ToMM(t.GetWidth()) < 0.299:
         if pcbnew.ToMM(t.GetLength()) > 1.0: thin[n] += 1
         else: neck[n] += 1
-rep.append(("G5 power widths", not thin, f"power segments < 0.3 mm and > 1 mm long: {dict(thin)}; short neck-downs at pads (<= 1 mm): {dict(neck)} (0.3 mm outer 1 oz ~1.0 A, inner 0.5 oz ~0.5 A at 10 C rise, IPC-2152 est; SYS/VBAT max ~1 A)", []))
+rep.append(("G5 power widths", not thin and not thin4, f"SYS/VBAT/VBUS segments < 0.4 mm and > 1 mm: {dict(thin4)} (plan: >= 0.4 or pour); other power segments < 0.3 mm and > 1 mm long: {dict(thin)}; short neck-downs at pads (<= 1 mm): {dict(neck)} (0.3 mm outer 1 oz ~1.0 A, inner 0.5 oz ~0.5 A at 10 C rise, IPC-2152 est; SYS/VBAT max ~1 A)", []))
 # G6 planes
 frag = {}
 for z in b.Zones():
@@ -89,15 +91,16 @@ for k, own in OWN.items():
 rep.append(("G9 fit (2D keep-outs)", not hits, f"{len(OWN)} back-side keep-outs checked; intrusions: {hits or 'none'}; 3D height check NOT run (no 3D models in cloud KiCad 7)", []))
 # G12 BOM + CPL
 groups = collections.defaultdict(list)
-for r, c in comps.items(): groups[(c["value"], c["fp"], c.get("LCSC", ""))].append(r)
+for r, c in comps.items():
+    if not c.get("nofit") and not r.startswith("TP"): groups[(c["value"], c["fp"], c.get("LCSC", ""))].append(r)
 with open(os.path.join(OD, "mote_bom_jlcpcb.csv"), "w", newline="") as f:
     w = csv.writer(f); w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
     for (v, fp, l), rs in sorted(groups.items()): w.writerow([v, ",".join(sorted(rs)), fp.split(":")[-1], l])
-nolcsc = sorted(r for r, c in comps.items() if not c.get("LCSC") and not c.get("consign") and not r.startswith("TP"))
+nolcsc = sorted(r for r, c in comps.items() if not c.get("LCSC") and not c.get("consign") and not c.get("nofit") and not r.startswith("TP"))
 with open(os.path.join(OD, "mote_cpl_jlcpcb.csv"), "w", newline="") as f:
     w = csv.writer(f); w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
     for m in sorted(b.GetFootprints(), key=lambda m: m.GetReference()):
-        if m.GetReference().startswith("TP") or m.GetAttributes() & pcbnew.FP_EXCLUDE_FROM_POS_FILES: continue
+        if m.GetReference().startswith("TP") or comps.get(m.GetReference(), {}).get("nofit") or m.GetAttributes() & pcbnew.FP_EXCLUDE_FROM_POS_FILES: continue
         p = m.GetPosition()
         w.writerow([m.GetReference(), f"{pcbnew.ToMM(p.x) - 100:.3f}mm", f"{172 - pcbnew.ToMM(p.y):.3f}mm", "Bottom" if m.IsFlipped() else "Top", f"{m.GetOrientationDegrees() % 360:.0f}"])
 rep.append(("G12 BOM/CPL", not nolcsc, f"{len(groups)} BOM lines; parts with no LCSC number (consign or add): {nolcsc}. CPL rotations are KiCad values: JLCPCB rotation offsets must be checked in their viewer (est)", []))

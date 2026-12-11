@@ -21,7 +21,8 @@ ol = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(ol)
 inside = np.zeros((NX, NY), bool)
 for k in range(ol.OutlineCount()):
     o = ol.Outline(k); pts = [(mm(o.CPoint(i).x), mm(o.CPoint(i).y)) for i in range(o.PointCount())]
-    inside |= Path(pts).contains_points(np.c_[XX.ravel(), YY.ravel()], radius=-0.0).reshape(NX, NY)
+    cp_ = Path(pts).contains_points(np.c_[XX.ravel(), YY.ravel()]).reshape(NX, NY)
+    inside = cp_ if k == 0 else (inside & ~cp_)      # outlines after the first are cut-outs (the FPC slot)
     for h in range(ol.HoleCount(k)):
         hh = ol.Hole(k, h); hp = [(mm(hh.CPoint(i).x), mm(hh.CPoint(i).y)) for i in range(hh.PointCount())]
         inside &= ~Path(hp).contains_points(np.c_[XX.ravel(), YY.ravel()]).reshape(NX, NY)
@@ -63,7 +64,7 @@ def build():
             v = NI.get(p.GetNetname(), -1) if p.GetNetname() else -1
             for L in LAYERS:
                 if p.IsOnLayer(L) or (p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH)):
-                    ps = pcbnew.SHAPE_POLY_SET(); p.TransformShapeToPolygon(ps, L, 0, pcbnew.FromMM(0.005))
+                    ps = pcbnew.SHAPE_POLY_SET(); p.TransformShapeToPolygon(ps, L, pcbnew.FromMM(0.1) if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH else 0, pcbnew.FromMM(0.005))
                     paint_poly(LI[L], ps, v)
     padr = own.copy()                          # pads only (hard obstacles in rip-up mode)
     if PADR0 is None: PADR0 = own.copy()
@@ -78,6 +79,7 @@ def build():
 wheel = np.hypot(XX - (OX + WX), YY - (OY + 72 - WY)) < WR + 1.0 + 0.35
 mic = np.hypot(XX - (OX + 4.6), YY - (OY + 72 - 7.6)) < 1.8 + 0.5
 def masks(net, w, soft=False):
+    clr = CLR + (0.04 if net.startswith("USB") else 0.0)
     """free-for-track[L] and free-for-via for this net and half width w"""
     v = NI[net]; ft = []; fv = np.ones((NX, NY), bool)
     edge_t = erode(inside, 0.3 + w); edge_v = erode(inside, 0.3 + VIA_R)
@@ -86,8 +88,8 @@ def masks(net, w, soft=False):
             other = ((padr[L] != 0) | np.isin(own[L], HARD)) & (own[L] != v)
         else:
             other = (own[L] != 0) & (own[L] != v)
-        ft.append(edge_t & ~ndimage.binary_dilation(other, structure=disk(CLR + w)))
-        fv &= ~ndimage.binary_dilation(other, structure=disk(CLR + VIA_R))
+        ft.append(edge_t & ~ndimage.binary_dilation(other, structure=disk(clr + w)))
+        fv &= ~ndimage.binary_dilation(other, structure=disk(clr + VIA_R))
     ft[0] &= ~wheel & ~mic; fv &= edge_v & ~mic
     return ft, fv
 def astar(net, starts, goals, ft, fv, cm=None):
@@ -179,7 +181,7 @@ def unpark(rec):
     t.SetNetCode(nc); DEAD.remove(t); TR.append(t)
     if pos is not None: t.SetPosition(pos)
     else: t.SetLayer(lay)
-def width(net): return (0.3 if net in POWER else (0.2 if net.startswith("USB") else 0.15)) / 2
+def width(net): return (0.4 if net in ("SYS", "VBAT", "VBUS") else 0.3 if net in POWER else (0.2 if net.startswith("USB") else 0.15)) / 2
 def strict(pr):
     out = []
     for x0, y0, d0, net, x1, y1, d1 in pr:
@@ -188,6 +190,20 @@ def strict(pr):
         ft, fv = masks(net, w); path = astar(net, s_, g_, ft, fv)
         if path: out += commit(net, path, w)
     return out
+if os.environ.get("REPAIR") == "1":
+    rp = tempfile.mktemp(suffix=".txt"); pcbnew.WriteDRCReport(b, rp, pcbnew.EDA_UNITS_MILLIMETRES, False); t = open(rp).read()
+    keys = set()
+    for blk in re.findall(r"^\[(?:clearance|copper_edge_clearance|hole_clearance|items_not_allowed|holes_co_located)\].*?(?=^\[|\Z)", t, re.M | re.S):
+        for m_ in re.finditer(r"@\((\S+) mm, (\S+) mm\): Track \[(.+?)\] on (\S+), length (\S+) mm", blk): keys.add(("T", m_.group(3), m_.group(4), round(float(m_.group(5)), 3)))
+        for m_ in re.finditer(r"@\((\S+) mm, (\S+) mm\): Via \[(.+?)\]", blk): keys.add(("V", m_.group(3), round(float(m_.group(1)), 3), round(float(m_.group(2)), 3)))
+    bad = []
+    for tr in TR:
+        if tr.IsLocked(): continue
+        if tr.Type() == pcbnew.PCB_VIA_T: k = ("V", tr.GetNetname(), round(mm(tr.GetPosition().x), 3), round(mm(tr.GetPosition().y), 3))
+        else: k = ("T", tr.GetNetname(), tr.GetLayerName(), round(mm(tr.GetLength()), 3))
+        if k in keys: bad.append(tr)
+    for tr in bad: park(tr)
+    print("repair: parked", len(bad), "items named in DRC", flush=True)
 for rnd in range(ROUNDS):
     build(); pr = pairs_now(); print(f"strict round {rnd}: {len(pr)} open", flush=True)
     n0 = len(pr); strict(pr); build()

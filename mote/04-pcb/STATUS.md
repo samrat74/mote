@@ -22,34 +22,43 @@ Planned hardware. Not yet built. All sizes are est unless a data sheet is named.
 | D15 | Jack SJ-3552B est footprint: pad rows moved to y = ±4.25 mm (were ±3.3) so the pads are 0.3 mm clear of the 6.2 mm notch. Still est: use the vendor footprint before an order. | Pads were on the notch edge. |
 | D16 | Freerouting DSN: board boundary moved 0.2 mm in and the FPC-slot keep-out grown 0.35 mm. | Freerouting uses the 0.1 mm default clearance at the board edge; JLCPCB needs 0.3 mm. |
 | D17 | Last connections routed by `scripts/gridroute.py` (own A* router, 0.05 mm grid, 3 layers, obstacles = other-net copper + clearance + grid margin). A rip-up is kept only if the open count goes down. Every result is checked by KiCad DRC. | Freerouting left 30 open in every run. |
+| D18 | **Codec U6, LDOs U7 and U8 moved above the FPC slot**, left of the module (U6 at 12.0, 50.2). | 12 of the 18 open connections went to the codec under the wheel; this layout cut the opens to 5. |
+| D19 | U5 TPS62840 footprint replaced by the check-thread fix (TI DLC0008B land). `gen_footprints.py` copies every file in `06-check/fixes` over the generated one. | Check thread C finding. |
+| D20 | SYS, VBAT, VBUS routed in a 0.4 mm class (plan G5). Shorter neck-downs at fine-pitch pads are listed by G5. | Plan rule. |
+| D21 | Freerouting boundary is NOT shrunk (SHRINK=0): with the shrink, Freerouting did not end in 65 min. Edge clearance is checked by DRC instead. | Tool limit. |
 
-## Result at 04:50 UTC: NOT DONE. 4 layers, 18 signal connections open (+21 GND pour pieces)
-Board: `out/mote.kicad_pcb` (rev 4a placement: before D13-D16). Do **not** order this board.
+## Result at 05:30 UTC: NOT DONE. 4 layers, 5 connections open. Do not order.
+Board: `out/mote.kicad_pcb` (rev 4b placement with all fixes D13-D20).
 
 ### Gates (tool output, `out/gates.md`)
 | Gate | Pass | Result |
 |---|---|---|
 | G1 netlist compare | PASS | 424 pad-net pairs, 0 diffs, missing parts [] |
-| G2 unconnected | FAIL | 39 unconnected |
-| G3 DRC errors | FAIL | errors {'copper_edge_clearance': 39, 'courtyards_overlap': 1, 'hole_clearance': 8, 'clearance': 5}; warnings {'lib_footprint_issues': 132} |
-| G4 DRC repeat | PASS | 224 vs 224 items |
-| G5 power widths | PASS | power segments < 0.3 mm and > 1 mm long: {}; short neck-downs at pads (<= 1 mm): {'BOOST_SW': 2, 'GND': 4, 'VBAT': 3} (0.3 mm outer 1 oz ~1.0 A, inner 0.5 oz ~0.5 A at 10 C rise, IPC-2152 est; SYS/VBAT max ~1 A) |
-| G6 plane census | PASS | filled fragments per zone layer/net: {'F.Cu WHEEL_0': 1, 'F.Cu GND': 64, 'F.Cu WHEEL_2': 1, 'F.Cu WHEEL_1': 1, 'F.Cu +3V3': 5} (see layer PNGs) |
-| G7 USB pair | FAIL | lengths {'USB_DP': 23.42, 'USB_DN': 23.12, 'USB_C_DP': 4.31, 'USB_C_DN': 7.64}; total D+ vs D- mismatch 3.03 mm (limit 0.15); 12 Mb/s FS so 90 ohm is not critical |
-| G9 fit (2D keep-outs) | FAIL | 11 back-side keep-outs checked; intrusions: ['U7 in speaker_1511', 'U13 in LRA_VG0832012']; 3D height check NOT run (no 3D models in cloud KiCad 7) |
-| G12 BOM/CPL | FAIL | 61 BOM lines; parts with no LCSC number (consign or add): ['C10', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C24', 'C25', 'C27', 'C4', 'C5', 'C8', 'E1', 'FB1', 'FB2', 'J2', 'J4', 'J6', 'L1', 'L2', 'LS1', 'M1', 'R11', 'R18', 'R19', 'R20', 'R27', 'R34', 'R35', 'R8', 'R9', 'RT1', 'SW1', 'SW2', 'SW3', 'SW4', 'SW5']. CPL rotations are KiCad values: JLCPCB rotation o
+| G2 unconnected | FAIL | 32 unconnected |
+| G3 DRC errors | FAIL | errors {'copper_edge_clearance': 24, 'clearance': 16, 'hole_clearance': 11}; warnings {'lib_footprint_issues': 132} |
+| G4 DRC repeat | PASS | 215 vs 215 items |
+| G5 power widths | FAIL | SYS/VBAT/VBUS segments < 0.4 mm and > 1 mm: {'SYS': 2} (plan: >= 0.4 or pour); other power segments < 0.3 mm and > 1 mm long: {'GND': 1}; short neck-downs at pads (<= 1 mm): {'BOOST_SW': 2, 'GND': 8, 'SPK_M': 2, 'SPK_P': 2, 'SYS': 6, 'VBAT': 2, 'VBUS': 2} (0.3 mm outer 1 oz ~1.0 A, inner 0.5 oz ~0.5 A at 10 C rise, IPC-2152 est; SYS/VBAT max ~1 A) |
+| G6 plane census | PASS | filled fragments per zone layer/net: {'F.Cu GND': 58, 'F.Cu WHEEL_1': 1, 'F.Cu WHEEL_2': 1, 'F.Cu WHEEL_0': 1, 'F.Cu +3V3': 4} (see layer PNGs) |
+| G7 USB pair | FAIL | lengths {'USB_DP': 22.18, 'USB_DN': 18.84, 'USB_C_DP': 6.99, 'USB_C_DN': 10.81}; total D+ vs D- mismatch 0.48 mm (limit 0.15); 12 Mb/s FS so 90 ohm is not critical |
+| G9 fit (2D keep-outs) | PASS | 11 back-side keep-outs checked; intrusions: none; 3D height check NOT run (no 3D models in cloud KiCad 7) |
+| G12 BOM/CPL | PASS | 50 BOM lines; parts with no LCSC number (consign or add): []. CPL rotations are KiCad values: JLCPCB rotation offsets must be checked in their viewer (est) |
 
-G3 errors explained: copper_edge_clearance 39 = jack J3 pads on the notch edge (fixed in footprint, D15, not yet on this board), U11 at the screw boss (D13, not on this board), USB-C J1 mid-mount shell and some autorouter tracks near edges (fixed for the next route, D16). hole_clearance/clearance = J1 and U9 est footprints and a few autorouter items.
-G7: full-speed USB (12 Mb/s): a 3 mm length difference is about 20 ps, far below the bit time; the 0.15 mm limit from the plan is not met.
-G9: U7 and U13 intrude (fixed in place.py, D14, not on this board).
+### Open connections (`out/open_nets.txt`, GND pour pieces are also listed there)
+- CC1: J1 A5 to R3.
+- VBAT x2 at the fuel gauge U4 (C9 and U4 pin 10).
+- USB_SHIELD x2: J1 shell pads at x 44.2 lie **inside the USB-C notch** (off the board). The est USB-C footprint is wrong for a mid-mount part: P6 must use the vendor footprint. These 2 can not close on this footprint.
 
-### Open connections (`out/open_nets.txt`)
-12 of the 18 go to the **codec U6** (bottom right, under the wheel ring): I2S_BCLK, I2S_WS, CODEC_RESET, CODEC_MICBIAS, I2C_SCL/SDA, HPL, SPK_P/SPK_M, SYS, +1V8_CODEC, CODEC_AIN. Others: OLED_SCLK, OLED_VSL (U1 to J4), USB_SHIELD x2 (J1 shell).
+### DRC errors still on the board (G3)
+- clearance 16: USB_C_DP/DN items (USB class needs 0.15 mm; the grid router used 0.11 mm for them; script fixed after this board), 1 HP_L_JACK, 1 SD_SW_CT.
+- copper_edge_clearance 24: Freerouting tracks near the FPC slot ends and the jack notch (HP_L_JACK, +3V3, VBUS), J1 shell pads in the notch.
+- hole_clearance 11: TOUCH_RESET near J6 NPTH holes (script fixed after this board), J1 and U9 est footprints.
+- G7: D+/D- total mismatch 0.48 mm (limit 0.15). Full-speed USB (12 Mb/s): not critical, but the plan limit is not met.
+- `scripts/gridroute.py` REPAIR=1 mode (re-route every item named in a DRC item) ran but did not lower the counts yet: next session should debug it first.
 
-### Why, and the next step (for the next PCB session)
-- Every route from U1 (top) to the lower half must pass the one wide channel left of the FPC slot (x 0-14.8 mm, y 36-42). The codec cluster under the wheel ring has no F.Cu and most of its signals go to U1 and the jack (top half).
-- Next: (1) move U6 + U7 + their passives above the slot, next to the jack J3 (frees about 12 crossings); if no room, (2) remove DRV2605L + LRA (Samrat rule E27) to free the left-bottom area. Then run: place.py -> prep_route.py -> Freerouting 1.9 (-mp 25) -> imp.py -> gridroute.py (GRID=0.05) -> finish.py -> gates.py -> export.py.
-- The last Freerouting run (with the 0.2 mm boundary shrink, D16) did not end in 65 min and was stopped: check it with a smaller test first.
+### Next step (next PCB session)
+1. Replace J1 USB-C est footprint with the vendor mid-mount footprint (fixes USB_SHIELD and J1 edge/hole items).
+2. Re-run: place.py -> prep_route.py -> Freerouting 1.9 (HI=1 for the 0.4 mm class, -mp 15, about 8 min) -> imp.py -> gridroute.py (GRID=0.05) -> finish.py -> gates.py -> export.py.
+3. Fix the remaining DRC items by hand in KiCad 9 (about 40 short segments) if the repair mode still fails.
 
 ### Outputs in `out/` (from the not-done board, for the check thread)
-Gerber + drill zip, STEP (board only, no 3D part models in cloud KiCad 7), layer PNGs, JLCPCB BOM + CPL (CPL rotations not checked against JLCPCB), drc_final.txt, drc_repeat.txt, gates.md, route_overview.png.
+Gerber + drill zip, STEP (board only), layer PNGs, JLCPCB BOM + CPL (no-part items left out; CPL rotations not checked against JLCPCB), drc_final.txt, drc_repeat.txt, gates.md, open_nets.txt, route_overview.png.

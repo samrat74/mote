@@ -14,7 +14,14 @@ def fix_dsn(path):
                 f'      (rule (width {width * 1000:.0f}) (clearance {clr * 1000:.0f}))\n    )\n')
     for n in POWER + USB:  # take the nets out of kicad_default
         t = re.sub(r'(\(class kicad_default[^()]*?)\s"?' + re.escape(n) + r'"?(?=[\s)])', r'\1', t, count=1, flags=re.S)
-    add = cls("Power", POWER, 0.3, 0.11) + cls("USB", USB, 0.2, 0.15)
+    import os
+    HI = ["VBUS", "SYS", "VBAT"]
+    if os.environ.get("HI") == "1":
+        for n in HI: POWER.remove(n) if n in POWER else None
+        add = cls("PowerHi", HI, 0.4, 0.11) + cls("Power", POWER, 0.3, 0.11) + cls("USB", USB, 0.2, 0.15)
+        for n in HI: t = re.sub(r'(\(class kicad_default[^()]*?)\s"?' + re.escape(n) + r'"?(?=[\s)])', r'\1', t, count=1, flags=re.S)
+    else:
+        add = cls("Power", POWER, 0.3, 0.11) + cls("USB", USB, 0.2, 0.15)
     i = t.index("    (class kicad_default")
     t = t[:i] + add + t[i:]
     t = re.sub(r'\(via "Via\[0-3\]_400:200_um" "Via\[0-3\]_450:200_um"\)', '(via "Via[0-3]_450:200_um")', t)
@@ -31,7 +38,7 @@ def fix_dsn(path):
     from shapely.geometry import Polygon
     bm = re.search(r"\(boundary\s*\(path pcb 0\s+([-\d.\s]+)\)", t)
     nums = [float(v) for v in bm.group(1).split()]
-    poly = Polygon(list(zip(nums[0::2], nums[1::2]))).buffer(-200, join_style=2)
+    poly = Polygon(list(zip(nums[0::2], nums[1::2]))).buffer(-float(__import__("os").environ.get("SHRINK", "0")), join_style=2)
     pts = " ".join(f"{x:.0f} {y:.0f}" for x, y in poly.exterior.coords)
     t = t[:bm.start(1)] + pts + t[bm.end(1):]
     km = re.search(r'\(keepout "" \(polygon signal 0\s+([-\d.\s]+)\)', t)

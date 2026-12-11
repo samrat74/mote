@@ -149,3 +149,12 @@ for k in range(4):
     b += f'  (pad "2" smd rect (at {1.75 * math.cos(a):.3f} {1.75 * math.sin(a):.3f} {45 + 90 * k}) (size 0.8 0.6) (layers "F.Cu" "F.Mask"))\n'
 b += '  (fp_circle (center 0 0) (end 2.0 0) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab"))\n'
 write("SnapDome_4mm_4leg_FCu", "4 mm 4-leg metal snap dome on F.Cu, held by 0.1 mm tape (KEYS.md). Centre 1.5 mm, legs at r 1.75 on GND", b, 4.6, 4.6)
+
+# ---- check-thread (C) fixes override generated files (11 Dec): copy, with the inner quotes of descr removed ----
+FIXES = "/mnt/project-files/mote/06-check/fixes"
+if os.path.isdir(FIXES):
+    for fn in os.listdir(FIXES):
+        if fn.endswith(".kicad_mod") and os.path.exists(os.path.join(OUT, fn)):
+            t = open(os.path.join(FIXES, fn)).read()
+            t = re.sub(r'\(descr "(.*?)"\)\n', lambda m: '(descr "' + m.group(1).replace('"', "'") + '")\n', t, count=1)
+            open(os.path.join(OUT, fn), "w").write(t); print("fix from check thread:", fn)
