@@ -288,7 +288,7 @@ J5 = part("J5", "microSD", "DM3CS-SF", "Mote:Hirose_DM3CS-SF",
           {1: "DAT2", 2: "CD_DAT3", 3: "CMD", 4: "VDD", 5: "CLK", 6: "VSS", 7: "DAT0", 8: "DAT1", 9: "CD_A", 10: "CD_B", "SH": "SHELL"},
           "Hirose DM3CS-SF", "C202111")
 J5["4"] += n("SD_VDD"); J5["6"] += GND; J5["SH"] += GND; J5["3"] += n("SD_CMD"); J5["7"] += n("SD_D0")
-J5["8"] += n("SD_D1"); J5["1"] += n("SD_D2"); J5["2"] += n("SD_D3"); J5["9"] += n("SD_CD"); J5["10"] += GND  # DM3CS switch: closed without card, open with card (Hirose DS) -> SD_CD high = card in
+J5["8"] += n("SD_D1"); J5["1"] += n("SD_D2"); J5["2"] += n("SD_D3"); J5["9"] += n("SD_CD"); J5["10"] += GND  # DM3CS switch: OPEN without card, CLOSED to GND with card (Hirose CL0609-0032-3-00 p1 note 2) -> SD_CD LOW = card in
 two("R27", "33R", R0402, n("SD_CLK"), n("SD_CLK_J")); J5["5"] += n("SD_CLK_J")
 for k, nm in enumerate(("SD_CMD", "SD_D0", "SD_D1", "SD_D2", "SD_D3")):
     two(f"R{28+k}", "10k", R0402, n("SD_VDD"), n(nm), lcsc="C25744")  # pull-ups on the switched rail: no back-power

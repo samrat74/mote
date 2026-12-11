@@ -26,7 +26,7 @@ static sdmmc_slot_config_t slot_cfg(void) {
     sdmmc_slot_config_t s = SDMMC_SLOT_CONFIG_DEFAULT();
     s.width = 1;
     s.clk = PIN_SD_CLK; s.cmd = PIN_SD_CMD; s.d0 = PIN_SD_D0;
-    s.cd = SDMMC_SLOT_NO_CD;      /* detect is HIGH = card in (CR-P4-6): read by sd_card_present() */
+    s.cd = SDMMC_SLOT_NO_CD;      /* detect is LOW = card in (CR-P4-6 rev 11 Dec): read by sd_card_present() */
     s.wp = SDMMC_SLOT_NO_WP;
     s.flags |= SDMMC_SLOT_FLAG_INTERNAL_PULLUP;
     return s;
@@ -40,7 +40,7 @@ bool sd_card_present(void) {
         gpio_config(&c);
         init = true;
     }
-    return gpio_get_level(PIN_SD_DET) == 1;
+    return gpio_get_level(PIN_SD_DET) == 0;   /* Hirose CL0609-0032-3-00: switch closes to GND with a card */
 }
 
 static void lines_float(void) {

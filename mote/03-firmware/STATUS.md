@@ -13,7 +13,7 @@
 - Cloud builds pass (ESP-IDF 5.5.1): Mote V1 (1.07 MB, 64 % of the 3 MB slot free), DevKitC (0.92 MB), security fragment (built with a throw-away key, then deleted).
 - Host tests (overnight): 12 of 12 programs pass (address + UB sanitizers): sm2, deck, srs, playlist, oggcheck, power, bright, dsp, config, study, **usbmode**, **blemsg**.
 - **E28 USB drive mode**: `mote_usbmode` state machine (host-tested), `main/usb_drive.c` (TinyUSB MSC on the card), screen "USB DRIVE", playback blocked, card blocked for the UI and player, safe eject -> restart -> player.
-- **E25 / CR-9 microSD power**: GPIO45 (high = on, 10 ms wait), lines floated before power off, cut after 60 s standby and in OFF, mounted again on the next file access. **CR-P4-6**: card detect GPIO48 HIGH = card in.
+- **E25 / CR-9 microSD power**: GPIO45 (high = on, 10 ms wait), lines floated before power off, cut after 60 s standby and in OFF, mounted again on the next file access. **CR-P4-6**: card detect GPIO48 LOW = card in (fixed 11 Dec from the Hirose drawing; was HIGH).
 - **CR-P4-6 jack detect**: codec GPIO1 input, LOW = plug in -> headphones, else speaker.
 - **CR-7 / CR-8**: BQ25186 setup and MAX17260 EZ config (values in `docs/design-notes.md`). Ship mode when the cell is empty.
 - **BLE phone remote** (device side): NimBLE GATT service as in `docs/ble-remote.md`, numeric-comparison pairing screen, Settings > Source = Phone routes the keys to the phone and shows the phone's song.

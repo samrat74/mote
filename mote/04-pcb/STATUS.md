@@ -35,7 +35,24 @@ SameSky_UJ20-C-H-G-MSMT-P16-67: FAIL (22 pads)
 ```
 - J1 source: Same Sky UJ20-C-H-G-MSMT-1A-P16-TR-67 datasheet 11/03/2025 p3, read from the PDF vector paths (scale 24.07 pt/mm, checked on the 12.77, 11.49, 9.72, 5.85 dims).
 - Vendor land: 12 signal pads 1.08 long (wide 0.53, narrow 0.30), pad row from 5.85 to 6.93 mm in from the PCB edge, pad edge on the notch line. Notch 9.72 wide x 5.85 deep with corner reliefs (board now: 11.94 x 6.3). 4 PTH slots 0.65 x 1.20 at x +/-5.745, 1.05 and 2.75 mm in from the edge (est footprint: +/-4.32; D22 removed 2 of them). Shell copper 1.525 x 3.50 per side, out to the notch wall. No NPTH pegs.
-- Not yet: J3, J5, SW2-SW4, U9.
+- Not yet: J3, U9.
+
+### J5 + SW2-SW4 (cloud, 11 Dec 2026 ~21:30 UK): FIXED, tool PASS
+Vendor PDFs (from Samrat): `06-check/footprint-drawings/ref/Hirose_DM3CS-SF_CL0609-0032-3-00.pdf` (md5 bf787b9a), `ref/Panasonic_EVP-AK_ANCTB22E.pdf` (md5 f101232c). Values read from the PDF vector paths (pdfplumber; J5 11.338 pt/mm, SW 19.127 pt/mm, checked on the 1.1 pitch, 7.7, 2.7, 1.1, 3.7 dims) into `06-check/footprint-drawings/J5_SW_vendor.csv`.
+```
+before (est footprints): Hirose_DM3CS-SF: FAIL (17 pads)   Panasonic_EVP-AKE31A: FAIL (12 pads)
+after  (fp_j5_sw.py):    Hirose_DM3CS-SF: PASS             Panasonic_EVP-AKE31A: PASS
+test_fp_table.py: ALL TESTS PASS (10 tests, 5 new)
+```
+- New source `scripts/fp_j5_sw.py` (gen_footprints.py calls it; the old est blocks are removed). Lib files in `lib/Mote.pretty` are made by it.
+- fp_table.py now also checks: custom pads (bbox of the polygons), paste-only pads (CSV column `layer` = cu / paste / np / keepout; no cross-match), keep-out rule areas (pseudo pad `KEEPOUT`, must be a rectangle). Tolerance stays 0.05 mm.
+- **J5 keep-out (Hirose note 4, "no patterns in the hatched area") is now in the footprint**: 3 rule areas on the mounting-side copper (no tracks, vias, pads, pour): J5_NOPAT_MAIN 8.8 x 2.5 under the card, J5_NOPAT_L / _R 0.6 x 3.8 next to the GND(1)/GND(4) lands. Tool: 3 KEEPOUT rows PASS.
+- J5 land: 8 contacts 0.7 x 2.0 at P1.1 (was 0.7 x 1.4, row 0.75 mm off); GND lands 1.0 x 2.6 / 1.5 x 2.6 / 2.7 x 1.4 / 1.2 x 1.2; one detect land 2.7 x 1.4. Origin stays at the body centre, contact row at -y (same as rev 4e), so the board position keeps its meaning. **The pads moved: J5 tracks in rev 4e no longer meet the pads; re-route J5 nets.**
+- J5 pad 10 = GND(3) land (net GND, the switch's GND side); pad 9 = detect land. Netlist unchanged (G1 needs no new netlist).
+- **J5 detect polarity was wrong.** Hirose p1 note 2: switch OPEN with no card, CLOSED to GND with a card. With R33 pull-up: SD_CD **LOW = card in**. Fixed: firmware `drv_sd.c` (== 0), board.h, drv_sd.h, 03-firmware/STATUS.md, CR-P4-6, mote_skidl.py comment. Firmware not rebuilt here (1-line change).
+- J5 card sticks out 1.35 mm past the body (contact side, -y) at the lock position: F.Fab outline added. Check it in G9 against 02-case.
+- SW2-SW4 land: A/A' 1.1 x 0.7 at ±1.4; NEW centre land 1.1 x 1.4 (no net); 2 L-shaped bracket lands (custom pads, R0.4 round the hole); 2 NPTH d0.60 (vendor d0.55 +0.1/-0) at 1.5 mm from the plate face (was 0.6); vendor stencil apertures as F.Paste-only pads (bigger than the land, as Panasonic draws). Copper is >= 0.55 mm from the plate face (edge rule 0.3 mm). **Pads moved: re-route KEY_S1-S3 and their GND.**
+- Courtyards grew (J5 15.1 x 14.9, SW 4.1 x 5.94): check courtyard DRC items on the PC.
 
 # P4 status: routing pass (brief B, 11 Dec 2026 overnight)
 

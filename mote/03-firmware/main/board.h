@@ -32,7 +32,7 @@
 #define PIN_SD_CLK        41
 #define PIN_SD_CMD        42
 #define PIN_SD_D0         47
-#define PIN_SD_DET        48      /* CR-P4-6: HIGH = card in (DM3CS switch closed without a card) */
+#define PIN_SD_DET        48      /* CR-P4-6 (rev 11 Dec): LOW = card in (DM3CS switch open without a card, closed to GND with a card; Hirose drawing p1 note 2) */
 #define PIN_SD_PWR_EN     45      /* E25: HIGH = card powered. Strap pin: low at reset = card off */
 #define PIN_CC_SENSE      3       /* F1: ADC1_CH2, 0.512 x active CC voltage. Never burn EFUSE_STRAP_JTAG_SEL */
 #define PIN_PDM_CLK       43

@@ -79,7 +79,66 @@ def test_real_lib():
     assert "NOT CHECKED" in buf.getvalue(), buf.getvalue()
 
 
-for fn in [test_read, test_pass, test_fail_x, test_missing_extra, test_real_lib]:
+NEW = os.path.join(PRETTY, "T_new.kicad_mod")
+F2 = FIELDS[:-1] + ["layer", "note"]
+
+
+def _cmp_new(rows):
+    tmp = tempfile.mktemp(suffix=".csv")
+    with open(tmp, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=F2)
+        w.writeheader()
+        w.writerows(rows)
+    out = ft.compare(ft.match(ft.read_pads(NEW), ft.read_drawing(tmp).get("T_new", [])))
+    os.remove(tmp)
+    return out
+
+
+GOOD = [
+    {"fp": "T_new", "pad": "", "x": "1.5", "y": "1", "w": "2", "h": "1", "drill": "", "layer": "cu", "note": ""},
+    {"fp": "T_new", "pad": "", "x": "1", "y": "1", "w": "3", "h": "2", "drill": "", "layer": "paste", "note": ""},
+    {"fp": "T_new", "pad": "KEEPOUT", "x": "2", "y": "3.5", "w": "4", "h": "1", "drill": "", "layer": "keepout", "note": ""},
+]
+
+
+def test_custom_paste_keepout_pass():
+    pads = ft.read_pads(NEW)
+    cls = sorted(p["cls"] for p in pads)
+    assert cls == ["cu", "keepout", "paste"], cls
+    ok, rows = _cmp_new(GOOD)
+    assert ok, rows
+
+
+def test_keepout_moved_fails():
+    bad = [dict(r) for r in GOOD]
+    bad[2]["y"] = "3.6"
+    ok, rows = _cmp_new(bad)
+    assert not ok and [r["result"] for r in rows if r["num"] == "KEEPOUT"] == ["FAIL"], rows
+
+
+def test_keepout_missing_fails():
+    ok, rows = _cmp_new(GOOD + [{"fp": "T_new", "pad": "KEEPOUT", "x": "9", "y": "9", "w": "1", "h": "1",
+                                 "drill": "", "layer": "keepout", "note": ""}])
+    assert not ok and "missing in KiCad" in [r["result"] for r in rows], rows
+
+
+def test_custom_bbox_fails():
+    bad = [dict(r) for r in GOOD]
+    bad[0]["w"] = "1.9"
+    ok, rows = _cmp_new(bad)
+    assert not ok, rows
+
+
+def test_layer_class_no_cross_match():
+    bad = [dict(r) for r in GOOD]
+    bad[1]["layer"] = "cu"          # paste aperture must not stand in for a copper land
+    ok, rows = _cmp_new(bad)
+    assert not ok, rows
+
+
+for fn in [test_read, test_pass, test_fail_x, test_missing_extra, test_real_lib,
+           test_custom_paste_keepout_pass, test_keepout_moved_fails, test_keepout_missing_fails,
+           test_custom_bbox_fails, test_layer_class_no_cross_match]:
     fn()
     print(fn.__name__, "ok")
 print("ALL TESTS PASS")

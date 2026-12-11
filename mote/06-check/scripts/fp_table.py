@@ -4,14 +4,60 @@ import sys, os, csv, argparse
 import sexpdata
 
 
+def _layer_class(layers, ptype):
+    """cu = has copper; paste = paste only; np = non-plated hole."""
+    if ptype == "np_thru_hole":
+        return "np"
+    if any(l.endswith(".Cu") for l in layers):
+        return "cu"
+    if any(l.endswith(".Paste") for l in layers):
+        return "paste"
+    return "other"
+
+
+def _poly_pts(node):
+    for item in node:
+        if isinstance(item, list) and item and str(item[0]) == "pts":
+            return [(float(p[1]), float(p[2])) for p in item[1:]
+                    if isinstance(p, list) and str(p[0]) == "xy"]
+    return []
+
+
+def _bbox(pts):
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _area(pts):
+    return abs(sum(pts[i][0] * pts[i - 1][1] - pts[i - 1][0] * pts[i][1]
+                   for i in range(len(pts)))) / 2.0
+
+
 def read_pads(path):
+    """Pads, and keep-out rule areas as pseudo pads "KEEPOUT" (layer class keepout).
+    A custom pad gives the bbox of its anchor + polygons (pad angle 0 only)."""
     data = sexpdata.loads(open(path, encoding="utf-8").read())
     pads = []
     for node in data:
-        if not (isinstance(node, list) and node and str(node[0]) == "pad"):
+        if not (isinstance(node, list) and node):
+            continue
+        if str(node[0]) == "zone":
+            if not any(isinstance(i, list) and i and str(i[0]) == "keepout" for i in node):
+                continue
+            for item in node:
+                if isinstance(item, list) and item and str(item[0]) == "polygon":
+                    pts = _poly_pts(item)
+                    x0, y0, x1, y1 = _bbox(pts)
+                    pads.append({"num": "KEEPOUT", "type": "keepout", "shape": "poly",
+                                 "x": (x0 + x1) / 2, "y": (y0 + y1) / 2, "angle": 0.0,
+                                 "w": x1 - x0, "h": y1 - y0, "drill": "", "cls": "keepout",
+                                 "rect": abs(_area(pts) - (x1 - x0) * (y1 - y0)) < 1e-4})
+            continue
+        if str(node[0]) != "pad":
             continue
         p = {"num": str(node[1]), "type": str(node[2]), "shape": str(node[3]),
              "x": 0.0, "y": 0.0, "angle": 0.0, "w": 0.0, "h": 0.0, "drill": ""}
+        layers, polys = [], []
         for item in node[4:]:
             if not (isinstance(item, list) and item):
                 continue
@@ -24,6 +70,18 @@ def read_pads(path):
                 p["w"], p["h"] = float(item[1]), float(item[2])
             elif tag == "drill" and len(item) > 1 and isinstance(item[1], (int, float)):
                 p["drill"] = float(item[1])
+            elif tag == "layers":
+                layers = [str(l) for l in item[1:]]
+            elif tag == "primitives":
+                polys = [_poly_pts(g) for g in item[1:]
+                         if isinstance(g, list) and g and str(g[0]) == "gr_poly"]
+        p["cls"] = _layer_class(layers, p["type"])
+        if p["shape"] == "custom" and polys:
+            pts = [(p["x"] + x, p["y"] + y) for poly in polys for x, y in poly]
+            ax, ay = p["w"] / 2, p["h"] / 2
+            pts += [(p["x"] - ax, p["y"] - ay), (p["x"] + ax, p["y"] + ay)]
+            x0, y0, x1, y1 = _bbox(pts)
+            p.update(x=(x0 + x1) / 2, y=(y0 + y1) / 2, w=x1 - x0, h=y1 - y0)
         pads.append(p)
     return pads
 
@@ -32,7 +90,8 @@ def read_drawing(path):
     groups = {}
     with open(path, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            row = {"pad": (r.get("pad") or "").strip()}
+            row = {"pad": (r.get("pad") or "").strip(),
+                   "cls": (r.get("layer") or "").strip()}
             for key in ("x", "y", "w", "h", "drill"):
                 v = (r.get(key) or "").strip()
                 row[key] = float(v) if v else None
@@ -47,6 +106,8 @@ def match(kicad_pads, drawing_rows):
         best, best_d = None, None
         for i, k in enumerate(kicad_pads):
             if used[i] or k["num"] != d["pad"]:
+                continue
+            if d.get("cls") and k.get("cls") != d["cls"]:
                 continue
             if d["x"] is not None and d["y"] is not None:
                 dist = (d["x"] - k["x"]) ** 2 + (d["y"] - k["y"]) ** 2
@@ -91,6 +152,8 @@ def compare(pairs, tol=0.05):
         diffs = [diff(d["x"], k["x"]), diff(d["y"], k["y"]),
                  diff(d["w"], kw), diff(d["h"], kh), diff(d["drill"], k["drill"])]
         bad = any(v is not None and v > tol for v in diffs)
+        if k.get("type") == "keepout" and not k.get("rect", True):
+            bad = True   # drawing areas are rectangles
         ok = ok and not bad
         md = max([v for v in diffs if v is not None], default=None)
         rows.append({"num": k["num"], "type": k["type"], "k": k, "d": d,

@@ -1,5 +1,5 @@
 /* microSD on SDMMC 1-bit (CLK 41, CMD 42, D0 47), FAT at /sdcard.
- * E25: card power switch on GPIO45 (HIGH = on). CR-P4-6: detect GPIO48, HIGH = card in.
+ * E25: card power switch on GPIO45 (HIGH = on). CR-P4-6 (rev 11 Dec): detect GPIO48, LOW = card in.
  * The card is powered off after 60 s of standby and in OFF (power manager), and is mounted
  * again on the next file access (sd_ensure). */
 #pragma once

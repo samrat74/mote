@@ -65,14 +65,7 @@ for num, x, y in ((1, -3.5, -4.25), (4, 0.5, -4.25), (6, 4.5, -4.25), (2, 6.4, 4
     b += pad(num, x, y, 1.2, 1.6)
 write("SameSky_SJ-3552B-MSMT-TR-67", "Same Sky SJ-3552B-MSMT-TR-67 IP67 mid-mount jack. EST LAND: replace with vendor footprint (SnapMagic/SamacSys) before order. Board cut-out 14 x 5.2", b, 14.0, 6.0)
 
-# ---- Hirose DM3CS-SF (est from catalog: 8 contacts P1.1 w0.7, 4 shell GND, 2 detect pads) ----
-b = ""
-for i in range(8):
-    b += pad(i + 1, -3.85 + 1.1 * i, -5.6, 0.7, 1.4)      # card contacts #1..#8 (DAT2..DAT1)
-for (x, y) in ((-6.45, -4.6), (6.45, -4.6), (-6.45, 4.6), (6.45, 4.6)):
-    b += pad("SH", x, y, 1.2, 2.6)
-b += pad(9, -5.3, 6.4, 1.0, 1.2) + pad(10, -3.6, 6.4, 1.0, 1.2)  # card detect switch
-write("Hirose_DM3CS-SF", "Hirose DM3CS-SF hinge microSD. EST LAND from catalog numbers (P1.1, 14.1 x 13.8): CHECK vs Hirose drawing before order", b, 14.1, 13.8)
+# ---- Hirose DM3CS-SF: vendor land, made in fp_j5_sw.py (11 Dec 2026) ----
 
 # ---- 2-pad items ----
 write("Pads_2x_1.5mm", "Two 1.5 mm solder pads, 3.0 mm pitch (speaker / LRA leads)",
@@ -127,20 +120,10 @@ b += '  (fp_text user "Under the wheel: hatched GND on In1 only (no solid copper
 write("Wheel_34mm_3ch_interpolated", "34 mm 3-channel interpolated touch wheel, F.Cu electrodes, 0.5 mm gaps, 12 mm centre hole for the key dome (est geometry, Microchip QTAN0079 rules)", b, 34.0, 34.0, crt=False)
 print("footprints:", sorted(os.listdir(OUT)))
 
-# ---- Panasonic EVP-AKE31A side-push key (IP67). Land from Panasonic catalog ANCTB22E "PWB land pattern for
-# reference" (numbers read from a text copy of the drawing: est, P6 must check against the PDF page 2).
-# Origin = push-plate face (board edge). Plate faces -x; body goes +x into the board.
-b = ""
-b += pad(1, 2.6, -0.7, 1.1, 0.65) + pad(2, 2.6, 0.7, 1.1, 0.65)          # terminals (1.4 apart), body rear
-b += pad("", 1.6, -1.85, 0.95, 0.8, layers='"F.Cu" "F.Paste" "F.Mask"') + pad("", 1.6, 1.85, 0.95, 0.8, layers='"F.Cu" "F.Paste" "F.Mask"')  # bracket tabs (3.7 apart)
-for yy in (-1.15, 1.15):                                                  # 2 x d0.55 locating holes, 2.3 apart
-    b += f'  (pad "" np_thru_hole circle (at 0.6 {yy}) (size 0.55 0.55) (drill 0.55) (layers "*.Cu" "*.Mask"))\n'
-s_ = f'(footprint "Panasonic_EVP-AKE31A" (version 20221018) (generator mote_p4)\n  (layer "F.Cu")\n'
-s_ += '  (descr "Panasonic EVP-AKE31A side-push IP67 key, 3.9 x 2.9 x 1.6. Origin = push plate face at the board edge (CR-P2-5). EST land from catalog text; P6 check vs PDF.")\n  (attr smd)\n'
-s_ += '  (fp_text reference "REF**" (at 1.5 -2.8) (layer "F.SilkS") (effects (font (size 0.6 0.6) (thickness 0.1))))\n'
-s_ += '  (fp_text value "EVP-AKE31A" (at 1.5 2.8) (layer "F.Fab") (effects (font (size 0.6 0.6) (thickness 0.1))))\n'
-s_ += rect("F.Fab", 0.0, -1.95, 2.9, 1.95, 0.1) + rect("F.CrtYd", -0.05, -2.3, 3.4, 2.3) + b + ")\n"
-open(os.path.join(OUT, "Panasonic_EVP-AKE31A.kicad_mod"), "w").write(s_)
+# ---- J5 Hirose DM3CS-SF + Panasonic EVP-AKE31A: vendor land exactly (fp_j5_sw.py, 11 Dec 2026) ----
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fp_j5_sw
+fp_j5_sw.write_all(OUT)
 
 # ---- 4 mm 4-leg metal snap dome on F.Cu: centre pad 1.5 mm (pin 1), 4 leg pads on GND (pin 2) ----
 b = '  (pad "1" smd circle (at 0 0) (size 1.5 1.5) (layers "F.Cu" "F.Mask"))\n'

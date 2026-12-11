@@ -1,0 +1,29 @@
+fp,pad,x,y,w,h,drill,layer,note
+Hirose_DM3CS-SF,1,-3.0,-6.35,0.7,2.0,,cu,"p2: P1.1, 0.7 x 2.0, Y 12.4-14.4"
+Hirose_DM3CS-SF,2,-1.9,-6.35,0.7,2.0,,cu,"p2: P1.1, 0.7 x 2.0, Y 12.4-14.4"
+Hirose_DM3CS-SF,3,-0.8,-6.35,0.7,2.0,,cu,"p2: P1.1, 0.7 x 2.0, Y 12.4-14.4"
+Hirose_DM3CS-SF,4,0.3,-6.35,0.7,2.0,,cu,"p2: P1.1, 0.7 x 2.0, Y 12.4-14.4"
+Hirose_DM3CS-SF,5,1.4,-6.35,0.7,2.0,,cu,"p2: P1.1, 0.7 x 2.0, Y 12.4-14.4"
+Hirose_DM3CS-SF,6,2.5,-6.35,0.7,2.0,,cu,"p2: P1.1, 0.7 x 2.0, Y 12.4-14.4"
+Hirose_DM3CS-SF,7,3.6,-6.35,0.7,2.0,,cu,"p2: P1.1, 0.7 x 2.0, Y 12.4-14.4"
+Hirose_DM3CS-SF,8,4.7,-6.35,0.7,2.0,,cu,"p2: P1.1, 0.7 x 2.0, Y 12.4-14.4"
+Hirose_DM3CS-SF,SH,6.8,-5.85,1.0,2.6,,cu,GND(1) 1.0 x 2.6
+Hirose_DM3CS-SF,SH,-6.55,-5.85,1.5,2.6,,cu,GND(4) 1.5 x 2.6
+Hirose_DM3CS-SF,SH,3.3,6.35,2.7,1.4,,cu,GND(2) 2.7 x 1.4
+Hirose_DM3CS-SF,9,-1.6,6.35,2.7,1.4,,cu,card detect switch 2.7 x 1.4
+Hirose_DM3CS-SF,10,-4.65,6.45,1.2,1.2,,cu,"GND(3) 1.2 x 1.2 (named 10 = switch GND side, net GND)"
+Hirose_DM3CS-SF,KEEPOUT,0.85,2.9,8.8,2.5,,keepout,note 4 no-pattern area (main)
+Hirose_DM3CS-SF,KEEPOUT,6.8,-2.65,0.6,3.8,,keepout,note 4 no-pattern area (left)
+Hirose_DM3CS-SF,KEEPOUT,-6.8,-2.65,0.6,3.8,,keepout,note 4 no-pattern area (right)
+Panasonic_EVP-AKE31A,1,2.85,-1.4,1.1,0.7,,cu,terminal A 1.1 x 0.7
+Panasonic_EVP-AKE31A,2,2.85,1.4,1.1,0.7,,cu,terminal A' 1.1 x 0.7
+Panasonic_EVP-AKE31A,,3.0,0.0,1.1,1.4,,cu,centre land 1.1 x 1.4 (no net)
+Panasonic_EVP-AKE31A,,1.225,-1.725,1.35,1.15,,cu,"bracket land, L shape, bbox X -0.4..0.95, Y 1.15..2.3, R0.4 round hole"
+Panasonic_EVP-AKE31A,,1.5,-1.85,,,0.6,np,locating hole 2-d0.55 +0.1/-0 (0.60 = mid)
+Panasonic_EVP-AKE31A,,1.225,1.725,1.35,1.15,,cu,"bracket land, L shape, bbox X -0.4..0.95, Y 1.15..2.3, R0.4 round hole"
+Panasonic_EVP-AKE31A,,1.5,1.85,,,0.6,np,locating hole 2-d0.55 +0.1/-0 (0.60 = mid)
+Panasonic_EVP-AKE31A,,3.05,-1.55,1.5,1.0,,paste,stencil A/A' 1.5 x 1.0
+Panasonic_EVP-AKE31A,,1.375,-1.935,1.25,1.57,,paste,stencil bracket 1.25 x 1.57 (Y 1.15..2.72)
+Panasonic_EVP-AKE31A,,3.05,1.55,1.5,1.0,,paste,stencil A/A' 1.5 x 1.0
+Panasonic_EVP-AKE31A,,1.375,1.935,1.25,1.57,,paste,stencil bracket 1.25 x 1.57 (Y 1.15..2.72)
+Panasonic_EVP-AKE31A,,3.125,0.0,1.35,1.8,,paste,stencil centre 1.35 x 1.8
