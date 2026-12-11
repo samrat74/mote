@@ -136,9 +136,19 @@ def test_layer_class_no_cross_match():
     assert not ok, rows
 
 
+def test_custom_circle_bbox():
+    import os, tempfile
+    fp = ('(footprint "T_c" (pad "5" smd custom (at 0.68 -0.81) (size 0.4 0.4) (layers "F.Cu")'
+          ' (primitives (gr_circle (center 0 0.81) (end 0.81 0.81) (width 0.46) (fill none)))))')
+    path = os.path.join(tempfile.mkdtemp(), "T_c.kicad_mod")
+    open(path, "w").write(fp)
+    p = ft.read_pads(path)[0]
+    assert [round(p[k], 3) for k in ("x", "y", "w", "h")] == [0.68, 0.0, 2.08, 2.08], p
+
+
 for fn in [test_read, test_pass, test_fail_x, test_missing_extra, test_real_lib,
            test_custom_paste_keepout_pass, test_keepout_moved_fails, test_keepout_missing_fails,
-           test_custom_bbox_fails, test_layer_class_no_cross_match]:
+           test_custom_bbox_fails, test_layer_class_no_cross_match, test_custom_circle_bbox]:
     fn()
     print(fn.__name__, "ok")
 print("ALL TESTS PASS")

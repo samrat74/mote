@@ -23,6 +23,15 @@ def _poly_pts(node):
     return []
 
 
+def _circle_box(node):
+    """bbox corners of a gr_circle primitive: radius + half the stroke width."""
+    v = {str(i[0]): [float(x) for x in i[1:]] for i in node
+         if isinstance(i, list) and i and str(i[0]) in ("center", "end", "width")}
+    (cx, cy), (ex, ey) = v["center"], v["end"]
+    r = ((ex - cx) ** 2 + (ey - cy) ** 2) ** 0.5 + v.get("width", [0.0])[0] / 2
+    return [(cx - r, cy - r), (cx + r, cy + r)]
+
+
 def _bbox(pts):
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     return min(xs), min(ys), max(xs), max(ys)
@@ -35,7 +44,7 @@ def _area(pts):
 
 def read_pads(path):
     """Pads, and keep-out rule areas as pseudo pads "KEEPOUT" (layer class keepout).
-    A custom pad gives the bbox of its anchor + polygons (pad angle 0 only)."""
+    A custom pad gives the bbox of its anchor + polygons + circles (pad angle 0 only)."""
     data = sexpdata.loads(open(path, encoding="utf-8").read())
     pads = []
     for node in data:
@@ -75,6 +84,8 @@ def read_pads(path):
             elif tag == "primitives":
                 polys = [_poly_pts(g) for g in item[1:]
                          if isinstance(g, list) and g and str(g[0]) == "gr_poly"]
+                polys += [_circle_box(g) for g in item[1:]
+                          if isinstance(g, list) and g and str(g[0]) == "gr_circle"]
         p["cls"] = _layer_class(layers, p["type"])
         if p["shape"] == "custom" and polys:
             pts = [(p["x"] + x, p["y"] + y) for poly in polys for x, y in poly]

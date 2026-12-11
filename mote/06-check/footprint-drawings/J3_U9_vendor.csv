@@ -1,0 +1,23 @@
+fp,pad,x,y,w,h,drill,layer,note
+SameSky_SJ-3552B-MSMT-TR-67,1,-5.26,-4.70,1.80,0.90,,cu,"Rec. PCB layout (top view) p2: pad 0.90 x 1.80, axis +/-4.70, depth 1.54; fp x = depth - 6.80 (PCB edge at fp x -6.80), fp y = -vendor x"
+SameSky_SJ-3552B-MSMT-TR-67,3,-2.17,-4.70,1.80,0.90,,cu,"depth 4.63"
+SameSky_SJ-3552B-MSMT-TR-67,2,2.62,-4.70,1.80,0.90,,cu,"depth 9.42"
+SameSky_SJ-3552B-MSMT-TR-67,4,-5.18,4.70,1.80,0.90,,cu,"depth 1.62"
+SameSky_SJ-3552B-MSMT-TR-67,5,-1.23,4.70,1.80,0.90,,cu,"depth 5.57"
+SameSky_SJ-3552B-MSMT-TR-67,6,1.57,4.70,1.80,0.90,,cu,"depth 8.37; cut-out 8.30 x 13.10 R0.50 is board Edge.Cuts (layout.py), not in the fp"
+Infineon_LLGA-5_4x3mm,1,-1.50,-0.85,0.45,0.75,,cu,"Fig.13 p12: copper 0.75 x 0.45, pitch 1.7, rows 0.7, port to row 0.8; fp x = -vendor y, fp y = vendor x, origin body centre"
+Infineon_LLGA-5_4x3mm,2,-0.80,-0.85,0.45,0.75,,cu,"Fig.12/13 pin map (top view): 1 far row left"
+Infineon_LLGA-5_4x3mm,3,-1.50,0.85,0.45,0.75,,cu,
+Infineon_LLGA-5_4x3mm,4,-0.80,0.85,0.45,0.75,,cu,
+Infineon_LLGA-5_4x3mm,5,0.68,0.00,2.08,2.08,,cu,"ring R1.04 / R0.58, centre on port (port 0.68 from body centre)"
+Infineon_LLGA-5_4x3mm,,0.68,0.00,,,0.80,np,"PCB sound port d0.8 (R0.4)"
+Infineon_LLGA-5_4x3mm,,-1.50,-0.85,0.40,0.65,,paste,"stencil 0.65 x 0.4 (4x)"
+Infineon_LLGA-5_4x3mm,,-0.80,-0.85,0.40,0.65,,paste,
+Infineon_LLGA-5_4x3mm,,-1.50,0.85,0.40,0.65,,paste,
+Infineon_LLGA-5_4x3mm,,-0.80,0.85,0.40,0.65,,paste,
+Infineon_LLGA-5_4x3mm,,1.473,0.000,0.415,0.706,,paste,"ring stencil 6x arc slot R0.6-R1.0 (end R0.2), gap 0.12, 60 deg pitch; bbox computed"
+Infineon_LLGA-5_4x3mm,,1.073,0.680,0.665,0.553,,paste,
+Infineon_LLGA-5_4x3mm,,0.287,0.680,0.665,0.553,,paste,
+Infineon_LLGA-5_4x3mm,,-0.113,0.000,0.415,0.706,,paste,
+Infineon_LLGA-5_4x3mm,,0.287,-0.680,0.665,0.553,,paste,
+Infineon_LLGA-5_4x3mm,,1.073,-0.680,0.665,0.553,,paste,
