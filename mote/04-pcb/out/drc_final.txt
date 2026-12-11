@@ -1,7 +1,7 @@
 ** Drc report for mote.kicad_pcb **
-** Created on 2026-12-11 05:02:11 **
+** Created on 2026-12-11 05:29:23 **
 
-** Found 183 DRC violations **
+** Found 180 DRC violations **
 [lib_footprint_issues]: The current configuration does not include the library ''.
     Local override; Severity: warning
     @(123.3000 mm, 153.7000 mm): Footprint SW1
@@ -494,6 +494,10 @@
     Rule: board setup constraints edge; Severity: error
     @(146.6000 mm, 132.3600 mm): Line on Edge.Cuts
     @(141.8000 mm, 132.4500 mm): Pad 5 [GND] of J3 on B.Cu
+[clearance]: Clearance violation (netclass 'Power' clearance 0.1100 mm; actual 0.1071 mm)
+    Rule: netclass 'Power'; Severity: error
+    @(108.5000 mm, 115.7500 mm): Track [GND] on B.Cu, length 0.7071 mm
+    @(107.7300 mm, 115.6350 mm): Pad 2 [ESP_EN] of J6 on B.Cu
 [clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1258 mm)
     Rule: netclass 'USB'; Severity: error
     @(137.1500 mm, 138.7000 mm): Track [HP_L_JACK] on F.Cu, length 2.0000 mm
@@ -526,18 +530,18 @@
     Rule: board setup constraints hole; Severity: error
     @(110.5000 mm, 116.2500 mm): Track [TOUCH_RESET] on B.Cu, length 0.4243 mm
     @(111.5400 mm, 116.0160 mm): NPTH pad of J6
-[clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1461 mm)
+[clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1317 mm)
     Rule: netclass 'USB'; Severity: error
     @(137.5758 mm, 138.9348 mm): Via [USB_C_DN] on F.Cu - B.Cu
-    @(137.7500 mm, 139.4000 mm): Track [USB_C_DP] on B.Cu, length 0.1000 mm
-[clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1461 mm)
-    Rule: netclass 'USB'; Severity: error
-    @(137.5758 mm, 138.9348 mm): Via [USB_C_DN] on F.Cu - B.Cu
-    @(137.6500 mm, 139.4000 mm): Track [USB_C_DP] on B.Cu, length 0.0707 mm
+    @(137.1500 mm, 139.1000 mm): Track [USB_C_DP] on B.Cu, length 0.0707 mm
 [clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1317 mm)
     Rule: netclass 'USB'; Severity: error
     @(137.5758 mm, 138.9348 mm): Via [USB_C_DN] on F.Cu - B.Cu
     @(137.1500 mm, 139.2000 mm): Track [USB_C_DP] on B.Cu, length 0.1000 mm
+[clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1461 mm)
+    Rule: netclass 'USB'; Severity: error
+    @(137.5758 mm, 138.9348 mm): Via [USB_C_DN] on F.Cu - B.Cu
+    @(137.7500 mm, 139.4000 mm): Track [USB_C_DP] on B.Cu, length 0.1000 mm
 [clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1469 mm)
     Rule: netclass 'USB'; Severity: error
     @(137.5758 mm, 138.9348 mm): Via [USB_C_DN] on F.Cu - B.Cu
@@ -546,18 +550,18 @@
     Rule: netclass 'USB'; Severity: error
     @(137.5758 mm, 138.9348 mm): Via [USB_C_DN] on F.Cu - B.Cu
     @(137.8000 mm, 139.3500 mm): Track [USB_C_DP] on B.Cu, length 0.0707 mm
-[clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1317 mm)
+[clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1461 mm)
     Rule: netclass 'USB'; Severity: error
     @(137.5758 mm, 138.9348 mm): Via [USB_C_DN] on F.Cu - B.Cu
-    @(137.1500 mm, 139.1000 mm): Track [USB_C_DP] on B.Cu, length 0.0707 mm
-[clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1440 mm)
-    Rule: netclass 'USB'; Severity: error
-    @(137.5758 mm, 138.9348 mm): Via [USB_C_DN] on F.Cu - B.Cu
-    @(137.4000 mm, 138.5000 mm): Track [USB_C_DP] on B.Cu, length 0.0707 mm
+    @(137.6500 mm, 139.4000 mm): Track [USB_C_DP] on B.Cu, length 0.0707 mm
 [clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1440 mm)
     Rule: netclass 'USB'; Severity: error
     @(137.5758 mm, 138.9348 mm): Via [USB_C_DN] on F.Cu - B.Cu
     @(137.3000 mm, 138.5000 mm): Track [USB_C_DP] on B.Cu, length 0.1000 mm
+[clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1440 mm)
+    Rule: netclass 'USB'; Severity: error
+    @(137.5758 mm, 138.9348 mm): Via [USB_C_DN] on F.Cu - B.Cu
+    @(137.4000 mm, 138.5000 mm): Track [USB_C_DP] on B.Cu, length 0.0707 mm
 [clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1397 mm)
     Rule: netclass 'USB'; Severity: error
     @(137.9306 mm, 138.5800 mm): Track [USB_C_DN] on B.Cu, length 1.3994 mm
@@ -582,28 +586,12 @@
     Rule: netclass 'USB'; Severity: error
     @(138.6500 mm, 138.2000 mm): Track [USB_C_DP] on B.Cu, length 0.0707 mm
     @(139.3300 mm, 138.5800 mm): Pad A7 [USB_C_DN] of J1 on B.Cu
-[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2000 mm; actual 0.1847 mm)
-    Rule: board setup constraints hole; Severity: error
-    @(139.3300 mm, 135.1300 mm): Pad A1 [GND] of J1 on B.Cu
-    @(140.4700 mm, 135.4400 mm): NPTH pad of J1
-[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2000 mm; actual 0.1847 mm)
-    Rule: board setup constraints hole; Severity: error
-    @(139.3300 mm, 141.5300 mm): Pad A12 [GND] of J1 on B.Cu
-    @(140.4700 mm, 141.2200 mm): NPTH pad of J1
-[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2000 mm; actual 0.1847 mm)
-    Rule: board setup constraints hole; Severity: error
-    @(139.3300 mm, 141.5300 mm): Pad B1 [GND] of J1 on B.Cu
-    @(140.4700 mm, 141.2200 mm): NPTH pad of J1
-[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2000 mm; actual 0.1847 mm)
-    Rule: board setup constraints hole; Severity: error
-    @(139.3300 mm, 135.1300 mm): Pad B12 [GND] of J1 on B.Cu
-    @(140.4700 mm, 135.4400 mm): NPTH pad of J1
 [hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2000 mm; actual 0.1800 mm)
     Rule: board setup constraints hole; Severity: error
     @(104.6000 mm, 163.7200 mm): NPTH pad of U9
     @(105.4100 mm, 163.7200 mm): Pad 5 [GND] of U9 on B.Cu
 
-** Found 32 unconnected pads **
+** Found 11 unconnected pads **
 [unconnected_items]: Missing connection between items
     Local override; Severity: error
     @(139.3300 mm, 137.0800 mm): Pad A5 [CC1] of J1 on B.Cu
@@ -626,10 +614,6 @@
     @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
 [unconnected_items]: Missing connection between items
     Local override; Severity: error
-    @(105.4100 mm, 163.7200 mm): Pad 5 [GND] of U9 on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
     @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
     @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
 [unconnected_items]: Missing connection between items
@@ -644,86 +628,6 @@
     Local override; Severity: error
     @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
     @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(139.4000 mm, 102.6500 mm): Pad 3 [GND] of U11 on F.Cu
-    @(131.9590 mm, 101.6451 mm): Pad 2 [GND] of C1 on B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(144.1500 mm, 142.6500 mm): PTH pad S1 [USB_SHIELD] of J1
-    @(139.9700 mm, 142.6500 mm): PTH pad S1 [USB_SHIELD] of J1
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(144.1500 mm, 134.0100 mm): PTH pad S1 [USB_SHIELD] of J1
-    @(139.9700 mm, 134.0100 mm): PTH pad S1 [USB_SHIELD] of J1
 [unconnected_items]: Missing connection between items
     Local override; Severity: error
     @(118.5093 mm, 127.7245 mm): Pad 1 [VBAT] of C9 on B.Cu

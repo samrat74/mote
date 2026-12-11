@@ -1,32 +1,22 @@
-- Pad A5 [CC1] of J1 on B.Cu (39.3, 34.9) -> Pad 1 [CC1] of R3 on B.Cu (43.1, 26.7)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Pad 5 [GND] of U9 on B.Cu (5.4, 8.3) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Zone [GND] on B.Cu (0.0, 0.0) -> Zone [GND] on B.Cu (0.0, 0.0)
-- Pad 3 [GND] of U11 on F.Cu (39.4, 69.3) -> Pad 2 [GND] of C1 on B.Cu (32.0, 70.4)
-- PTH pad S1 [USB_SHIELD] of J1 (44.2, 29.3) -> PTH pad S1 [USB_SHIELD] of J1 (40.0, 29.3)
-- PTH pad S1 [USB_SHIELD] of J1 (44.2, 38.0) -> PTH pad S1 [USB_SHIELD] of J1 (40.0, 38.0)
-- Pad 1 [VBAT] of C9 on B.Cu (18.5, 44.3) -> Pad 6 [VBAT] of U4 on B.Cu (20.5, 45.3)
-- Track [VBAT] on B.Cu, length 0.2381 mm (23.4, 47.6) -> Pad 10 [VBAT] of U4 on B.Cu (23.5, 44.9)
+@(139.3300 mm, 137.0800 mm): Pad A5 [CC1] of J1 on B.Cu
+@(143.0873 mm, 145.2742 mm): Pad 1 [CC1] of R3 on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+@(118.5093 mm, 127.7245 mm): Pad 1 [VBAT] of C9 on B.Cu
+@(120.5125 mm, 126.7000 mm): Pad 6 [VBAT] of U4 on B.Cu
+@(123.3893 mm, 124.3585 mm): Track [VBAT] on B.Cu, length 0.2381 mm
+@(123.4875 mm, 127.1000 mm): Pad 10 [VBAT] of U4 on B.Cu
