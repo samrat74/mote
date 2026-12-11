@@ -58,6 +58,8 @@ Board: `out/mote.kicad_pcb` (rev 4d). Gate command (same as thread C): `scripts/
 - hole_clearance 1: U9 NPTH vs its own GND pad 5 (est footprint).
 - G7: D+/D- total mismatch 1.46 mm (limit 0.15). Full-speed 12 Mb/s: 1.46 mm is about 10 ps, so the risk is low, but the plan limit is not met. Needs a meander on USB_DN or Samrat accepts it in writing.
 
+- Round 4 (05:50-06:05 UTC): grid router with rip-up (TRIES=25) and 0.2/0.15 mm neck-down (NECK=1, NECKALL=1) found no path for the 5 signal opens; every rip-up made more opens, so all were rejected. These need a placement change round U6 pins 21-24 and U4, or a hand route.
+
 ### Order blockers (also in 06-check)
 1. J1 USB-C: footprint is est; the vendor land pattern is an image and the host is blocked here. 4 est shell pads that lay off the board were removed (D22). Check against the Same Sky drawing, then fix the footprint and move the notch or the part (CR-P4-11).
 2. The 9 G2 items and 10 G3 items above.

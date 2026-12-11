@@ -181,13 +181,18 @@ def unpark(rec):
     t.SetNetCode(nc); DEAD.remove(t); TR.append(t)
     if pos is not None: t.SetPosition(pos)
     else: t.SetLayer(lay)
-def width(net): return (0.4 if net in ("SYS", "VBAT", "VBUS") else 0.3 if net in POWER else (0.2 if net.startswith("USB") else 0.15)) / 2
+def width(net): return 0.1 if os.environ.get("NECKALL") == "1" else (0.4 if net in ("SYS", "VBAT", "VBUS") else 0.3 if net in POWER else (0.2 if net.startswith("USB") else 0.15)) / 2
 def strict(pr):
     out = []
     for x0, y0, d0, net, x1, y1, d1 in pr:
         w = width(net); s_ = item_cells(net, d0, float(x0), float(y0)); g_ = item_cells(net, d1, float(x1), float(y1))
         if not s_ or not g_: continue
         ft, fv = masks(net, w); path = astar(net, s_, g_, ft, fv)
+        if not path and w > 0.1 and os.environ.get("NECK") == "1":      # power neck-down 0.2 mm (dru power min)
+            w = 0.1; ft, fv = masks(net, w); path = astar(net, s_, g_, ft, fv)
+        if not path and os.environ.get("NECK") == "1" and net in POWER:
+            w = 0.075; ft, fv = masks(net, w); path = astar(net, s_, g_, ft, fv)
+            if path: log.append(f"{net}: 0.15 mm path (below dru power min)")
         if path: out += commit(net, path, w)
     return out
 if os.environ.get("GNDSTUB") == "1":
