@@ -78,13 +78,11 @@ def evp_ake31a():
         pts = [(-0.4, 2.3), (0.95, 2.3), (0.95, 1.15), (0.3, 1.15), (0.3, 1.45), (0.0, 1.45)]
         pts += [(-0.4 * math.sin(math.radians(a)), 1.85 - 0.4 * math.cos(math.radians(a))) for a in range(15, 90, 15)]
         pts += [(-0.4, 1.85)]
-        ax, ay = t(0.6, s * 1.85)
+        ax, ay = t(0.0, s * 1.85)                     # one pad: the vendor puts the d0.55 hole inside the land
         poly = " ".join(f"(xy {t(x, s * y)[0] - ax:.4f} {s * y - ay:.4f})" for x, y in pts)
-        b += (f'  (pad "" smd custom (at {ax:.4f} {ay:.4f}) (size 0.4 0.4) (layers {cm})\n'
-              f'    (options (clearance outline) (anchor rect))\n'
+        b += (f'  (pad "" np_thru_hole custom (at {ax:.4f} {ay:.4f}) (size 0.6 0.6) (drill 0.6) (layers {cm})\n'
+              f'    (options (clearance outline) (anchor circle))\n'
               f'    (primitives (gr_poly (pts {poly}) (width 0) (fill yes))))\n')
-        hx, hy = t(0.0, s * 1.85)
-        b += f'  (pad "" np_thru_hole circle (at {hx:.4f} {hy:.4f}) (size 0.6 0.6) (drill 0.6) (layers "*.Cu" "*.Mask"))\n'
     paste = '"F.Paste"'                               # vendor stencil apertures (bigger than the land)
     for s in (-1, 1):
         b += _pad("", *t(-1.55, s * 1.55), 1.5, 1.0, paste)

@@ -39,14 +39,10 @@ copy("Package_SON.pretty/VSON-8_1.5x2mm_P0.5mm.kicad_mod", "TI_VSON-8_1.5x2mm_DL
      "TPS62840 DLC VSON-8 1.5x2 P0.5. CHECK pin 1 corner and land vs TI DLC0008A")
 copy("Package_BGA.pretty/Texas_DSBGA-6_0.855x1.255mm_Layout2x3_P0.4mm_LevelB.kicad_mod", "TI_DSBGA-6_0.8x1.2mm_YFF",
      "TPS61046 YFF DSBGA-6 P0.4. Standard PCBA; no via in pad")
-copy("Sensor_Audio.pretty/Infineon_PG-LLGA-5-1.kicad_mod", "Infineon_LLGA-5_4x3mm",
-     "IM72D128 4x3 LLGA-5. Sound port on the PCB side? CHECK IM72D128 drawing (bottom-port needs a board hole)")
 copy("Button_Switch_SMD.pretty/SW_Push_1P1T_NO_CK_KSC6xxJ.kicad_mod", "CK_KSC3_IP67",
      "C&K KSC3 6.2x6.2 J-bend, same body as KSC6 (est)")
 copy("Button_Switch_SMD.pretty/SW_Push_1P1T_NO_CK_KMR2.kicad_mod", "CK_KMR7_IP67",
      "C&K KMR7 4.6x2.8 IP67 (est from KMR2 land; KMR7 has no ground pin)")
-copy("Connector_USB.pretty/USB_C_Receptacle_HCTL_HC-TYPE-C-16P-01A.kicad_mod", "SameSky_UJ20-C-H-G-MSMT-P16-67",
-     "UJ20 IP67 mid-mount USB-C 16P (est: standard 16P signal land; mid-mount board notch and shell tabs MUST be checked vs Same Sky drawing)")
 
 # ---- WSON-10 DLH (TI DLH0010A: 2.2 x 2.0, P0.4, b 0.2, L 0.3, EP ~1.5 x 0.9) ----
 b = ""
@@ -58,12 +54,6 @@ b += pad(11, 0, 0, 0.9, 1.5, "rect", '"F.Cu" "F.Mask"')
 b += pad(11, 0, -0.38, 0.7, 0.6, "rect", '"F.Paste"') + pad(11, 0, 0.38, 0.7, 0.6, "rect", '"F.Paste"')
 b += '  (fp_circle (center -1.25 -1.15) (end -1.15 -1.15) (stroke (width 0.1) (type solid)) (fill solid) (layer "F.SilkS"))\n'
 write("TI_WSON-10_2.2x2mm_DLH", "BQ25186 DLH WSON-10 2.0x2.2 P0.4 (TI SLUSF69A pkg DLH0010A; est land)", b, 2.0, 2.2)
-
-# ---- SJ-3552B-MSMT-TR-67 (est; 6 pins, mid-mount, body 14 x 6; plug opening at -x) ----
-b = ""
-for num, x, y in ((1, -3.5, -4.25), (4, 0.5, -4.25), (6, 4.5, -4.25), (2, 6.4, 4.25), (3, 2.0, 4.25), (5, -2.0, 4.25)):   # rev 4: pads 0.3 mm clear of the 6.2 mm notch
-    b += pad(num, x, y, 1.2, 1.6)
-write("SameSky_SJ-3552B-MSMT-TR-67", "Same Sky SJ-3552B-MSMT-TR-67 IP67 mid-mount jack. EST LAND: replace with vendor footprint (SnapMagic/SamacSys) before order. Board cut-out 14 x 5.2", b, 14.0, 6.0)
 
 # ---- Hirose DM3CS-SF: vendor land, made in fp_j5_sw.py (11 Dec 2026) ----
 
@@ -123,7 +113,9 @@ print("footprints:", sorted(os.listdir(OUT)))
 # ---- J5 Hirose DM3CS-SF + Panasonic EVP-AKE31A: vendor land exactly (fp_j5_sw.py, 11 Dec 2026) ----
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fp_j5_sw
+import fp_j1_j3_u9
 fp_j5_sw.write_all(OUT)
+fp_j1_j3_u9.write_all(OUT)
 
 # ---- 4 mm 4-leg metal snap dome on F.Cu: centre pad 1.5 mm (pin 1), 4 leg pads on GND (pin 2) ----
 b = '  (pad "1" smd circle (at 0 0) (size 1.5 1.5) (layers "F.Cu" "F.Mask"))\n'

@@ -155,9 +155,21 @@ def test_oval_drill():
     assert ft.read_pads(path)[0]["drill"] == 0.65
 
 
+def test_npth_in_land():
+    import os, tempfile
+    fp = ('(footprint "T_n" (pad "" np_thru_hole custom (at 1 2) (size 0.6 0.6) (drill 0.6) (layers "F.Cu" "F.Mask")'
+          ' (primitives (gr_poly (pts (xy -0.4 -0.7) (xy 0.95 -0.7) (xy 0.95 0.45) (xy -0.4 0.45)) (width 0) (fill yes)))))')
+    path = os.path.join(tempfile.mkdtemp(), "T_n.kicad_mod")
+    open(path, "w").write(fp)
+    h, c = ft.read_pads(path)
+    assert (h["cls"], h["x"], h["y"], h["drill"]) == ("np", 1.0, 2.0, 0.6)
+    assert c["cls"] == "cu" and c["drill"] == "" and abs(c["w"] - 1.35) < 1e-9 and abs(c["h"] - 1.15) < 1e-9
+
+
 for fn in [test_read, test_pass, test_fail_x, test_missing_extra, test_real_lib,
            test_custom_paste_keepout_pass, test_keepout_moved_fails, test_keepout_missing_fails,
-           test_custom_bbox_fails, test_layer_class_no_cross_match, test_custom_circle_bbox, test_oval_drill]:
+           test_custom_bbox_fails, test_layer_class_no_cross_match, test_custom_circle_bbox, test_oval_drill,
+           test_npth_in_land]:
     fn()
     print(fn.__name__, "ok")
 print("ALL TESTS PASS")

@@ -86,6 +86,14 @@ def main():
                         fails.append(f"track/via {t.GetNetname()} within 0.10 mm of "
                                      f"{pad.GetParentFootprint().GetReference()} pad {pad.GetNumber()}")
                         break
+
+        p = subprocess.run([sys.executable, os.path.join(HERE, "upd_fp.py"), BOARD, LIB, out, "R5@139;148;90"],
+                           cwd=ROOT, capture_output=True, text=True)
+        r5 = pcbnew.LoadBoard(out).FindFootprintByReference("R5")
+        ck(p.returncode == 0 and same(r5.GetPosition(), pcbnew.VECTOR2I(pcbnew.FromMM(139), pcbnew.FromMM(148)))
+           and abs(r5.GetOrientationDegrees() - 90) < 1e-4, "R5@: move failed")
+        ck(sorted(x.GetNetname() for x in r5.Pads()) == sorted(x.GetNetname() for x in old["R5"].Pads()),
+           "R5@: nets changed")
     finally:
         shutil.rmtree(td, ignore_errors=True)
 

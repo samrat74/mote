@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Update named footprints from a library (keep place/side/nets/fields), then
 delete tracks/vias that now touch a new pad or dangle.
-Run: upd_fp.py in.kicad_pcb lib.pretty out.kicad_pcb REF[,REF...]"""
+Run: upd_fp.py in.kicad_pcb lib.pretty out.kicad_pcb REF[,REF...]
+REF@x;y;rot (KiCad mm, deg) only moves that footprint (no lib reload), with the same cleanup."""
 import sys, pcbnew
 import wx; wx.DisableAsserts()
 CLR, TOL = pcbnew.FromMM(0.10), pcbnew.FromMM(0.001)
@@ -54,8 +55,14 @@ def main():
     board = pcbnew.LoadBoard(brd_path)
     newfps = []
     for ref in refs.split(','):
-        ref = ref.strip()
+        ref, _, mv = ref.strip().partition('@')
         old = next(f for f in board.GetFootprints() if f.GetReference() == ref)
+        if mv:
+            x, y, rot = map(float, mv.split(';'))
+            old.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y)))
+            old.SetOrientationDegrees(rot); newfps.append(old)
+            print(f"{ref}: moved to ({x}, {y}) rot {rot}")
+            continue
         new = pcbnew.FootprintLoad(lib, old.GetFPID().GetLibItemName())
         new.SetFPID(old.GetFPID()); board.Add(new)
         if old.IsFlipped():

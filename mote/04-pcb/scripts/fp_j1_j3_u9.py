@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""J1 Same Sky UJ20, J3 Same Sky SJ-3552B and U9 Infineon LLGA-5 footprints, vendor land exactly.
+Called by gen_footprints.py; also runs alone: python3 fp_j1_j3_u9.py <out Mote.pretty>
+Vendor values are hard-coded from 06-check/footprint-drawings/J1_UJ20.csv and J3_U9_vendor.csv.
+"""
+import math, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fp_j5_sw import _rect, _pad, _head
+
+
+def _line(x0, y0, x1, y1, layer, w=0.05):
+    return (f'  (fp_line (start {x0:.3f} {y0:.3f}) (end {x1:.3f} {y1:.3f}) '
+            f'(stroke (width {w}) (type solid)) (layer "{layer}"))\n')
+
+
+# ---- SameSky_UJ20-C-H-G-MSMT-P16-67: J1_UJ20.csv ----
+J1_SIGNAL = [
+    ("A1", -3.165, -2.865, 0.53, 1.08), ("B12", -3.165, -2.865, 0.53, 1.08),
+    ("A4", -2.365, -2.865, 0.53, 1.08), ("B9", -2.365, -2.865, 0.53, 1.08),
+    ("B8", -1.75, -2.865, 0.3, 1.08), ("A5", -1.25, -2.865, 0.3, 1.08),
+    ("B7", -0.75, -2.865, 0.3, 1.08), ("A6", -0.25, -2.865, 0.3, 1.08),
+    ("A7", 0.25, -2.865, 0.3, 1.08), ("B6", 0.75, -2.865, 0.3, 1.08),
+    ("A8", 1.25, -2.865, 0.3, 1.08), ("B5", 1.75, -2.865, 0.3, 1.08),
+    ("B4", 2.365, -2.865, 0.53, 1.08), ("A9", 2.365, -2.865, 0.53, 1.08),
+    ("B1", 3.165, -2.865, 0.53, 1.08), ("A12", 3.165, -2.865, 0.53, 1.08),
+]
+J1_SLOT = [(-5.745, 2.475), (-5.745, 0.775), (5.745, 2.475), (5.745, 0.775)]   # J1_UJ20.csv S1 slots
+J1_CU = [(-5.6225, "F.Cu"), (-5.6225, "B.Cu"), (5.6225, "F.Cu"), (5.6225, "B.Cu")]   # shell copper
+
+
+def uj20():
+    b = ""
+    for num, x, y, w, h in J1_SIGNAL:
+        b += _pad(num, x, y, w, h, '"F.Cu" "F.Paste" "F.Mask"')
+    for x, y in J1_SLOT:
+        b += (f'  (pad "S1" thru_hole oval (at {x:.4f} {y:.4f}) (size 1.0 1.55) '
+              f'(drill oval 0.65 1.2) (layers "*.Cu" "*.Mask"))\n')
+    for x, layer in J1_CU:
+        side = layer[0]
+        b += (f'  (pad "S1" smd roundrect (at {x:.4f} 1.625) (size 1.525 3.5) '
+              f'(layers "{layer}" "{side}.Mask") (roundrect_rratio 0.41))\n')
+    s = _head("SameSky_UJ20-C-H-G-MSMT-P16-67",
+              "Same Sky UJ20-C-H-G-MSMT-1A-P16-TR-67 p3, vendor land; notch 9.72 x 5.85 in Edge.Cuts",
+              (0, -5.5), (0, 5.0))
+    s += _rect("F.Fab", -4.47, -3.675, 4.47, 3.675)
+    s += _rect("F.CrtYd", -6.64, -4.9, 6.64, 4.18)
+    s += _line(-6.64, 3.525, 6.64, 3.525, "Dwgs.User")          # PCB edge
+    for x in (-4.86, 4.86):                                     # notch outline
+        s += _line(x, 3.525, x, -2.326, "Dwgs.User")
+    s += _line(-4.86, -2.326, 4.86, -2.326, "Dwgs.User")
+    return s + b + ")\n"
+
+
+# ---- SameSky_SJ-3552B-MSMT-TR-67: J3_U9_vendor.csv ----
+J3_PADS = [("1", -5.26, -4.70, 1.8, 0.9), ("3", -2.17, -4.70, 1.8, 0.9),
+           ("2", 2.62, -4.70, 1.8, 0.9), ("4", -5.18, 4.70, 1.8, 0.9),
+           ("5", -1.23, 4.70, 1.8, 0.9), ("6", 1.57, 4.70, 1.8, 0.9)]
+
+
+def sj3552b():
+    b = ""
+    for num, x, y, w, h in J3_PADS:
+        b += _pad(num, x, y, w, h, '"F.Cu" "F.Paste" "F.Mask"')
+    s = _head("SameSky_SJ-3552B-MSMT-TR-67",
+              'vendor \\"Recommended PCB Layout\\" p2, cut-out 8.30 x 13.10 R0.50',
+              (0, -6.0), (0, 6.0))
+    s += _rect("F.Fab", -6.8, -4.15, 6.3, 4.15)
+    s += _rect("F.CrtYd", -7.05, -5.4, 6.55, 5.4)
+    s += _line(-6.8, -5.4, -6.8, 5.4, "Dwgs.User")              # PCB edge
+    return s + b + ")\n"
+
+
+# ---- Infineon_LLGA-5_4x3mm: J3_U9_vendor.csv ----
+U9_PADS = [("1", -1.50, -0.85), ("2", -0.80, -0.85), ("3", -1.50, 0.85), ("4", -0.80, 0.85)]
+
+
+def _slot_pts(a):
+    """Stencil slot outline relative to its pad anchor at (0.68 + 0.8 cos a, 0.8 sin a)."""
+    half = math.radians(11.034)
+    cx, cy = 0.68, 0.0
+    ax, ay = cx + 0.8 * math.cos(a), 0.8 * math.sin(a)
+
+    def rel(r, t):
+        return cx + r * math.cos(t) - ax, cy + r * math.sin(t) - ay
+
+    def arc(r, t0, t1):
+        n = max(2, int(math.ceil(abs(t1 - t0) / math.radians(2))) + 1)
+        return [rel(r, t0 + (t1 - t0) * i / (n - 1)) for i in range(n)]
+
+    def cap(t, phi0):
+        px, py = cx + 0.8 * math.cos(t), cy + 0.8 * math.sin(t)
+        er = (math.cos(t), math.sin(t))
+        et = (-math.sin(t), math.cos(t))
+        out = []
+        for i in range(13):
+            p = phi0 + math.pi * i / 12
+            out.append((px + 0.2 * (math.cos(p) * er[0] + math.sin(p) * et[0]) - ax,
+                        py + 0.2 * (math.cos(p) * er[1] + math.sin(p) * et[1]) - ay))
+        return out
+
+    pts = arc(1.0, a - half, a + half)
+    pts += cap(a + half, 0.0)[1:]
+    pts += arc(0.6, a + half, a - half)[1:]
+    pts += cap(a - half, math.pi)[1:-1]
+    return pts
+
+
+def llga5():
+    b = ""
+    for num, x, y in U9_PADS:
+        b += (f'  (pad "{num}" smd rect (at {x:.4f} {y:.4f}) (size 0.45 0.75) '
+              f'(layers "F.Cu" "F.Mask") (solder_mask_margin 0.05))\n')
+    b += ('  (pad "5" smd custom (at 0.68 -0.81) (size 0.4 0.4) (layers "F.Cu" "F.Mask")\n'
+          '    (options (clearance outline) (anchor circle))\n'
+          '    (primitives (gr_circle (center 0 0.81) (end 0.81 0.81) (width 0.46) (fill none))))\n')
+    b += '  (pad "" np_thru_hole circle (at 0.68 0) (size 0.8 0.8) (drill 0.8) (layers "*.Cu" "*.Mask"))\n'
+    for _num, x, y in U9_PADS:
+        b += _pad("", x, y, 0.4, 0.65, '"F.Paste"')
+    for k in range(6):
+        a = math.radians(60 * k)
+        ax, ay = 0.68 + 0.8 * math.cos(a), 0.8 * math.sin(a)
+        poly = " ".join(f"(xy {px:.4f} {py:.4f})" for px, py in _slot_pts(a))
+        b += (f'  (pad "" smd custom (at {ax:.4f} {ay:.4f}) (size 0.1 0.1) (layers "F.Paste")\n'
+              f'    (options (clearance outline) (anchor circle))\n'
+              f'    (primitives (gr_poly (pts {poly}) (width 0) (fill yes))))\n')
+    s = _head("Infineon_LLGA-5_4x3mm",
+              "Infineon IM72D128 LLGA-5 4x3, Fig. 12/13 vendor land; sound port d0.8",
+              (0, -2.5), (0, 2.5))
+    s += _rect("F.Fab", -2, -1.5, 2, 1.5)
+    s += _rect("F.CrtYd", -2.25, -1.75, 2.25, 1.75)
+    s += ('  (fp_circle (center -2.1 -1.1) (end -2.0 -1.1) '
+          '(stroke (width 0.1) (type solid)) (fill solid) (layer "F.SilkS"))\n')
+    return s + b + ")\n"
+
+
+def write_all(out):
+    for name, fn in (("SameSky_UJ20-C-H-G-MSMT-P16-67", uj20),
+                     ("SameSky_SJ-3552B-MSMT-TR-67", sj3552b),
+                     ("Infineon_LLGA-5_4x3mm", llga5)):
+        open(os.path.join(out, name + ".kicad_mod"), "w").write(fn())
+
+
+if __name__ == "__main__":
+    write_all(sys.argv[1])

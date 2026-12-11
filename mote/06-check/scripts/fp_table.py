@@ -89,6 +89,9 @@ def read_pads(path):
                 polys += [_circle_box(g) for g in item[1:]
                           if isinstance(g, list) and g and str(g[0]) == "gr_circle"]
         p["cls"] = _layer_class(layers, p["type"])
+        if p["cls"] == "np" and p["shape"] == "custom" and polys:   # NPTH inside a copper land: hole row + cu row
+            pads.append(dict(p, w=0.0, h=0.0))
+            p.update(cls="cu", drill="")
         if p["shape"] == "custom" and polys:
             pts = [(p["x"] + x, p["y"] + y) for poly in polys for x, y in poly]
             ax, ay = p["w"] / 2, p["h"] / 2
@@ -198,9 +201,12 @@ def main(argv):
     ap.add_argument("pretty")
     ap.add_argument("out")
     ap.add_argument("names")
-    ap.add_argument("--drawing")
+    ap.add_argument("--drawing", action="append", default=[], help="CSV; give it again for more CSVs")
     a = ap.parse_args(argv)
-    groups = read_drawing(a.drawing) if a.drawing else {}
+    groups = {}
+    for csv_path in a.drawing:
+        for fp, rows in read_drawing(csv_path).items():
+            groups.setdefault(fp, []).extend(rows)
     names = [n for n in a.names.split(",") if n]
     lines, codes = [], []
     for name in names:
