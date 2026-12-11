@@ -13,4 +13,7 @@ P1 did not change `00-requirements/`. The coordinator must approve these changes
 | CR-7 | requirements R1.5 / bmodel.py | Charge current: set ICHG 500-600 mA (0.5C of 1,200 mAh). Input limit 500 mA (USB default) or 1 A on a USB-C 1.5 A source. | Cell standard charge 0.5C | P3 (power manager) |
 | CR-8 | pinmap.md | BQ25186 reads its TS pin only on USB. So two NTCs: board NTC RT1 (touching the cell) on BQ25186 TS; cell NTC lead on MAX17260 TH. | TI DS table 6-7 (TS only in charger mode) | P2 (NTC near cell), P3 |
 
-Open (not a change, but a risk): microSD VDD is always on (idle current of some cards is 0.1-0.3 mA). No free GPIO for a load switch. P3 must put the card in sleep. If the standby test fails, use GPIO45 (strap pin; low at reset is OK) for a P-FET switch.
+| CR-9 | pinmap.md (GPIO45) | GPIO45 = SD_PWR_EN (TPS22917 load switch, high = card on, R41 100k pull-down keeps it low at boot = 3.3 V flash strap). Firmware: set high, wait 5 ms, then init card. Before off: unmount, set CMD/CLK/D0-D3 to input, then set low. | E25 (Samrat, 11 Dec) | P3 |
+| CR-10 | keys | Side keys SW2-SW4 = Panasonic EVP-AKE31A (IP67 side push). Centre key SW1 = 4 mm metal dome on F.Cu. Mechanical data in KEYS.md. | E26 (Samrat, 11 Dec) | P2/A2 (case), P4 (footprints) |
+
+Closed 11 Dec: the "microSD VDD always on" risk. E25 added the load switch (see CR-9).

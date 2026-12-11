@@ -61,24 +61,34 @@ WHEEL_C, WHEEL_D, CKEY_D = (23.5, 18.5), 34.0, 11.0
 # bottom band (y < 18), where there is no cell.
 PARTS = {
  # name: (x0, y0, w, l, side, h, metal)   side B = board back, F = board front, L = on the lid
- "module_ESP32S3_WROOM1": (21.5, 50.0, 25.5, 18.0, "B", 3.1, True),   # sideways, antenna at the right wall
- "antenna_zone":          (40.5, 50.0, 6.5, 18.0, "B", 3.1, False),
- "oled_fpc_connector":    (15.0, 32.0, 18.0, 4.0, "B", 1.2, True),
+ "module_ESP32S3_WROOM1U": (21.3, 49.8, 19.2, 19.2, "B", 3.1, True), # WROOM-1U (P4 rev), u.FL at the right end
+ "uFL_plug_clearance":    (38.7, 57.0, 2.4, 4.4, "B", 5.2, False),   # mated u.FL above the module, beside the cell
+ "fpc_antenna_2G4":       (6.5, 0.0, 34.9, 0.3, "W", 9.0, False),    # Molex 146153 34.9 x 9.0 x 0.1, in a 0.3 mm wall pocket
+ "oled_fpc_connector":    (13.5, 28.3, 21.1, 7.7, "B", 2.0, True),  # FH12-30S courtyard (CR-P4-2)
  "microSD_hinge_DM3CS":   (7.4, 2.4, 14.5, 13.6, "B", 1.9, True),     # under the hatch (envelope est)
- "usbc_UJ20_67_midmount": (39.55, 30.0, 7.45, 11.74, "B", 1.45, True),# right wall
- "jack_SJ3552B_67":       (33.0, 20.5, 14.0, 6.0, "B", 2.65, True),   # right wall, axis along x
- "speaker_1511":          (25.5, 3.0, 15.0, 11.0, "B", 3.5, True),    # bottom band, lid grille
- "LRA_VG0832012":         (8.0, 22.0, 8.0, 8.0, "B", 3.25, True),
- "side_key_1":            (0.2, 41.0, 3.5, 6.0, "B", 3.5, True),
- "side_key_2":            (0.2, 50.0, 3.5, 6.0, "B", 3.5, True),
- "side_key_3":            (0.2, 59.0, 3.5, 6.0, "B", 3.5, True),
- "cell_603450":           (4.0, 18.1, 35.0, 54.0, "L", CELL_T, True),
- "light_sensor_LTR303":   (41.4, 44.0, 2.0, 2.0, "F", 0.7, False),
+ "usbc_UJ20_67_midmount": (39.55, 28.0, 7.45, 11.74, "B", 1.45, True),# right wall
+ "jack_SJ3552B_67":       (33.0, 41.0, 14.0, 6.0, "B", 2.65, True),   # right wall, axis along x
+ "speaker_1511":          (25.5, 6.8, 15.0, 11.0, "B", 3.5, True),    # bottom band, lid grille
+ "LRA_VG0832012":         (5.0, 19.0, 8.0, 8.0, "B", 3.25, True),
+ "side_key_1":            (0.2, 42.05, 2.9, 3.9, "B", 1.6, True),   # EVP-AKE31A (KEYS.md)
+ "side_key_2":            (0.2, 51.05, 2.9, 3.9, "B", 1.6, True),   # EVP-AKE31A (KEYS.md)
+ "side_key_3":            (0.2, 60.05, 2.9, 3.9, "B", 1.6, True),   # EVP-AKE31A (KEYS.md)
+ "cell_603450":           (4.0, 18.1, 34.5, 54.0, "L", CELL_T, True),
+ "light_sensor_LTR303":   (41.0, 69.0, 2.0, 2.0, "F", 0.7, False),
 }
 CELL = "cell_603450"
+ANT_Z = (1.2, 10.2)           # FPC antenna z range above the outer back face (CNC/SLA; + (back-1.0) for A1)
+ANT_FEED_X = 41.4             # cable exits at the +x end (right), runs up the right strip
+ANT_CABLE_NEED = None         # computed in packer
+MIC_HOLE = (4.8, 7.8)         # IM72D128 bottom-port board hole (CR-P4-3), cavity frame
+MIC_BLOCK = (0.0, 5.3, 7.5, 5.0)   # front-zone block that carries the sealed channel to the left wall
+# side-push keys (E26): parameters until 01-schematic/KEYS.md gives the part
+KEY = dict(actuator_x=0.2,    # EVP-AKE31A push plate at the board edge (KEYS.md); free play 0.15
+           z_below_board=0.8, # push-plate centre below the board back face (KEYS.md, est)
+           travel=0.25, bore=2.4, cap_d=3.8, cap_t=0.8, oring_cs=0.5, oring_id=1.5)
 FPC_SLOT = (15.0, 36.0, 18.0, 1.2)            # board slot, FPC from OLED bottom edge to back
-USB_NOTCH = (40.5, 29.9, 6.5, 11.94)          # right-edge notch for mid-mount (P4 refines)
-JACK_NOTCH = (34.0, 20.4, 13.0, 6.2)
+USB_NOTCH = (40.5, 27.9, 6.5, 11.94)          # right-edge notch for mid-mount (P4 refines)
+JACK_NOTCH = (34.0, 40.9, 13.0, 6.2)            # moved up (P4 CR-P4-1: was in the wheel)
 HATCH = dict(c=(14.65, 9.15), w=15.5, l=12.5, ledge=2.0, frame_h=1.4, hatch_t=1.2,
              screw_dx=-(7.75 + 3.0))         # one screw at the -x end, hook tab at the +x end
 
@@ -103,13 +113,9 @@ def boss_shapes(clear=0.0):
 # ---------------------------------------------------------------- board outline
 def board_outline():
     b = rect(BOARD_INSET, BOARD_INSET, CAV_W - 2 * BOARD_INSET, CAV_L - 2 * BOARD_INSET)
-    cuts = boss_shapes(BOSS_CLEAR) + [rect(*PARTS["antenna_zone"][:4]).buffer(0.0),
-                                      rect(*USB_NOTCH), rect(*JACK_NOTCH)]
-    # antenna cut: open to the left edge
-    a = PARTS["antenna_zone"]                       # open to the right edge
-    cuts[4] = rect(a[0], a[1], CAV_W - a[0] + 1, a[3])
-    cuts[5] = rect(USB_NOTCH[0], USB_NOTCH[1], CAV_W - USB_NOTCH[0] + 1, USB_NOTCH[3])
-    cuts[6] = rect(JACK_NOTCH[0], JACK_NOTCH[1], CAV_W - JACK_NOTCH[0] + 1, JACK_NOTCH[3])
+    cuts = boss_shapes(BOSS_CLEAR) + [               # notches open to the right edge
+        rect(USB_NOTCH[0], USB_NOTCH[1], CAV_W - USB_NOTCH[0] + 1, USB_NOTCH[3]),
+        rect(JACK_NOTCH[0], JACK_NOTCH[1], CAV_W - JACK_NOTCH[0] + 1, JACK_NOTCH[3])]
     b = b.difference(unary_union(cuts))
     b = b.difference(rect(*FPC_SLOT))
     if b.geom_type == "MultiPolygon":          # drop corner slivers outside the bosses
@@ -126,8 +132,12 @@ def write_outline(folder="."):
         x0, y0, w, l, side, h, metal = PARTS[k]
         keep[k] = dict(side=side, rect=[round(x0 - BOARD_INSET, 3), round(y0 - BOARD_INSET, 3), w, l],
                        max_height=h)
-    keep["antenna_zone"]["rule"] = ("Board cut away under the module antenna. No copper, no parts. "
-                                    "Keep metal as far as possible (target 15 mm; see packer report).")
+    keep["fpc_antenna_2G4"]["rule"] = ("2.4 GHz FPC antenna stuck to the INSIDE of the bottom wall (not on the board), "
+                                       "z 2.6-10.6 mm from the back face. u.FL coax (1.13 mm) runs on the lid in the right strip "
+                                       "(x 40-45 cavity frame) from the module u.FL down to the antenna.")
+    keep["uFL_plug_clearance"]["rule"] = "Mated u.FL plug must sit outside the cell area (x >= 38.7 cavity frame)."
+    keep["coax_route"] = dict(side="L", polyline=to_board([(39.5, 59.0), (43.5, 59.0), (43.5, 5.0), (41.0, 1.0)]),
+                              rule="Coax on the lid, held by 2 clips; clear of USB-C and jack bodies (z < 3 mm).")
     keep[CELL]["rule"] = (f"Cell lies on the back lid. Board-back parts over the cell area: max "
                           f"{PARTS_ZONE - 0.2:.1f} mm tall. Board NTC RT1 touches the cell (CR-8).")
     keep["bottom_band"] = dict(side="B", rect=[0.0, 0.0, CAV_W - 2 * BOARD_INSET, round(PARTS[CELL][1] - BOARD_INSET, 3)],
@@ -187,7 +197,7 @@ def packer(variant="CNC_final"):
     rep, faults = [], []
     cav = rect(0, 0, CAV_W, CAV_L)
     bosses = unary_union(boss_shapes(BOSS_CLEAR))
-    back = {k: v for k, v in PARTS.items() if v[4] == "B" and k != "antenna_zone"}
+    back = {k: v for k, v in PARTS.items() if v[4] == "B" and k != "uFL_plug_clearance"}
     cell = rect(*PARTS[CELL][:4])
     # 1. inside cavity, clear of bosses
     for k, v in PARTS.items():
@@ -229,23 +239,36 @@ def packer(variant="CNC_final"):
     wheel = Point(WHEEL_C).buffer(WHEEL_D / 2 + 0.5)
     if oled.intersects(wheel):
         faults.append("OLED panel hits the wheel")
+    for nm, cut in (("USB notch", USB_NOTCH), ("jack notch", JACK_NOTCH)):
+        if rect(*cut).intersects(Point(WHEEL_C).buffer(WHEEL_D / 2 + 0.5)):
+            faults.append(f"{nm} cuts into the wheel electrodes")
+    ls = rect(*PARTS["light_sensor_LTR303"][:4])
+    if not board_outline().contains(ls) or ls.intersects(oled):
+        faults.append("light sensor not on solid board / under the OLED")
     if rect(*FPC_SLOT).intersects(Point(WHEEL_C).buffer(WHEEL_D / 2)):
         faults.append("FPC slot inside the wheel electrodes")
     # 5. antenna distances to metal
-    ant = rect(*PARTS["antenna_zone"][:4])
-    rep.append("Antenna zone to metal parts (target 15 mm, R2.6):")
+    ant = rect(*PARTS["fpc_antenna_2G4"][:4])
+    rep.append("FPC antenna (bottom wall) to metal parts (target 15 mm, R2.6; cell >= 12 mm):")
+    ux = PARTS["uFL_plug_clearance"]
+    path = (abs(43.5 - (ux[0] + 1.2)) + abs((ux[1] + 2.2) - 2.0) + abs(43.5 - ANT_FEED_X)
+            + (zstack(variant)["z_pcb_back"] - VARIANTS[variant]["back"]) + 8.0)   # + 8 mm slack
+    rep.append(f"u.FL cable route length (est, incl. 8 mm slack): {path:.0f} mm")
+    if path > 50:
+        faults.append(f"antenna cable needs about {path:.0f} mm; 1461530050 has 50 mm -> use 1461530100 (100 mm) (est)")
+    if rect(*PARTS["uFL_plug_clearance"][:4]).intersection(rect(*PARTS[CELL][:4])).area > 1e-6:
+        faults.append("u.FL plug is over the cell (no height there)")
     for k, v in back.items():
-        if v[6] and k != "module_ESP32S3_WROOM1":
-            pass
+        pass
     for k, v in list(back.items()) + [(CELL, PARTS[CELL])]:
-        if v[6] and k != "module_ESP32S3_WROOM1":
+        if v[6]:
             d = ant.distance(rect(*v[:4]))
             if d < 15:
                 rep.append(f"  {k}: {d:.1f} mm  {'(< 5 mm)' if d < 5 else ''}")
-            if d < 5:
+            if d < (12 if k == CELL else 5):
                 faults.append(f"antenna only {d:.1f} mm from {k} (R2.6 wants 15 mm; RF risk, P4/P6 to judge)")
     # 6. free area for chips (board back, not under the cell, not in notches/antenna)
-    used = unary_union([rect(*v[:4]) for k, v in back.items()] + [rect(*PARTS["antenna_zone"][:4]), frame])
+    used = unary_union([rect(*v[:4]) for k, v in back.items()] + [frame])
     free = board_outline().difference(used).difference(bosses)
     free_big = [g for g in getattr(free, "geoms", [free]) if g.area > 6]
     free_a = sum(g.area for g in free_big)

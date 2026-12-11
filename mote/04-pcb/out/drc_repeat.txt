@@ -1,0 +1,774 @@
+** Drc report for mote.kicad_pcb **
+** Created on 2026-12-11 04:37:24 **
+
+** Found 185 DRC violations **
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(141.8000 mm, 102.2000 mm): Footprint U11
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(123.3000 mm, 153.7000 mm): Footprint E1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(123.3000 mm, 153.7000 mm): Footprint SW1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(106.1021 mm, 139.0347 mm): Footprint R21
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(114.8041 mm, 115.9701 mm): Footprint TP3
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(109.9000 mm, 122.0000 mm): Footprint TP10
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(123.2583 mm, 168.7152 mm): Footprint R31
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(118.9927 mm, 111.5512 mm): Footprint C37
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(102.6035 mm, 123.0045 mm): Footprint TP6
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(127.8053 mm, 128.8338 mm): Footprint C20
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(106.8056 mm, 124.9018 mm): Footprint TP2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(115.0046 mm, 127.2473 mm): Footprint R9
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(141.9266 mm, 103.2423 mm): Footprint R35
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(126.3674 mm, 124.0015 mm): Footprint C32
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(125.3522 mm, 148.0020 mm): Footprint C22
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(142.0918 mm, 107.9204 mm): Footprint R7
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(106.5553 mm, 127.4447 mm): Footprint TP31
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(112.2561 mm, 119.5634 mm): Footprint TP11
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(105.5000 mm, 144.5000 mm): Footprint U13
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(139.7793 mm, 147.3426 mm): Footprint R12
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(139.8000 mm, 128.2000 mm): Footprint J3
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(122.8044 mm, 130.9785 mm): Footprint R11
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(141.4277 mm, 101.2182 mm): Footprint R34
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(128.8389 mm, 147.5876 mm): Footprint C14
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(109.0000 mm, 137.8000 mm): Footprint U10
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(118.9927 mm, 114.0488 mm): Footprint C38
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(109.3251 mm, 143.5686 mm): Footprint R23
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(119.7174 mm, 131.9515 mm): Footprint C24
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(138.1500 mm, 149.8000 mm): Footprint C13
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(141.2637 mm, 147.3362 mm): Footprint R15
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(100.0000 mm, 128.2000 mm): Footprint SW2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(120.4685 mm, 133.9240 mm): Footprint C21
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(103.3415 mm, 115.4614 mm): Footprint TP9
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(113.5653 mm, 134.4638 mm): Footprint C3
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(106.1021 mm, 136.5653 mm): Footprint R20
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(122.7261 mm, 150.1853 mm): Footprint C25
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(102.8332 mm, 158.1204 mm): Footprint U14
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(126.6548 mm, 101.5299 mm): Footprint R2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(138.2486 mm, 147.3602 mm): Footprint C15
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(143.0750 mm, 138.3300 mm): Footprint J1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(101.4602 mm, 164.1465 mm): Footprint R17
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(105.0046 mm, 122.2527 mm): Footprint TP30
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(143.0904 mm, 148.1228 mm): Footprint R5
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(123.8693 mm, 124.3585 mm): Footprint C7
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(123.2511 mm, 166.4413 mm): Footprint R28
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(129.1019 mm, 101.3319 mm): Footprint C36
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(110.8725 mm, 132.0872 mm): Footprint TP8
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(116.3576 mm, 127.3526 mm): Footprint R6
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(106.9546 mm, 119.5703 mm): Footprint TP19
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(108.8000 mm, 149.2000 mm): Footprint M1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(126.1738 mm, 146.3057 mm): Footprint C11
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(106.3013 mm, 154.0019 mm): Footprint R24
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(118.9638 mm, 108.6103 mm): Footprint R41
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(111.7439 mm, 124.4366 mm): Footprint TP12
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(111.9111 mm, 137.7066 mm): Footprint C39
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(127.6021 mm, 131.2653 mm): Footprint C16
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(125.1043 mm, 131.0836 mm): Footprint C26
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(133.6000 mm, 149.8000 mm): Footprint U6
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(105.4988 mm, 156.8683 mm): Footprint R32
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(118.6306 mm, 119.0988 mm): Footprint L1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(114.9879 mm, 121.0025 mm): Footprint TP13
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(123.5500 mm, 163.0000 mm): Footprint C33
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(112.0000 mm, 103.4000 mm): Footprint J2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(144.0386 mm, 122.1953 mm): Footprint C18
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(116.8366 mm, 132.6358 mm): Footprint C27
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(117.5000 mm, 102.5000 mm): Footprint SW5
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(134.5319 mm, 101.6129 mm): Footprint R10
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(106.9875 mm, 130.0111 mm): Footprint TP7
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(124.1300 mm, 156.5477 mm): Footprint R16
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(109.6557 mm, 129.7011 mm): Footprint TP32
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(143.3427 mm, 146.7065 mm): Footprint R3
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(143.5973 mm, 145.2742 mm): Footprint C5
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(130.7000 mm, 112.8000 mm): Footprint U1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(109.5707 mm, 119.4803 mm): Footprint TP14
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(105.2536 mm, 168.0672 mm): Footprint R30
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(127.2309 mm, 133.7503 mm): Footprint C17
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(118.9150 mm, 122.8264 mm): Footprint C9
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(136.4000 mm, 136.5000 mm): Footprint U2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(132.8000 mm, 159.9000 mm): Footprint LS1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(138.2486 mm, 152.2398 mm): Footprint FB1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(112.1262 mm, 126.8984 mm): Footprint TP18
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(109.8764 mm, 134.7744 mm): Footprint R19
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(141.2637 mm, 152.2638 mm): Footprint R40
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(107.4569 mm, 122.2506 mm): Footprint TP17
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(123.8500 mm, 141.4000 mm): Footprint J4
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(142.0250 mm, 112.8000 mm): Footprint C35
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(109.3213 mm, 127.3129 mm): Footprint TP20
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(127.0000 mm, 126.4378 mm): Footprint C28
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(123.8500 mm, 133.1000 mm): Footprint C2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(113.5711 mm, 129.7553 mm): Footprint RT1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(102.3563 mm, 141.7149 mm): Footprint R26
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(114.9632 mm, 131.0305 mm): Footprint R18
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(118.1657 mm, 129.5987 mm): Footprint C30
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(121.7608 mm, 146.3935 mm): Footprint C12
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(136.2000 mm, 143.2000 mm): Footprint U8
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(143.9326 mm, 119.7015 mm): Footprint C19
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(111.2592 mm, 154.4777 mm): Footprint C34
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(140.9500 mm, 149.8000 mm): Footprint R14
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(102.3602 mm, 144.2465 mm): Footprint C31
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(141.0870 mm, 145.1381 mm): Footprint C4
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(111.5000 mm, 142.4000 mm): Footprint L2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(104.6000 mm, 164.4000 mm): Footprint U9
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(116.6000 mm, 149.6000 mm): Footprint U12
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(123.1832 mm, 158.6610 mm): Footprint R25
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(112.3500 mm, 122.0000 mm): Footprint TP1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(131.4790 mm, 101.6451 mm): Footprint C1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(141.9961 mm, 115.7788 mm): Footprint R33
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(130.3744 mm, 129.7028 mm): Footprint C10
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(145.4315 mm, 147.0151 mm): Footprint R4
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(139.7793 mm, 152.2574 mm): Footprint R13
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(121.9890 mm, 148.2819 mm): Footprint C23
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(139.5500 mm, 149.8000 mm): Footprint FB2
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(115.1908 mm, 113.4777 mm): Footprint TP5
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(116.5254 mm, 129.7705 mm): Footprint C40
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(109.0000 mm, 115.0000 mm): Footprint J6
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(123.9321 mm, 160.5241 mm): Footprint R29
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(128.0000 mm, 152.5000 mm): Footprint U7
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(115.0935 mm, 133.4669 mm): Footprint C29
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(118.1126 mm, 125.9768 mm): Footprint C6
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(116.1389 mm, 124.3583 mm): Footprint R8
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(100.0000 mm, 110.2000 mm): Footprint SW4
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(100.0000 mm, 119.2000 mm): Footprint SW3
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(114.8925 mm, 118.4878 mm): Footprint TP16
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(105.6489 mm, 159.5587 mm): Footprint R27
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(130.5000 mm, 132.5000 mm): Footprint U3
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(122.0000 mm, 127.5000 mm): Footprint U4
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(114.4500 mm, 163.0000 mm): Footprint J5
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(142.1115 mm, 110.3095 mm): Footprint R1
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(108.5968 mm, 153.9311 mm): Footprint R22
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(109.2776 mm, 124.7224 mm): Footprint TP15
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(121.3643 mm, 124.0582 mm): Footprint C8
+[lib_footprint_issues]: The current configuration does not include the library ''.
+    Local override; Severity: warning
+    @(130.0000 mm, 126.0000 mm): Footprint U5
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2548 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(114.8000 mm, 135.0000 mm): Line on Edge.Cuts
+    @(114.3952 mm, 137.6350 mm): Track [+13V_OLED] on In2.Cu, length 3.4169 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1931 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(142.9380 mm, 102.0900 mm): Line on Edge.Cuts
+    @(142.7000 mm, 102.2000 mm): Track [ALS_INT] on F.Cu, length 0.5954 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1140 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(140.3000 mm, 132.3600 mm): Line on Edge.Cuts
+    @(141.8094 mm, 146.0604 mm): Track [CC1] on F.Cu, length 4.3586 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2738 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(146.6000 mm, 125.1000 mm): Line on Edge.Cuts
+    @(134.3310 mm, 124.7627 mm): Track [CODEC_GPIO1] on F.Cu, length 0.5836 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2738 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(146.6000 mm, 125.1000 mm): Line on Edge.Cuts
+    @(134.3310 mm, 124.7627 mm): Track [CODEC_GPIO1] on F.Cu, length 0.0871 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1373 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(146.6000 mm, 125.1000 mm): Line on Edge.Cuts
+    @(134.3310 mm, 124.7627 mm): Via [CODEC_GPIO1] on F.Cu - B.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1365 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(146.6000 mm, 125.1000 mm): Line on Edge.Cuts
+    @(135.3000 mm, 124.9000 mm): Track [CODEC_GPIO1] on B.Cu, length 0.8317 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1365 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(146.6000 mm, 125.1000 mm): Line on Edge.Cuts
+    @(134.4683 mm, 124.9000 mm): Track [CODEC_GPIO1] on B.Cu, length 0.1942 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1705 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(133.8000 mm, 125.1000 mm): Line on Edge.Cuts
+    @(135.1181 mm, 123.4510 mm): Track [HP_L_JACK] on B.Cu, length 2.4298 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1659 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(133.8000 mm, 125.1000 mm): Line on Edge.Cuts
+    @(132.5760 mm, 125.9996 mm): Track [HP_R_JACK] on In2.Cu, length 7.4342 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1365 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(133.8000 mm, 131.3000 mm): Line on Edge.Cuts
+    @(137.8000 mm, 131.5000 mm): Track [HP_R_JACK] on B.Cu, length 1.3998 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2362 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(142.9860 mm, 101.1190 mm): Line on Edge.Cuts
+    @(142.7000 mm, 101.0295 mm): Track [I2C_SDA] on F.Cu, length 0.1437 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1965 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(142.9860 mm, 101.1190 mm): Line on Edge.Cuts
+    @(142.7000 mm, 101.5500 mm): Track [I2C_SDA] on F.Cu, length 0.5205 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2321 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(142.9860 mm, 101.1190 mm): Line on Edge.Cuts
+    @(142.5984 mm, 100.9279 mm): Via [I2C_SDA] on F.Cu - B.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2988 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(132.8000 mm, 136.2000 mm): Line on Edge.Cuts
+    @(134.0752 mm, 135.7629 mm): Track [I2S_DOUT] on B.Cu, length 1.9441 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1758 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(114.8000 mm, 135.0000 mm): Line on Edge.Cuts
+    @(114.6175 mm, 134.8441 mm): Track [OLED_VCOMH] on B.Cu, length 0.0607 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1353 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(132.8000 mm, 135.0000 mm): Line on Edge.Cuts
+    @(116.8967 mm, 134.8012 mm): Track [OLED_VCOMH] on B.Cu, length 2.6456 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1353 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(114.8000 mm, 135.0000 mm): Line on Edge.Cuts
+    @(114.6604 mm, 134.8012 mm): Track [OLED_VCOMH] on B.Cu, length 2.2363 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1190 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(114.8000 mm, 135.0000 mm): Line on Edge.Cuts
+    @(114.6175 mm, 137.0709 mm): Track [OLED_VCOMH] on B.Cu, length 2.2268 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2116 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(133.8000 mm, 131.3000 mm): Line on Edge.Cuts
+    @(133.4884 mm, 131.6969 mm): Track [USB_DN] on F.Cu, length 7.2290 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1648 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(133.8000 mm, 131.3000 mm): Line on Edge.Cuts
+    @(132.0852 mm, 129.9597 mm): Track [USB_DP] on In2.Cu, length 6.1542 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2665 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(140.3000 mm, 132.3600 mm): Line on Edge.Cuts
+    @(139.9700 mm, 134.0100 mm): Track [USB_SHIELD] on In2.Cu, length 1.2164 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2665 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(140.3000 mm, 132.3600 mm): Line on Edge.Cuts
+    @(139.9700 mm, 142.6500 mm): Track [USB_SHIELD] on In2.Cu, length 1.2164 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2665 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(140.3000 mm, 132.3600 mm): Line on Edge.Cuts
+    @(139.9700 mm, 144.5011 mm): Track [USB_SHIELD] on B.Cu, length 1.8511 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2743 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(114.8000 mm, 135.0000 mm): Line on Edge.Cuts
+    @(114.3500 mm, 136.3500 mm): Track [VBUS] on F.Cu, length 0.4243 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2500 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(114.8000 mm, 135.0000 mm): Line on Edge.Cuts
+    @(114.4000 mm, 135.0000 mm): Track [VBUS] on F.Cu, length 0.0707 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2500 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(114.8000 mm, 135.0000 mm): Line on Edge.Cuts
+    @(114.4000 mm, 134.8500 mm): Track [VBUS] on F.Cu, length 0.1500 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2389 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(114.8000 mm, 135.0000 mm): Line on Edge.Cuts
+    @(115.6000 mm, 133.6500 mm): Track [VBUS] on F.Cu, length 1.6971 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1531 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(143.0920 mm, 102.5550 mm): Line on Edge.Cuts
+    @(142.7000 mm, 102.8500 mm): Pad 4 [I2C_SCL] of U11 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(142.9380 mm, 102.0900 mm): Line on Edge.Cuts
+    @(142.7000 mm, 102.2000 mm): Pad 5 [ALS_INT] of U11 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.1862 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(142.9860 mm, 101.1190 mm): Line on Edge.Cuts
+    @(142.7000 mm, 101.5500 mm): Pad 6 [I2C_SDA] of U11 on F.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(146.6000 mm, 125.1000 mm): Line on Edge.Cuts
+    @(143.3000 mm, 124.9000 mm): Pad 1 [GND] of J3 on B.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(133.8000 mm, 131.3000 mm): Line on Edge.Cuts
+    @(133.4000 mm, 131.5000 mm): Pad 2 [HP_L_JACK] of J3 on B.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(133.8000 mm, 131.3000 mm): Line on Edge.Cuts
+    @(137.8000 mm, 131.5000 mm): Pad 3 [HP_R_JACK] of J3 on B.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(146.6000 mm, 125.1000 mm): Line on Edge.Cuts
+    @(139.3000 mm, 124.9000 mm): Pad 4 [GND] of J3 on B.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.0600 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(146.6000 mm, 132.3600 mm): Line on Edge.Cuts
+    @(141.8000 mm, 131.5000 mm): Pad 5 [GND] of J3 on B.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(146.6000 mm, 125.1000 mm): Line on Edge.Cuts
+    @(135.3000 mm, 124.9000 mm): Pad 6 [CODEC_GPIO1] of J3 on B.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(140.3000 mm, 132.3600 mm): Line on Edge.Cuts
+    @(139.9700 mm, 134.0100 mm): PTH pad S1 [USB_SHIELD] of J1
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; Severity: error
+    @(140.3000 mm, 132.3600 mm): Line on Edge.Cuts
+    @(139.9700 mm, 142.6500 mm): PTH pad S1 [USB_SHIELD] of J1
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; Severity: error
+    @(123.3000 mm, 153.7000 mm): Footprint E1
+    @(123.3000 mm, 153.7000 mm): Footprint SW1
+[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2000 mm; actual 0.1223 mm)
+    Rule: board setup constraints hole; Severity: error
+    @(111.3500 mm, 114.6500 mm): Track [BOOT_IO0] on F.Cu, length 1.1314 mm
+    @(111.5400 mm, 113.9840 mm): NPTH pad of J6
+[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2000 mm; actual 0.1198 mm)
+    Rule: board setup constraints hole; Severity: error
+    @(112.4000 mm, 114.1000 mm): Track [BOOT_IO0] on F.Cu, length 0.7778 mm
+    @(111.5400 mm, 113.9840 mm): NPTH pad of J6
+[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2000 mm; actual 0.0957 mm)
+    Rule: board setup constraints hole; Severity: error
+    @(111.8500 mm, 114.6500 mm): Track [BOOT_IO0] on F.Cu, length 0.5000 mm
+    @(111.5400 mm, 113.9840 mm): NPTH pad of J6
+[clearance]: Clearance violation (netclass 'Power' clearance 0.1100 mm; actual 0.1000 mm)
+    Rule: netclass 'Power'; Severity: error
+    @(129.6000 mm, 133.3000 mm): Track [SYS] on B.Cu, length 0.0196 mm
+    @(129.6000 mm, 132.9000 mm): Track [VBAT] on B.Cu, length 0.4170 mm
+[clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1444 mm)
+    Rule: netclass 'USB'; Severity: error
+    @(135.3142 mm, 133.8628 mm): Via [USB_DN] on F.Cu - B.Cu
+    @(135.6000 mm, 133.4000 mm): Track [VBUS] on B.Cu, length 0.0500 mm
+[clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1444 mm)
+    Rule: netclass 'USB'; Severity: error
+    @(135.3142 mm, 133.8628 mm): Via [USB_DN] on F.Cu - B.Cu
+    @(135.5500 mm, 133.4000 mm): Track [VBUS] on B.Cu, length 0.0707 mm
+[clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1449 mm)
+    Rule: netclass 'USB'; Severity: error
+    @(135.3142 mm, 133.8628 mm): Via [USB_DN] on F.Cu - B.Cu
+    @(135.4000 mm, 133.3500 mm): Track [VBUS] on B.Cu, length 0.0707 mm
+[clearance]: Clearance violation (netclass 'USB' clearance 0.1500 mm; actual 0.1449 mm)
+    Rule: netclass 'USB'; Severity: error
+    @(135.3142 mm, 133.8628 mm): Via [USB_DN] on F.Cu - B.Cu
+    @(135.5000 mm, 133.3500 mm): Track [VBUS] on B.Cu, length 0.1000 mm
+[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2000 mm; actual 0.1847 mm)
+    Rule: board setup constraints hole; Severity: error
+    @(139.3300 mm, 135.1300 mm): Pad A1 [GND] of J1 on B.Cu
+    @(140.4700 mm, 135.4400 mm): NPTH pad of J1
+[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2000 mm; actual 0.1847 mm)
+    Rule: board setup constraints hole; Severity: error
+    @(139.3300 mm, 141.5300 mm): Pad A12 [GND] of J1 on B.Cu
+    @(140.4700 mm, 141.2200 mm): NPTH pad of J1
+[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2000 mm; actual 0.1847 mm)
+    Rule: board setup constraints hole; Severity: error
+    @(139.3300 mm, 141.5300 mm): Pad B1 [GND] of J1 on B.Cu
+    @(140.4700 mm, 141.2200 mm): NPTH pad of J1
+[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2000 mm; actual 0.1847 mm)
+    Rule: board setup constraints hole; Severity: error
+    @(139.3300 mm, 135.1300 mm): Pad B12 [GND] of J1 on B.Cu
+    @(140.4700 mm, 135.4400 mm): NPTH pad of J1
+[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2000 mm; actual 0.1800 mm)
+    Rule: board setup constraints hole; Severity: error
+    @(104.6000 mm, 163.7200 mm): NPTH pad of U9
+    @(105.4100 mm, 163.7200 mm): Pad 5 [GND] of U9 on B.Cu
+
+** Found 39 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(131.1625 mm, 150.5500 mm): Pad 3 [+1V8_CODEC] of U6 on B.Cu
+    @(138.1500 mm, 150.2800 mm): Pad 1 [+1V8_CODEC] of C13 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(138.1500 mm, 150.2800 mm): Pad 1 [+1V8_CODEC] of C13 on B.Cu
+    @(137.1500 mm, 142.0625 mm): Track [+1V8_CODEC] on B.Cu, length 2.2822 mm
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(140.9500 mm, 150.3100 mm): Pad 1 [CODEC_AIN] of R14 on B.Cu
+    @(134.3500 mm, 147.3625 mm): Track [CODEC_AIN] on B.Cu, length 0.5000 mm
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(114.8041 mm, 115.9701 mm): Pad 1 [CODEC_MICBIAS] of TP3 on B.Cu
+    @(133.3500 mm, 147.3625 mm): Pad 12 [CODEC_MICBIAS] of U6 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(130.2200 mm, 104.0500 mm): Pad 33 [CODEC_RESET] of U1 on B.Cu
+    @(132.3500 mm, 152.2375 mm): Track [CODEC_RESET] on B.Cu, length 0.2879 mm
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(105.4100 mm, 163.7200 mm): Pad 5 [GND] of U9 on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(134.3500 mm, 152.2375 mm): Pad 27 [HPL] of U6 on B.Cu
+    @(143.0886 mm, 122.1953 mm): Pad 1 [HPL] of C18 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(131.5563 mm, 132.5000 mm): Track [I2C_SCL] on B.Cu, length 0.3762 mm
+    @(132.3500 mm, 147.3625 mm): Pad 10 [I2C_SCL] of U6 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(124.0443 mm, 129.0986 mm): Track [I2C_SDA] on B.Cu, length 0.7065 mm
+    @(131.4000 mm, 132.1000 mm): Pad 7 [I2C_SDA] of U3 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(131.8500 mm, 147.3625 mm): Pad 9 [I2C_SDA] of U6 on B.Cu
+    @(131.4000 mm, 132.1000 mm): Pad 7 [I2C_SDA] of U3 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(121.3500 mm, 110.8950 mm): Pad 22 [I2S_BCLK] of U1 on B.Cu
+    @(131.1625 mm, 148.5500 mm): Pad 7 [I2S_BCLK] of U6 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(121.3500 mm, 109.6250 mm): Pad 23 [I2S_WS] of U1 on B.Cu
+    @(131.1625 mm, 149.0500 mm): Pad 6 [I2S_WS] of U6 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(121.3500 mm, 113.4350 mm): Pad 20 [OLED_SCLK] of U1 on B.Cu
+    @(123.1000 mm, 143.2500 mm): Pad 14 [OLED_SCLK] of J4 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(115.1908 mm, 113.4777 mm): Pad 1 [OLED_VSL] of TP5 on B.Cu
+    @(118.6000 mm, 143.2500 mm): Pad 5 [OLED_VSL] of J4 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(136.7459 mm, 149.0500 mm): Track [SPK_M] on B.Cu, length 0.7084 mm
+    @(136.0375 mm, 151.0500 mm): Pad 23 [SPK_M] of U6 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(136.0375 mm, 150.5500 mm): Pad 22 [SPK_P] of U6 on B.Cu
+    @(134.8500 mm, 152.2375 mm): Pad 26 [SPK_P] of U6 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(128.5971 mm, 134.3225 mm): Track [SYS] on B.Cu, length 1.2740 mm
+    @(136.0375 mm, 150.0500 mm): Pad 21 [SYS] of U6 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(144.1500 mm, 142.6500 mm): PTH pad S1 [USB_SHIELD] of J1
+    @(139.9700 mm, 144.5011 mm): Track [USB_SHIELD] on B.Cu, length 1.8511 mm
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(144.1500 mm, 134.0100 mm): PTH pad S1 [USB_SHIELD] of J1
+    @(139.9700 mm, 134.0100 mm): Track [USB_SHIELD] on In2.Cu, length 1.2164 mm
+
+** Found 0 Footprint errors **
+
+** End of Report **

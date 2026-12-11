@@ -77,6 +77,7 @@ def bbox(m):
     lay = pcbnew.B_CrtYd if m.IsFlipped() else pcbnew.F_CrtYd
     cy_ = m.GetCourtyard(lay)
     b = cy_.BBox() if cy_.OutlineCount() else m.GetBoundingBox(False, False)
+    for p in m.Pads(): b.Merge(p.GetBoundingBox())      # est footprints: some pads lie outside the courtyard
     x0, x1 = pcbnew.ToMM(b.GetX()) - OX, pcbnew.ToMM(b.GetRight()) - OX
     y1, y0 = OY + H - pcbnew.ToMM(b.GetY()), OY + H - pcbnew.ToMM(b.GetBottom())
     return (x0, y0, x1, y1)
@@ -99,29 +100,46 @@ FIX = {  # ref: (x, y, rot, back)
     "J1": (*centre(K["usbc_UJ20_67_midmount"]["rect"]), 270, True),
     "J3": (*centre(K["jack_SJ3552B_67"]["rect"]), 180, True),
     "J5": (*centre(K["microSD_hinge_DM3CS"]["rect"]), 0, True),
-    "J4": (23.8, 33.0, 180, True),
-    "LS1": (32.8, 15.4, 0, True), "M1": (10.0, 30.9, 0, True),
-    "SW2": (2.2, 43.8, 90, True), "SW3": (2.2, 52.8, 90, True), "SW4": (2.2, 61.8, 90, True),
+    "J4": (*centre(K["oled_fpc_connector"]["rect"]), 0, True),   # rev 4: FPC opening faces the slot, pins at the bottom edge
+    "LS1": (*centre(K["speaker_1511"]["rect"]), 0, True), "M1": (*centre(K["LRA_VG0832012"]["rect"]), 0, True),
+    
     "E1": (23.3, 18.3, 0, False), "SW1": (23.3, 18.3, 0, False),
-    "U11": (41.8, 69.8, 0, False),
+    "U11": (40.3, 70.0, 0, False),
     "U9": (4.6, 7.6, 90, True), "J2": (12.0, 68.6, 180, True), "J6": (9.0, 57.0, 0, True),
     "SW5": (17.5, 69.5, 0, True),
     "U2": (36.4, 35.5, 90, True), "U3": (30.5, 39.5, 0, True), "U5": (30.0, 46.0, 0, True),
-    "U4": (22.0, 44.5, 0, True), "U6": (29.0, 24.9, 0, True), "U7": (28.0, 19.5, 90, True),
-    "U8": (36.2, 28.8, 90, True), "U12": (22.0, 24.0, 90, True), "U13": (5.5, 27.0, 90, True),
-    "U10": (8.0, 39.5, 0, True),
+    "U4": (22.0, 44.5, 0, True), "U6": (33.6, 22.2, 0, True), "U7": (28.0, 20.6, 90, True),
+    "U8": (36.2, 28.8, 90, True), "U12": (16.6, 22.4, 90, True), "U13": (5.3, 30.4, 90, True),
+    "U10": (9.0, 34.2, 0, True), "L2": (11.5, 29.6, 90, True),   # rev 4: out of the left routing channel (y 36-42)
 }
 for ref, (x, y, r, b) in FIX.items(): put(ref, x, y, r, b)
+x4, y4, r4, b4 = FIX["J4"]; y4 += 35.5 - bbox(fps["J4"])[3]; put("J4", x4, y4, r4, b4); FIX["J4"] = (x4, y4, r4, b4)   # body top 0.3 mm below the FPC slot
+for i, ref in enumerate(("SW2", "SW3", "SW4")):   # CR-P2-5: push plate face on board edge x=0, body into board
+    yk = centre(K[f"side_key_{i+1}"]["rect"])[1]
+    for rot in (0, 90, 180, 270):
+        put(ref, 0.0, yk, rot, True)
+        bb = bbox(fps[ref])
+        if bb[2] > 2.0 and abs((bb[1] + bb[3]) / 2 - yk) < 0.3: break
+    FIX[ref] = (0.0, yk, rot, True)
+def hit(a, b, m=0.3): return not (a[2] + m <= b[0] or b[2] + m <= a[0] or a[3] + m <= b[1] or b[3] + m <= a[1])
+for ref, (dx, dy) in {"U12": (0, -0.25), "U13": (0, 0.25)}.items():   # nudge clear of J4 (FH12) and M1 (LRA, rev 3)
+    x, y, r, bk = FIX[ref]
+    while any(hit(bbox(fps[ref]), bbox(fps[o])) for o in FIX if o != ref and fps[o].IsFlipped() == fps[ref].IsFlipped()):
+        x += dx; y += dy; put(ref, x, y, r, bk)
+    FIX[ref] = (x, y, r, bk); print("nudge", ref, round(x, 2), round(y, 2))
 
 # ---------- greedy packer for passives / test points ----------
-BLOCK = [K[k]["rect"] for k in ("antenna_zone", "speaker_1511", "LRA_VG0832012", "microSD_hinge_DM3CS")]
+BLOCK = [K[k]["rect"] for k in ("uFL_plug_clearance", "speaker_1511", "LRA_VG0832012", "microSD_hinge_DM3CS")]
 BLOCK += [[33.8, 40.7, 12.8, 6.2], [40.3, 27.7, 6.3, 11.94], [14.8, 35.4, 18.0, 2.0]]  # notches and FPC slot (outline)
+BLOCK += [[21.3, 16.3, 4.0, 4.0]]                                     # centre-key + dome-leg vias (hand-placed)
+BLOCK += [[23.3 + 7 * math.cos(math.radians(a)) - 0.8, 18.3 + 7 * math.sin(math.radians(a)) - 0.8, 1.6, 1.6] for a in (90, 210, 330)]  # electrode anchor vias
 BLOCK += [[s["centre"][0] - 2.2, s["centre"][1] - 2.2, 4.4, 4.4] for s in K["screw_bosses"]]
-placed = [bbox(fps[r]) for r in list(FIX) + ["U1"] if fps[r].IsFlipped()]
+GAP_IC, GAP_P = 0.9, 0.4     # rev 4: routing channels (Freerouting left ~50 nets open with 0.25 mm gaps)
+placed = [(bbox(fps[r]), GAP_IC if r[0] in "UJ" else 0.3) for r in list(FIX) + ["U1"] if fps[r].IsFlipped()]
 def ovl(a, b, m=0.25): return not (a[2] + m <= b[0] or b[2] + m <= a[0] or a[3] + m <= b[1] or b[3] + m <= a[1])
 def inside(a, m=0.4): return a[0] >= m and a[1] >= m and a[2] <= 46.6 - m and a[3] <= 72 - m
 def free(a): return inside(a) and not any(ovl(a, [r[0], r[1], r[0] + r[2], r[1] + r[3]], 0.2) for r in BLOCK) \
-                   and not any(ovl(a, p) for p in placed)
+                   and not any(ovl(a, p, g) for p, g in placed)
 ICS = [r for r in FIX if r[0] in "UJ" and r not in ("J2", "J6")] + ["U1"]
 POWER = {"GND", "+3V3", "SYS", "VBAT", "VBUS"}
 def owner(ref):
@@ -146,7 +164,7 @@ for ref in rest:
                 put(ref, ax + rad * math.cos(a), ay + rad * math.sin(a), rot, True)
                 b = bbox(fps[ref])
                 if free(b):
-                    placed.append(b); done = True; break
+                    placed.append((b, GAP_P)); done = True; break
             if done: break
         if done: break
     log.append(f"{ref} -> {ic or 'free area'} {'OK' if done else 'NOT PLACED'}")

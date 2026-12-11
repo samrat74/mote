@@ -32,41 +32,36 @@ def zone(layer, pts, net=None, hatch=False, keepout=None, prio=0, holes=()):
 
 BOARD = [(0, 0), (46.6, 0), (46.6, 72), (0, 72)]           # zones are clipped by the outline
 wheel = circle_pts(WX, WY, WR + 0.5)
-zone(pcbnew.In1_Cu, BOARD, "GND", holes=[wheel])            # solid GND
+# keyhole outline (board minus wheel circle): a zone with a hole crashes KiCad 7 on load
+R1 = WR + 0.5; a0 = math.asin(0.05 / R1)
+arc = [(WX + R1 * math.cos(-math.pi / 2 - a0 - (2 * math.pi - 2 * a0) * i / 96), WY + R1 * math.sin(-math.pi / 2 - a0 - (2 * math.pi - 2 * a0) * i / 96)) for i in range(97)]
+key = [(0, 0), (WX - 0.05, 0)] + arc + [(WX + 0.05, 0), (46.6, 0), (46.6, 72), (0, 72)]
+zone(pcbnew.In1_Cu, key, "GND")                              # solid GND
 zone(pcbnew.In1_Cu, wheel, "GND", hatch=True, prio=1)       # hatched GND under the electrodes
-zone(pcbnew.F_Cu, circle_pts(WX, WY, WR + 1.0), keepout="tracks pour")   # only electrodes on the front in the wheel
+zone(pcbnew.F_Cu, circle_pts(WX, WY, WR + 1.0), keepout="tracks")   # only electrodes on the front in the wheel
+zone(pcbnew.F_Cu, circle_pts(4.6, 7.6, 1.8), keepout="tracks pour vias")  # CR-P2-6: mic silicone-ring seat, no front copper
+
+# Hand-placed (locked) vias: wheel electrodes, centre key, dome legs. A via in an electrode or a dome
+# pad is not a solder joint (no paste, tented), so this is not via-in-pad in the assembly sense.
+def via(x, y, net, d=0.45, drill=0.2):
+    v = pcbnew.PCB_VIA(b); v.SetPosition(kp(x, y)); v.SetWidth(mm(d)); v.SetDrill(mm(drill))
+    v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetNet(b.FindNet(net)); v.SetLocked(True); b.Add(v)
+for ref in ("E1", "SW1"):
+    for p in b.FindFootprintByReference(ref).Pads():
+        c = p.GetPosition(); x, y = pcbnew.ToMM(c.x) - OX, OY + H - pcbnew.ToMM(c.y)
+        via(x, y, p.GetNetname())
 
 # Net classes: KiCad 7 Python crashes when it makes NETCLASS objects, so the classes go into the DSN
 # file (Freerouting reads them) by fix_dsn() below.
 POWER = ["VBUS", "SYS", "VBAT", "+3V3", "GND", "SPK_P", "SPK_M", "+13V_OLED", "BOOST_SW", "BUCK_SW", "AVDD_3V3", "+1V8_CODEC"]
 USB = ["USB_DP", "USB_DN", "USB_C_DP", "USB_C_DN"]
+print("export", pcbnew.ExportSpecctraDSN(b, DSN))   # before the electrode zones: Freerouting may put vias in the ring
+import json, os
+E = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib", "wheel_electrodes.json")))["electrodes"]
+for k, poly in E.items():
+    z = zone(pcbnew.F_Cu, [(WX + x, WY - y) for x, y in poly], f"WHEEL_{int(k) - 1}", prio=3)
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL); z.SetMinThickness(mm(0.2))
 b.Save(OUT)
-print("export", pcbnew.ExportSpecctraDSN(b, DSN))
 
-def fix_dsn(path):
-    import re
-    t = open(path).read()
-    names = set(re.findall(r'\(net "?([^"\s)]+)"?', t))
-    def cls(name, nets, width, clr):
-        nets = [n for n in nets if n in names]
-        q = " ".join(f'"{n}"' if not re.match(r'^[A-Za-z0-9_]+$', n) else n for n in nets)
-        return (f'    (class {name} {q}\n      (circuit (use_via "Via[0-3]_500:250_um"))\n'
-                f'      (rule (width {width * 1000:.0f}) (clearance {clr * 1000:.0f}))\n    )\n')
-    for n in POWER + USB:  # take the nets out of kicad_default
-        t = re.sub(r'(\(class kicad_default[^()]*?)\s"?' + re.escape(n) + r'"?(?=[\s)])', r'\1', t, count=1, flags=re.S)
-    add = cls("Power", POWER, 0.3, 0.12) + cls("USB", USB, 0.2, 0.15)
-    i = t.index("    (class kicad_default")
-    t = t[:i] + add + t[i:]
-    if "Via[0-3]_500:250_um" not in t:
-        j = t.index("(padstack")
-        t = t[:j] + ('(padstack "Via[0-3]_500:250_um"\n      (shape (circle F.Cu 500 0 0))\n      (shape (circle In1.Cu 500 0 0))\n'
-                     '      (shape (circle In2.Cu 500 0 0))\n      (shape (circle B.Cu 500 0 0))\n      (attach off)\n    )\n    ') + t[j:]
-        t = t.replace("(via ", '(via "Via[0-3]_500:250_um" ', 1)
-    # In1 = GND plane only; front wheel: no wires (vias allowed, the electrodes are tented)
-    t = re.sub(r'(\(layer In1\.Cu\s*\(type )signal', r'\1power', t, count=1)
-    import math as m_
-    pts = " ".join(f"{(OX + WX + (WR + 0.8) * m_.cos(2 * m_.pi * i / 48)) * 1000:.0f} {-(OY + H - WY - (WR + 0.8) * m_.sin(2 * m_.pi * i / 48)) * 1000:.0f}" for i in range(48))
-    k = t.index("    (keepout")
-    t = t[:k] + f'    (wire_keepout "wheel" (polygon F.Cu 0 {pts}))\n' + t[k:]
-    open(path, "w").write(t)
+from dsnfix import fix_dsn
 fix_dsn(DSN)

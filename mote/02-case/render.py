@@ -40,7 +40,7 @@ def board_png(fn):
         x, y = i.xy; ax.fill(x, y, color="white"); ax.plot(x, y, "k", lw=0.8)
     for k, v in L.PARTS.items():
         x0, y0, w, l, side = v[:5]
-        col = {"B": "tab:blue", "F": "tab:red", "L": "tab:orange"}[side]
+        col = {"B": "tab:blue", "F": "tab:red", "L": "tab:orange", "W": "tab:purple"}[side]
         ax.add_patch(plt.Rectangle((x0, y0), w, l, fill=False, ec=col, lw=1.2,
                                    ls="--" if side == "L" else "-"))
         ax.text(x0 + 0.4, y0 + 0.4, k.replace("_", " "), fontsize=5, color=col)
@@ -54,7 +54,7 @@ def board_png(fn):
     ax.text(hx - 7, hy + 5, "microSD hatch (lid)", fontsize=5, color="purple")
     ax.set_aspect("equal"); ax.set_xlim(-1, L.CAV_W + 1); ax.set_ylim(-1, L.CAV_L + 1)
     ax.set_title("Mote board outline + parts (cavity frame, seen from the FRONT)\n"
-                 "blue = board back, red = front, orange dashed = cell on the lid", fontsize=7)
+                 "blue = board back, red = front, orange dashed = cell on the lid, purple = on the wall", fontsize=7)
     fig.savefig(fn, bbox_inches="tight"); plt.close(fig)
 
 if __name__ == "__main__":

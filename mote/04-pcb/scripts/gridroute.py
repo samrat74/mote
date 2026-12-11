@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""Finish open connections that Freerouting left: A* on a 0.1 mm grid, layers F.Cu / In2.Cu / B.Cu (In1 is the GND plane).
+Obstacles = all copper of other nets inflated by clearance + half width; F.Cu is closed in the wheel; vias need room on all
+three layers. Run: gridroute.py in.kicad_pcb drc.txt out.kicad_pcb"""
+import sys, os, re, math, heapq, numpy as np, pcbnew
+from matplotlib.path import Path
+IN, DRC, OUT = sys.argv[1:4]
+b = pcbnew.LoadBoard(IN)
+FPS = list(b.GetFootprints()); PADS = [p for m in FPS for p in m.Pads()]; TR = list(b.GetTracks())   # KiCad 7 swig lists break after Remove(); keep our own
+G = float(os.environ.get("GRID", "0.1")); NX, NY = int(46.7 / G) + 1, int(72.1 / G) + 1; OX, OY = 100.0, 100.0            # grid origin = board corner (KiCad mm)
+CLR = 0.11 + 0.8 * G;   # +0.08: grid quantisation (cell diagonal / 2)
+VIA_R = 0.225; VIA_D, VIA_DR = 0.45, 0.2
+LAYERS = [pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]; LI = {l: i for i, l in enumerate(LAYERS)}
+POWER = {"VBUS", "SYS", "VBAT", "+3V3", "GND", "SPK_P", "SPK_M", "+13V_OLED", "BOOST_SW", "BUCK_SW", "AVDD_3V3", "+1V8_CODEC"}
+WX, WY, WR = 23.3, 18.3, 17.0
+gx = OX + G * np.arange(NX); gy = OY + G * np.arange(NY)     # cell centres, KiCad mm (y down)
+XX, YY = np.meshgrid(gx, gy, indexing="ij")
+mm = pcbnew.ToMM
+# board inside (edge clearance 0.3 + margin)
+ol = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(ol)
+inside = np.zeros((NX, NY), bool)
+for k in range(ol.OutlineCount()):
+    o = ol.Outline(k); pts = [(mm(o.CPoint(i).x), mm(o.CPoint(i).y)) for i in range(o.PointCount())]
+    inside |= Path(pts).contains_points(np.c_[XX.ravel(), YY.ravel()], radius=-0.0).reshape(NX, NY)
+    for h in range(ol.HoleCount(k)):
+        hh = ol.Hole(k, h); hp = [(mm(hh.CPoint(i).x), mm(hh.CPoint(i).y)) for i in range(hh.PointCount())]
+        inside &= ~Path(hp).contains_points(np.c_[XX.ravel(), YY.ravel()]).reshape(NX, NY)
+from scipy import ndimage
+def erode(mask, r): return ndimage.binary_erosion(mask, structure=disk(r)) if r > 0 else mask
+def disk(r):
+    n = int(math.ceil(r / G)); a = np.arange(-n, n + 1); return (a[:, None] ** 2 + a[None, :] ** 2) * G * G <= r * r + 1e-9
+# per-net copper raster per layer (exact-ish: pads by polygon, tracks by capsule, vias by circle)
+nets = sorted({p.GetNetname() for m in b.GetFootprints() for p in m.Pads()} | {t.GetNetname() for t in b.GetTracks()})
+NI = {n: i + 1 for i, n in enumerate(nets)}
+def cells_box(x0, y0, x1, y1, pad=0.0):
+    i0 = max(0, int((x0 - pad - OX) / G)); i1 = min(NX, int((x1 + pad - OX) / G) + 2)
+    j0 = max(0, int((y0 - pad - OY) / G)); j1 = min(NY, int((y1 + pad - OY) / G) + 2)
+    return i0, i1, j0, j1
+def paint_poly(L, poly, v, tgt=None):
+    tgt = own if tgt is None else tgt
+    for k in range(poly.OutlineCount()):
+        o = poly.Outline(k); pts = [(mm(o.CPoint(i).x), mm(o.CPoint(i).y)) for i in range(o.PointCount())]
+        xs, ys = zip(*pts); i0, i1, j0, j1 = cells_box(min(xs), min(ys), max(xs), max(ys))
+        if i1 <= i0 or j1 <= j0: continue
+        sub = Path(pts).contains_points(np.c_[XX[i0:i1, j0:j1].ravel(), YY[i0:i1, j0:j1].ravel()], radius=0.05).reshape(i1 - i0, j1 - j0)
+        tgt[L, i0:i1, j0:j1][sub] = v
+def paint_seg(L, a, c, r, v, tgt=None):
+    tgt = own if tgt is None else tgt
+    (x0, y0), (x1, y1) = a, c
+    i0, i1, j0, j1 = cells_box(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1), r)
+    X = XX[i0:i1, j0:j1]; Y = YY[i0:i1, j0:j1]; dx, dy = x1 - x0, y1 - y0; L2 = dx * dx + dy * dy or 1e-12
+    t = np.clip(((X - x0) * dx + (Y - y0) * dy) / L2, 0, 1)
+    d = np.hypot(X - (x0 + t * dx), Y - (y0 + t * dy)); tgt[L, i0:i1, j0:j1][d <= r] = v
+own = np.zeros((3, NX, NY), np.int16)        # net index of copper in each cell (0 none, -1 no-net copper)
+PADR0 = None
+HARD = None
+def build():
+    global own, padr, PADR0
+    own = np.zeros((3, NX, NY), np.int16)
+    if PADR0 is not None: own[:] = PADR0
+    else:
+      for p in PADS:
+            v = NI.get(p.GetNetname(), -1) if p.GetNetname() else -1
+            for L in LAYERS:
+                if p.IsOnLayer(L) or (p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH)):
+                    ps = pcbnew.SHAPE_POLY_SET(); p.TransformShapeToPolygon(ps, L, 0, pcbnew.FromMM(0.005))
+                    paint_poly(LI[L], ps, v)
+    padr = own.copy()                          # pads only (hard obstacles in rip-up mode)
+    if PADR0 is None: PADR0 = own.copy()
+    for t in TR:
+        v = NI[t.GetNetname()]
+        if t.Type() == pcbnew.PCB_VIA_T:
+            c = (mm(t.GetPosition().x), mm(t.GetPosition().y))
+            for L in range(3): paint_seg(L, c, c, mm(t.GetWidth()) / 2, v)
+        elif t.GetLayer() in LI:
+            paint_seg(LI[t.GetLayer()], (mm(t.GetStart().x), mm(t.GetStart().y)), (mm(t.GetEnd().x), mm(t.GetEnd().y)), mm(t.GetWidth()) / 2, v)
+# fixed blocks: outside board; F.Cu wheel (no tracks, but vias allowed); F.Cu mic seat (nothing)
+wheel = np.hypot(XX - (OX + WX), YY - (OY + 72 - WY)) < WR + 1.0 + 0.35
+mic = np.hypot(XX - (OX + 4.6), YY - (OY + 72 - 7.6)) < 1.8 + 0.5
+def masks(net, w, soft=False):
+    """free-for-track[L] and free-for-via for this net and half width w"""
+    v = NI[net]; ft = []; fv = np.ones((NX, NY), bool)
+    edge_t = erode(inside, 0.3 + w); edge_v = erode(inside, 0.3 + VIA_R)
+    for L in range(3):
+        if soft:
+            other = ((padr[L] != 0) | np.isin(own[L], HARD)) & (own[L] != v)
+        else:
+            other = (own[L] != 0) & (own[L] != v)
+        ft.append(edge_t & ~ndimage.binary_dilation(other, structure=disk(CLR + w)))
+        fv &= ~ndimage.binary_dilation(other, structure=disk(CLR + VIA_R))
+    ft[0] &= ~wheel & ~mic; fv &= edge_v & ~mic
+    return ft, fv
+def astar(net, starts, goals, ft, fv, cm=None):
+    goal = set(goals); gl = np.array([(i, j) for L, i, j in goals])
+    def h(i, j): return np.min(np.abs(gl[:, 0] - i) + np.abs(gl[:, 1] - j)) * 0.8 if len(gl) < 50 else 0
+    hc = {}
+    openq = []; came = {}; cost = {}
+    for s in starts:
+        if ft[s[0]][s[1], s[2]] or True:
+            cost[s] = 0; heapq.heappush(openq, (0, s))
+    D = [(1, 0, 1), (-1, 0, 1), (0, 1, 1), (0, -1, 1), (1, 1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (-1, -1, 1.414)]
+    n = 0
+    while openq:
+        f, cur = heapq.heappop(openq)
+        if cur in goal: break
+        n += 1
+        if n > int(os.environ.get("MAXN", "600000")): return None
+        L, i, j = cur; c0 = cost[cur]
+        for di, dj, dc in D:
+            nb = (L, i + di, j + dj)
+            if not (0 <= nb[1] < NX and 0 <= nb[2] < NY): continue
+            if not ft[L][nb[1], nb[2]] and nb not in goal: continue
+            nc = c0 + dc + (0.3 if L == 1 else 0) + (cm[L][nb[1], nb[2]] * dc if cm is not None else 0)
+            if nc < cost.get(nb, 1e18):
+                cost[nb] = nc; came[nb] = cur
+                key = (nb[1] // 10, nb[2] // 10); hv = hc.get(key)
+                if hv is None: hv = hc[key] = h(nb[1], nb[2])
+                heapq.heappush(openq, (nc + hv, nb))
+        if fv[i, j]:
+            for L2 in range(3):
+                if L2 == L: continue
+                nb = (L2, i, j); nc = c0 + 25 + (cm[L2][i, j] * 25 if cm is not None else 0)
+                if (ft[L2][i, j] or nb in goal) and nc < cost.get(nb, 1e18):
+                    cost[nb] = nc; came[nb] = cur; heapq.heappush(openq, (nc + hc.get((i // 10, j // 10), 0), nb))
+    else:
+        return None
+    path = [cur]
+    while path[-1] in came: path.append(came[path[-1]])
+    return path[::-1]
+def item_cells(net, desc, x, y):
+    """grid cells (layer, i, j) of the copper item named in a DRC line near (x, y)"""
+    v = NI[net]; i0, j0 = int(round((x - OX) / G)), int(round((y - OY) / G))
+    cells = []
+    for L in range(3):
+        if "Zone" in desc: continue
+        sub = own[L, max(0, i0 - 6):i0 + 7, max(0, j0 - 6):j0 + 7]
+        for (a, c) in zip(*np.nonzero(sub == v)): cells.append((L, max(0, i0 - 6) + a, max(0, j0 - 6) + c))
+    return cells
+import tempfile, os
+def pairs_now():
+    rp = tempfile.mktemp(suffix=".txt"); pcbnew.WriteDRCReport(b, rp, pcbnew.EDA_UNITS_MILLIMETRES, False); t = open(rp).read(); os.remove(rp)
+    pr = re.findall(r"\[unconnected_items\].*\n.*\n\s+@\((\S+) mm, (\S+) mm\): (.*?\[(.+?)\].*)\n\s+@\((\S+) mm, (\S+) mm\): (.*)", t)
+    pr = [q for q in pr if q[3] != "GND" and "Zone" not in q[2] and "Zone" not in q[6]]
+    return sorted(pr, key=lambda q: math.hypot(float(q[0]) - float(q[4]), float(q[1]) - float(q[5])))
+def P(c): return pcbnew.VECTOR2I(pcbnew.FromMM(float(OX + int(c[1]) * G)), pcbnew.FromMM(float(OY + int(c[2]) * G)))
+def commit(net, p, w):
+    v = NI[net]; nn = b.FindNet(net); added = []
+    for a, c in zip(p, p[1:]):
+        if a[0] != c[0]:
+            vi = pcbnew.PCB_VIA(b); vi.SetPosition(P(a)); vi.SetWidth(pcbnew.FromMM(VIA_D)); vi.SetDrill(pcbnew.FromMM(VIA_DR)); vi.SetNet(nn); b.Add(vi); TR.append(vi); added.append(vi)
+            for L in range(3): paint_seg(L, (OX + a[1] * G, OY + a[2] * G), (OX + a[1] * G, OY + a[2] * G), VIA_R, v)
+    segs = []; k = 0
+    while k < len(p) - 1:
+        if p[k][0] != p[k + 1][0]: k += 1; continue
+        a = p[k]; dirn = (p[k + 1][1] - a[1], p[k + 1][2] - a[2]); e = k + 1
+        while e + 1 < len(p) and p[e + 1][0] == a[0] and (p[e + 1][1] - p[e][1], p[e + 1][2] - p[e][2]) == dirn: e += 1
+        segs.append((a, p[e])); k = e
+    for a, c in segs:
+        tr = pcbnew.PCB_TRACK(b); tr.SetStart(P(a)); tr.SetEnd(P(c)); tr.SetLayer(LAYERS[a[0]]); tr.SetWidth(pcbnew.FromMM(2 * w)); tr.SetNet(nn); b.Add(tr); TR.append(tr); added.append(tr)
+        paint_seg(a[0], (OX + a[1] * G, OY + a[2] * G), (OX + c[1] * G, OY + c[2] * G), w, v)
+    return added
+DEAD = []
+HARDN = POWER | {"USB_DP", "USB_DN", "USB_C_DP", "USB_C_DN"}
+ROUNDS = int(os.environ.get("ROUNDS", "8")); log = []; ripped = {}
+HARD = np.array([NI[n] for n in HARDN if n in NI], np.int16)
+best = None
+def clean(path):   # drop parked (ripped) items from a saved file
+    t = open(path).read().split("\n")
+    t = [l for l in t if not (l.lstrip().startswith("(segment") and '(layer "Dwgs.User")' in l) and not (l.lstrip().startswith("(via") and re.search(r"\(at 20 20(\.\d+)?\)", l))]
+    open(path, "w").write("\n".join(t))
+def park(t):
+    st = (t.GetNetCode(), t.GetLayer(), t.GetPosition() if t.Type() == pcbnew.PCB_VIA_T else None)
+    t.SetNet(b.FindNet("")); TR.remove(t); DEAD.append(t)
+    if t.Type() == pcbnew.PCB_VIA_T: t.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(20.0), pcbnew.FromMM(20.0 + len(DEAD) * 0.01)))
+    else: t.SetLayer(pcbnew.Dwgs_User)
+    return (t, st)
+def unpark(rec):
+    t, (nc, lay, pos) = rec
+    t.SetNetCode(nc); DEAD.remove(t); TR.append(t)
+    if pos is not None: t.SetPosition(pos)
+    else: t.SetLayer(lay)
+def width(net): return (0.3 if net in POWER else (0.2 if net.startswith("USB") else 0.15)) / 2
+def strict(pr):
+    out = []
+    for x0, y0, d0, net, x1, y1, d1 in pr:
+        w = width(net); s_ = item_cells(net, d0, float(x0), float(y0)); g_ = item_cells(net, d1, float(x1), float(y1))
+        if not s_ or not g_: continue
+        ft, fv = masks(net, w); path = astar(net, s_, g_, ft, fv)
+        if path: out += commit(net, path, w)
+    return out
+for rnd in range(ROUNDS):
+    build(); pr = pairs_now(); print(f"strict round {rnd}: {len(pr)} open", flush=True)
+    n0 = len(pr); strict(pr); build()
+    if len(pairs_now()) >= n0: break
+build(); pr = pairs_now(); print("after strict:", len(pr), flush=True)
+TRIES = int(os.environ.get("TRIES", "30")); tries = 0
+while pr and tries < TRIES:
+    improved = False
+    for x0, y0, d0, net, x1, y1, d1 in pr:
+        tries += 1
+        if tries > TRIES: break
+        w = width(net); s_ = item_cells(net, d0, float(x0), float(y0)); g_ = item_cells(net, d1, float(x1), float(y1))
+        if not s_ or not g_: continue
+        fts, fvs = masks(net, w, soft=True); v = NI[net]; cm = []
+        for L in range(3):
+            trk = (own[L] != 0) & (own[L] != v) & (padr[L] == 0) & ~np.isin(own[L], HARD)
+            cm.append(ndimage.binary_dilation(trk, structure=disk(CLR + w)).astype(np.float32) * 30)
+        path = astar(net, s_, g_, fts, fvs, cm)
+        if not path: log.append(f"{net}: no soft path"); continue
+        pm = np.zeros((3, NX, NY), bool)
+        for L, i, j in path: pm[L, i, j] = True
+        for L in range(3): pm[L] = ndimage.binary_dilation(pm[L], structure=disk(CLR + w + 0.2))
+        pmv = pm[0] | pm[1] | pm[2]; cut = []
+        for t in TR:
+            if t.IsLocked() or t.GetNetname() == net or t.GetNetname() in HARDN: continue
+            if t.Type() == pcbnew.PCB_VIA_T:
+                c = t.GetPosition(); ii, jj = int((mm(c.x) - OX) / G), int((mm(c.y) - OY) / G)
+                if 0 <= ii < NX and 0 <= jj < NY and pmv[ii, jj]: cut.append(t)
+            elif t.GetLayer() in LI:
+                L = LI[t.GetLayer()]; a_, c_ = t.GetStart(), t.GetEnd()
+                for f in np.linspace(0, 1, max(2, int(mm(t.GetLength()) / (G / 2)) + 1)):
+                    ii = int((mm(a_.x) + f * (mm(c_.x) - mm(a_.x)) - OX) / G); jj = int((mm(a_.y) + f * (mm(c_.y) - mm(a_.y)) - OY) / G)
+                    if 0 <= ii < NX and 0 <= jj < NY and pm[L, ii, jj]: cut.append(t); break
+        n0 = len(pr); vict = sorted({t.GetNetname() for t in cut})
+        recs = [park(t) for t in cut]; build()
+        ft, fv = masks(net, w); p2 = astar(net, s_, g_, ft, fv)
+        added = commit(net, p2, w) if p2 else []
+        build(); added += strict(pairs_now()); build(); pr2 = pairs_now()
+        if len(pr2) < n0:
+            log.append(f"{net}: rip-up of {vict} accepted ({n0} -> {len(pr2)})"); print(log[-1], flush=True); pr = pr2; improved = True
+            b.Save(OUT + ".best"); clean(OUT + ".best"); break
+        for t in added: park(t)
+        for r_ in recs: unpark(r_)
+        build(); log.append(f"{net}: rip-up of {vict} rejected ({n0} -> {len(pr2)})"); print(log[-1], flush=True)
+    if not improved: break
+build(); pr = pairs_now()
+for t in DEAD: b.Remove(t)
+b.Save(OUT); print("left open (no GND):", len(pr)); print("\n".join(log[-60:]))
