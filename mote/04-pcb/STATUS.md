@@ -31,39 +31,33 @@ Planned hardware. Not yet built. All sizes are est unless a data sheet is named.
 | D23 | GND pour islands joined: (a) stitching vias deep in each via-less pour fragment, clear of all other-net copper (`finish.py`); (b) new `gridroute.py` GNDSTUB=1 step: A* path (0.3 mm, else 0.25 mm) from a GND pad to the nearest GND via or to a new via on the In1 plane. | 27 of the 32 G2 items were GND pour fragments with no path to the GND plane. |
 | D24 | `scripts/widen.py`: power segments > 1 mm long made 0.4 mm (SYS/VBAT/VBUS) or 0.3 mm (other power); DRC after; a segment that makes a DRC item is put back. | G5. |
 | D25 | Gate command is the same as thread C: `gates.py <board> 01-schematic/mote.net <outdir>`. G2 counts **every** unconnected item (GND too). | Earlier reports gave only the signal subset. |
+| D26 | Freerouting DSN gets 0.22 mm keep-out strips along every board-edge segment (`dsnfix.py`, env EDGEKO). With the wire clearance this keeps tracks 0.3 mm from the edge; no boundary shrink (D21). Full re-run (rev 4d). | Edge errors 24 -> 9. |
 
-## Result at 05:30 UTC (round 3): NOT DONE. 4 layers, 11 unconnected items. Do not order.
-Board: `out/mote.kicad_pcb` (rev 4c).
+## Result at 05:45 UTC (round 3, rev 4d): NOT DONE. 4 layers, 9 unconnected items, 10 DRC errors. Do not order.
+Board: `out/mote.kicad_pcb` (rev 4d). Gate command (same as thread C): `scripts/gates.py out/mote.kicad_pcb 01-schematic/mote.net out`.
 
 ### Gates (tool output, `out/gates.md`)
 | Gate | Pass | Result |
 |---|---|---|
-| Gate | Pass | Result |
-| G1 netlist compare | PASS | 424 pad-net pairs, 0 diffs, missing parts [] |
-| G2 unconnected | FAIL | 11 unconnected |
-| G3 DRC errors | FAIL | errors {'copper_edge_clearance': 24, 'clearance': 17, 'hole_clearance': 7}; warnings {'lib_footprint_issues': 132} |
-| G4 DRC repeat | PASS | 191 vs 191 items |
-| G5 power widths | PASS | SYS/VBAT/VBUS segments < 0.4 mm and > 1 mm: {} (plan: >= 0.4 or pour); other power segments < 0.3 mm and > 1 mm long: {}; short neck-downs at pads (<= 1 mm): {'BOOST_SW': 2, 'GND': 27, 'SPK_M': 2, 'SPK_P': 2, 'SYS': 6, 'VBAT': 2, 'VBUS': 2} (0.3 mm outer 1 oz ~1.0 A, inner 0.5 oz ~0.5 A at 10 C rise, IPC-2152 est; SYS/VBAT max ~1 A) |
-| G6 plane census | PASS | filled fragments per zone layer/net: {'F.Cu GND': 65, 'F.Cu WHEEL_1': 1, 'F.Cu WHEEL_2': 1, 'F.Cu WHEEL_0': 1, 'F.Cu +3V3': 4} (see layer PNGs) |
-| G7 USB pair | FAIL | lengths {'USB_DP': 22.18, 'USB_DN': 18.84, 'USB_C_DP': 6.99, 'USB_C_DN': 10.81}; total D+ vs D- mismatch 0.48 mm (limit 0.15); 12 Mb/s FS so 90 ohm is not critical |
-| G9 fit (2D keep-outs) | PASS | 11 back-side keep-outs checked; intrusions: none; 3D height check NOT run (no 3D models in cloud KiCad 7) |
-| G12 BOM/CPL | PASS | 51 BOM lines; parts with no LCSC number (consign or add): []. CPL rotations are KiCad values: JLCPCB rotation offsets must be checked in their viewer (est) |
+| Gate | Pass | Result |\n| G1 netlist compare | PASS | 424 pad-net pairs, 0 diffs, missing parts [] |\n| G2 unconnected | FAIL | 9 unconnected |\n| G3 DRC errors | FAIL | errors {'copper_edge_clearance': 9, 'hole_clearance': 1}; warnings {'lib_footprint_issues': 132} |\n| G4 DRC repeat | PASS | 151 vs 151 items |\n| G5 power widths | PASS | SYS/VBAT/VBUS segments < 0.4 mm and > 1 mm: {} (plan: >= 0.4 or pour); other power segments < 0.3 mm and > 1 mm long: {}; short neck-downs at pads (<= 1 mm): {'BOOST_SW': 2, 'BUCK_SW': 2, 'GND': 8, 'SYS': 4, 'VBAT': 2, 'VBUS': 2} (0.3 mm outer 1 oz ~1.0 A, inner 0.5 oz ~0.5 A at 10 C rise, IPC-2152 est; SYS/VBAT max ~1 A) |\n| G6 plane census | PASS | filled fragments per zone layer/net: {'F.Cu GND': 58, 'F.Cu WHEEL_2': 1, 'F.Cu WHEEL_1': 1, 'F.Cu WHEEL_0': 1, 'F.Cu +3V3': 6} (see layer PNGs) |\n| G7 USB pair | FAIL | lengths {'USB_DP': 26.19, 'USB_DN': 21.45, 'USB_C_DP': 5.51, 'USB_C_DN': 8.79}; total D+ vs D- mismatch 1.46 mm (limit 0.15); 12 Mb/s FS so 90 ohm is not critical |\n| G9 fit (2D keep-outs) | PASS | 11 back-side keep-outs checked; intrusions: none; 3D height check NOT run (no 3D models in cloud KiCad 7) |\n| G12 BOM/CPL | PASS | 51 BOM lines; parts with no LCSC number (consign or add): []. CPL rotations are KiCad values: JLCPCB rotation offsets must be checked in their viewer (est) |
 
-### Open (G2 = 11, `out/open_nets.txt`)
-- Signals 3: CC1 (J1 A5 to R3), VBAT x2 at the fuel gauge U4 (C9, U4 pin 10). The grid router finds no path at 0.05 mm grid.
-- GND 8: GND pads of R21, R13, U8, C38 (and 4 more pour pieces) have no free path to a GND via. Next: move these parts 0.3-0.5 mm, or a hand route.
+### Open (G2 = 9, `out/open_nets.txt`)
+- Signals 5: CODEC_MICBIAS (U6 pin 12 to TP3), SPK_P (U6 pin 22), SYS (U6 pins 21-24), VBAT x2 at U4 (pins 6 and 10). The grid router finds no path at 0.05 mm.
+- GND 4: 3 B.Cu pour pieces and U9 pad 5 have no path to a GND via.
 
-### DRC errors (G3 = 48)
-- copper_edge_clearance 24. **Cause found**: Freerouting routes with the DSN boundary, which keeps only the 0.1 mm wire clearance from the edge; the board rule is 0.3 mm. A shrunk boundary makes Freerouting hang (D21). Items: HP_L_JACK at the FPC slot ends, +3V3/HP_R_JACK/VBUS/USB_DP near the jack notch, 2 J1 shell PTH pads at the notch, 1 SD_CLK via at the top edge. Fix next: add DSN keepout strips 0.3 mm wide along the edge (in place of the shrink), re-run Freerouting.
-- clearance 17: 14 are one USB_C_DN via at J1 (137.6, 138.9) against USB_C_DP tracks (USB class 0.15 mm). Others: HP_L_JACK, SD_SW_CT, 1 new GND stub at J6.
-- hole_clearance 7: TOUCH_RESET track near the J6 NPTH holes (6), U9 NPTH vs its own GND pad (est footprint, 1).
-- A REPAIR re-route of all named items made the signal opens worse (3 -> 10), so it was rejected.
-- G7: D+/D- total mismatch 0.48 mm (limit 0.15). Full-speed 12 Mb/s: 0.48 mm is about 3 ps. Needs a short meander on USB_DP, or Samrat accepts in writing.
+### DRC errors (G3 = 10)
+- copper_edge_clearance 9: OLED_MOSI and OLED_RES tracks at the two FPC-slot ends (J4 pads lie close to the slot ends); 2 J1 shell PTH pads S1 at the USB-C notch; J3 jack pad 5 at the notch corner. All are footprint/placement items.
+- hole_clearance 1: U9 NPTH vs its own GND pad 5 (est footprint).
+- G7: D+/D- total mismatch 1.46 mm (limit 0.15). Full-speed 12 Mb/s: 1.46 mm is about 10 ps, so the risk is low, but the plan limit is not met. Needs a meander on USB_DN or Samrat accepts it in writing.
 
-### Next step (next PCB session)
-1. DSN edge keepout strips (0.3 mm) in `dsnfix.py`, then re-run Freerouting 1.9 (about 8 min) -> imp.py -> gridroute.py -> finish.py -> gridroute GNDSTUB=1 -> widen.py -> gates.py -> export.py.
-2. Hand-fix in KiCad 9 what is left (USB_C_DN via at J1, TOUCH_RESET at J6, D+ meander).
-3. Check J1 against the Same Sky drawing (CR-P4-11).
+### Order blockers (also in 06-check)
+1. J1 USB-C: footprint is est; the vendor land pattern is an image and the host is blocked here. 4 est shell pads that lay off the board were removed (D22). Check against the Same Sky drawing, then fix the footprint and move the notch or the part (CR-P4-11).
+2. The 9 G2 items and 10 G3 items above.
 
-### Outputs in `out/` (board rev 4c, for the check thread)
+### Next step (next PCB session, KiCad 9 on a PC is best)
+1. J1 from the vendor drawing; J4 0.3 mm away from the slot ends; U9 and J3 footprints checked.
+2. Re-run: place.py -> prep_route.py (HI=1) -> Freerouting 1.9 (-mp 15, ~7 min) -> imp.py -> gridroute.py (GRID=0.05) -> finish.py -> gridroute.py GNDSTUB=1 -> widen.py -> gates.py -> export.py.
+3. Hand-route the last items; meander for G7.
+
+### Outputs in `out/` (rev 4d, for the check thread)
 Gerber + drill zip, STEP (board only), layer PNGs, JLCPCB BOM + CPL (no-part items left out; CPL rotations not checked against JLCPCB), drc_final.txt, drc_repeat.txt, gates.md, open_nets.txt, route_overview.png.
