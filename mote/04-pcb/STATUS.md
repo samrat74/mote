@@ -28,6 +28,15 @@ kicad-cli DRC (`--severity-error`, no refill): 9 copper_edge_clearance, 18 items
 - Gates on rev 4e (KiCad 7.0.11, `rev4e/gates/gates.md`): G1 PASS, G2 FAIL 18 (9 old + 9 new), G3 FAIL 28 (10 old + 18 ANT_KEEPOUT items), G4 PASS, G5 PASS, G6 PASS, G7 FAIL 1.46 mm, G9 PASS (2D), G12 PASS.
 - Plan for the PC session: `plans/pc-kicad9-session-plan.md`.
 
+## Step 1: footprint checks (G11), in progress
+Tool: `06-check/scripts/fp_table.py` (new; pad-by-pad compare, tol 0.05 mm; self-test `test_fp_table.py`: ALL TESTS PASS). Vendor values: `06-check/footprint-drawings/*.csv`. Table: `06-check/FOOTPRINT-CHECK.md`.
+```
+SameSky_UJ20-C-H-G-MSMT-P16-67: FAIL (22 pads)
+```
+- J1 source: Same Sky UJ20-C-H-G-MSMT-1A-P16-TR-67 datasheet 11/03/2025 p3, read from the PDF vector paths (scale 24.07 pt/mm, checked on the 12.77, 11.49, 9.72, 5.85 dims).
+- Vendor land: 12 signal pads 1.08 long (wide 0.53, narrow 0.30), pad row from 5.85 to 6.93 mm in from the PCB edge, pad edge on the notch line. Notch 9.72 wide x 5.85 deep with corner reliefs (board now: 11.94 x 6.3). 4 PTH slots 0.65 x 1.20 at x +/-5.745, 1.05 and 2.75 mm in from the edge (est footprint: +/-4.32; D22 removed 2 of them). Shell copper 1.525 x 3.50 per side, out to the notch wall. No NPTH pegs.
+- Not yet: J3, J5, SW2-SW4, U9.
+
 # P4 status: routing pass (brief B, 11 Dec 2026 overnight)
 
 Planned hardware. Not yet built. All sizes are est unless a data sheet is named. Pass or fail for each gate comes from tool output only (see `out/gates.md`).
