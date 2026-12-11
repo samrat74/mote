@@ -1,0 +1,101 @@
+C1 -> U1 OK
+C10 -> U3 OK
+C11 -> J5 OK
+C12 -> J5 OK
+C13 -> U6 OK
+C14 -> U6 OK
+C15 -> U6 OK
+C16 -> U3 OK
+C17 -> U3 OK
+C18 -> J3 OK
+C19 -> J3 OK
+C2 -> J5 OK
+C20 -> U3 OK
+C21 -> J5 OK
+C22 -> J5 OK
+C23 -> J4 OK
+C24 -> J4 OK
+C25 -> J4 OK
+C26 -> J5 OK
+C27 -> J4 OK
+C28 -> U3 OK
+C29 -> J5 OK
+C3 -> J5 OK
+C30 -> J5 OK
+C31 -> U13 OK
+C32 -> U3 OK
+C33 -> J5 OK
+C34 -> J5 OK
+C35 -> U1 OK
+C36 -> U1 OK
+C37 -> U1 OK
+C38 -> U1 OK
+C4 -> J1 OK
+C5 -> J1 OK
+C6 -> U3 OK
+C7 -> U3 OK
+C8 -> U4 OK
+C9 -> U4 OK
+FB1 -> U6 OK
+FB2 -> U6 OK
+L1 -> U5 OK
+L2 -> U10 OK
+R1 -> U1 OK
+R10 -> U1 OK
+R11 -> U5 OK
+R12 -> U6 OK
+R13 -> U6 OK
+R14 -> U6 OK
+R15 -> U6 OK
+R16 -> U7 OK
+R17 -> U9 OK
+R18 -> J4 OK
+R19 -> U10 OK
+R2 -> U1 OK
+R20 -> U10 OK
+R21 -> U10 OK
+R22 -> U12 OK
+R23 -> U12 OK
+R24 -> U12 OK
+R25 -> U12 OK
+R26 -> U13 OK
+R27 -> J5 OK
+R28 -> J5 OK
+R29 -> J5 OK
+R3 -> J1 OK
+R30 -> J5 OK
+R31 -> J5 OK
+R32 -> J5 OK
+R33 -> J5 OK
+R34 -> U11 OK
+R35 -> U11 OK
+R4 -> J1 OK
+R40 -> U6 OK
+R5 -> J1 OK
+R6 -> U3 OK
+R7 -> U1 OK
+R8 -> U4 OK
+R9 -> U4 OK
+RT1 -> U3 OK
+TP1 -> free area OK
+TP10 -> free area OK
+TP11 -> free area OK
+TP12 -> free area OK
+TP13 -> free area OK
+TP14 -> free area OK
+TP15 -> free area OK
+TP16 -> free area OK
+TP17 -> free area OK
+TP18 -> free area OK
+TP19 -> free area OK
+TP2 -> free area OK
+TP20 -> free area OK
+TP20_1 -> free area OK
+TP21 -> free area OK
+TP22 -> free area OK
+TP3 -> free area OK
+TP5 -> free area OK
+TP6 -> free area OK
+TP7 -> free area OK
+TP8 -> free area OK
+TP9 -> free area OK
