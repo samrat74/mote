@@ -54,6 +54,40 @@ test_fp_table.py: ALL TESTS PASS (10 tests, 5 new)
 - SW2-SW4 land: A/A' 1.1 x 0.7 at ±1.4; NEW centre land 1.1 x 1.4 (no net); 2 L-shaped bracket lands (custom pads, R0.4 round the hole); 2 NPTH d0.60 (vendor d0.55 +0.1/-0) at 1.5 mm from the plate face (was 0.6); vendor stencil apertures as F.Paste-only pads (bigger than the land, as Panasonic draws). Copper is >= 0.55 mm from the plate face (edge rule 0.3 mm). **Pads moved: re-route KEY_S1-S3 and their GND.**
 - Courtyards grew (J5 15.1 x 14.9, SW 4.1 x 5.94): check courtyard DRC items on the PC.
 
+## Step 2: footprints G11 (PC, 11 Dec 2026): tool PASS
+```
+fp_table.py 04-pcb/lib/Mote.pretty 06-check/FOOTPRINT-CHECK.md <J1,J3,J5,SW,U9> --drawing J1_UJ20.csv --drawing J3_U9_vendor.csv --drawing J5_SW_vendor.csv
+SameSky_UJ20-C-H-G-MSMT-P16-67: PASS
+SameSky_SJ-3552B-MSMT-TR-67: PASS
+Hirose_DM3CS-SF: PASS
+Panasonic_EVP-AKE31A: PASS
+Infineon_LLGA-5_4x3mm: PASS          (exit 0)
+test_fp_table.py: ALL TESTS PASS (13 tests)   test_fp_j1_j3_u9.py: ALL TESTS PASS   test_upd_fp.py: ALL TESTS PASS
+```
+- New `scripts/fp_j1_j3_u9.py` (gen_footprints.py calls it; old copy/est blocks removed): J1, J3, U9 = vendor land exactly. Vendor rows: `06-check/footprint-drawings/J1_UJ20.csv` (+4 shell-copper rows), `J3_U9_vendor.csv` (new). PDFs in `06-check/footprint-drawings/ref/`.
+- New `scripts/upd_fp.py`: replaces footprints from the lib (keeps place, side, nets), deletes other-net copper within 0.10 mm of a new pad and dangling copper. `REF@x;y;rot` only moves a part, same cleanup.
+- **Gate-tool bug fix (fp_table.py): oval drills were not compared.** The parser read only a round drill, so a slot gave no drill value and the drill column was not checked. Now an oval drill gives the slot width (smaller size). Test `test_oval_drill`.
+```
+before (821b24a): | S1 | thru_hole | -5.745 | 2.475 | 1.000 x 1.550 |       | -5.745 | 2.475 |  | 0.650 | 0.000 | PASS |
+after:            | S1 | thru_hole | -5.745 | 2.475 | 1.000 x 1.550 | 0.650 | -5.745 | 2.475 |  | 0.650 | 0.000 | PASS |
+```
+- fp_table.py extensions (no tolerance change, still 0.05 mm): gr_circle primitives in custom pads (U9 ring); `--drawing` can be given more than one time; a custom NPTH pad with copper gives two rows (np hole + cu land).
+- SW2-SW4: Panasonic ANCTB22E p3 puts the d0.55 hole **inside** the bracket land. The footprint had the land and the hole as 2 pads, so KiCad gave hole_clearance 0.0 and solder_mask_bridge (land vs own hole, 6 + 6 items). Now one NPTH custom pad (hole + L land), same copper as the drawing. DRC still checks all other items (D29).
+
+## Step 3: J1 / J3 notches and case (PC, 11 Dec 2026)
+- `02-case/layout.py`: USB_NOTCH = vendor 9.72 x 6.05 deep (5.85 from the board edge + 0.2 inset) with R0.25 relief circles on the inner corners; JACK_NOTCH = vendor 8.30 x 13.10 with R0.50 inner corners. New `notch()` makes both. USB part y 28.0 -> 26.0 (J1 2.0 mm lower, D27).
+- `layout.py .` -> `packer-report.txt`: SLA_sealed and CNC_final FAULTS: none; A1_PETG FAULT "wheel wall 3.20 mm > 3 mm" (old, not changed by this step). Free board-back area 1963 -> 1937 mm2.
+- `case.py step`, `render.py png`: STEP/STL/PNG made again. The case wall openings come from the layout.py part rects (USB slot moves with J1).
+- New `scripts/edge.py`: Edge.Cuts from `board_outline.json`; place.py uses it (old code moved, not copied). Run on rev4e.
+- **G10 (DFM) note:** the J1 relief circles are R0.25: JLCPCB must route them with a 0.5 mm or smaller mill, or they must be drilled. Check on 16 Jan.
+
+### Rev 4e decisions
+| # | Decision | Why |
+|---|---|---|
+| D27 | J1 moved 2.0 mm down (KiCad y 138.33 -> 140.33). C5, R3, R4, R5 moved to a row at y 148.0. Notch and case follow (layout.py). | Vendor J1 shell copper (+/-6.385) hit the vendor J3 pads. J3 cannot move up (U1). 2.0 mm gives J1/J3 courtyards no overlap. |
+| D28 | J3 = exact vendor land. Each J3 pad-to-cut-out copper_edge_clearance DRC item is an accepted exception, by name and position, to check in JLCPCB DFM on 16 Jan. (Samrat said yes.) | Same Sky puts the pads 0.10 mm from the cut-out; the rule is 0.30 mm. |
+| D29 | SW2-SW4 bracket land and its locating hole = one NPTH custom pad. | Vendor drawing has the hole inside the land; 2 pads gave false hole_clearance 0.0 items. |
+
 # P4 status: routing pass (brief B, 11 Dec 2026 overnight)
 
 Planned hardware. Not yet built. All sizes are est unless a data sheet is named. Pass or fail for each gate comes from tool output only (see `out/gates.md`).

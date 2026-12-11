@@ -46,13 +46,8 @@ for nm in sorted({n for p in padnet.values() for n in p.values()}):
 
 # ---------- outline ----------
 o = json.load(open(OUTL))
-def poly(pts, layer=pcbnew.Edge_Cuts):
-    for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
-        if (x0, y0) == (x1, y1): continue
-        s = pcbnew.PCB_SHAPE(board); s.SetShape(pcbnew.SHAPE_T_SEGMENT)
-        s.SetStart(kp(x0, y0)); s.SetEnd(kp(x1, y1)); s.SetLayer(layer); s.SetWidth(mm(0.1)); board.Add(s)
-poly([tuple(p) for p in o["outline"]])
-for h in o["holes"]: poly([tuple(p) for p in h[:-1]])
+sys.path.insert(0, __file__.rsplit("/", 1)[0]); import edge
+edge.draw(board, o)
 K = o["keepouts"]
 
 # ---------- footprints ----------

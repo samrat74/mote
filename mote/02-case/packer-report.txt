@@ -5,7 +5,7 @@ FPC antenna (bottom wall) to metal parts (target 15 mm, R2.6; cell >= 12 mm):
 u.FL cable route length (est, incl. 8 mm slack): 79 mm
   microSD_hinge_DM3CS: 6.7 mm  
   speaker_1511: 6.5 mm  
-Free board-back area (pieces > 6 mm2): 1963 mm2; chips need 307 x 1.5 = 461 mm2 (est)
+Free board-back area (pieces > 6 mm2): 1937 mm2; chips need 307 x 1.5 = 461 mm2 (est)
 Cell slot: 34.5 x 54.0 x 6.5 mm (x, y, t, incl. PCM and swelling)
   603450 (P1 choice, 1,200 mAh), 6.0 x 34 x 50 + PCM: 6.0 x 34.0 x 53.0 -> FITS
   103040 (1,200 mAh) 10 x 30 x 43: 10.0 x 30.0 x 43.0 -> does NOT fit
@@ -19,7 +19,7 @@ FPC antenna (bottom wall) to metal parts (target 15 mm, R2.6; cell >= 12 mm):
 u.FL cable route length (est, incl. 8 mm slack): 79 mm
   microSD_hinge_DM3CS: 6.7 mm  
   speaker_1511: 6.5 mm  
-Free board-back area (pieces > 6 mm2): 1963 mm2; chips need 307 x 1.5 = 461 mm2 (est)
+Free board-back area (pieces > 6 mm2): 1937 mm2; chips need 307 x 1.5 = 461 mm2 (est)
 Cell slot: 34.5 x 54.0 x 6.5 mm (x, y, t, incl. PCM and swelling)
   603450 (P1 choice, 1,200 mAh), 6.0 x 34 x 50 + PCM: 6.0 x 34.0 x 53.0 -> FITS
   103040 (1,200 mAh) 10 x 30 x 43: 10.0 x 30.0 x 43.0 -> does NOT fit
@@ -32,7 +32,7 @@ FPC antenna (bottom wall) to metal parts (target 15 mm, R2.6; cell >= 12 mm):
 u.FL cable route length (est, incl. 8 mm slack): 79 mm
   microSD_hinge_DM3CS: 6.7 mm  
   speaker_1511: 6.5 mm  
-Free board-back area (pieces > 6 mm2): 1963 mm2; chips need 307 x 1.5 = 461 mm2 (est)
+Free board-back area (pieces > 6 mm2): 1937 mm2; chips need 307 x 1.5 = 461 mm2 (est)
 Cell slot: 34.5 x 54.0 x 6.5 mm (x, y, t, incl. PCM and swelling)
   603450 (P1 choice, 1,200 mAh), 6.0 x 34 x 50 + PCM: 6.0 x 34.0 x 53.0 -> FITS
   103040 (1,200 mAh) 10 x 30 x 43: 10.0 x 30.0 x 43.0 -> does NOT fit

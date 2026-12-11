@@ -66,7 +66,7 @@ PARTS = {
  "fpc_antenna_2G4":       (28.3, 0.0, 15.4, 0.3, "W", 6.4, False),   # rev 3c: Molex 206994-0100 15.4 x 6.4 x 0.15, side-fed, in a 0.3 mm wall pocket, right part of the bottom wall
  "oled_fpc_connector":    (13.5, 28.3, 21.1, 7.7, "B", 2.0, True),  # FH12-30S courtyard (CR-P4-2)
  "microSD_hinge_DM3CS":   (7.4, 2.4, 14.5, 13.6, "B", 1.9, True),     # under the hatch (envelope est)
- "usbc_UJ20_67_midmount": (39.55, 28.0, 7.45, 11.74, "B", 1.45, True),# right wall
+ "usbc_UJ20_67_midmount": (39.55, 26.0, 7.45, 11.74, "B", 1.45, True),# right wall
  "jack_SJ3552B_67":       (33.0, 41.0, 14.0, 6.0, "B", 2.65, True),   # right wall, axis along x
  "speaker_1511":          (25.5, 6.8, 15.0, 11.0, "B", 3.5, True),    # bottom band, lid grille
  "LRA_VG0832012":         (5.0, 19.0, 8.0, 8.0, "B", 3.25, True),
@@ -87,8 +87,10 @@ KEY = dict(actuator_x=0.2,    # EVP-AKE31A push plate at the board edge (KEYS.md
            z_below_board=0.8, # push-plate centre below the board back face (KEYS.md, est)
            travel=0.25, bore=2.4, cap_d=3.8, cap_t=0.8, oring_cs=0.5, oring_id=1.5)
 FPC_SLOT = (15.0, 36.0, 18.0, 1.2)            # board slot, FPC from OLED bottom edge to back
-USB_NOTCH = (40.5, 27.9, 6.5, 11.94)          # right-edge notch for mid-mount (P4 refines)
-JACK_NOTCH = (34.0, 40.9, 13.0, 6.2)            # moved up (P4 CR-P4-1: was in the wheel)
+USB_NOTCH = (40.95, 27.01, 6.05, 9.72)        # Same Sky UJ20 p3: 9.72 x 5.85 from the board edge, R0.25 corner reliefs (rev 4e D27: J1 2.0 lower)
+USB_RELIEF = 0.25
+JACK_NOTCH = (33.7, 39.85, 13.3, 8.3)          # Same Sky SJ-3552B p2: 8.30 x 13.10 from the board edge, R0.50 inner corners
+JACK_R = 0.5
 HATCH = dict(c=(14.65, 9.15), w=15.5, l=12.5, ledge=2.0, frame_h=1.4, hatch_t=1.2,
              screw_dx=-(7.75 + 3.0))         # one screw at the -x end, hook tab at the +x end
 
@@ -111,11 +113,17 @@ def boss_shapes(clear=0.0):
     return [Point(s).buffer(BOSS_R + clear, 32) for s in SCREWS]
 
 # ---------------------------------------------------------------- board outline
+def notch(n, r=0.0, relief=0.0):
+    """Right-edge notch n = (x0, y0, depth, width): inner corners rounded r, or relief circles on them."""
+    x0, y0, _, l = n
+    w = CAV_W - x0 + 1
+    s = rect(x0 + r, y0, w, l).union(rect(x0, y0 + r, w, l - 2 * r))
+    return unary_union([s] + [Point(x0 + r, y).buffer(r + relief, 32) for y in (y0 + r, y0 + l - r)])
+
 def board_outline():
     b = rect(BOARD_INSET, BOARD_INSET, CAV_W - 2 * BOARD_INSET, CAV_L - 2 * BOARD_INSET)
     cuts = boss_shapes(BOSS_CLEAR) + [               # notches open to the right edge
-        rect(USB_NOTCH[0], USB_NOTCH[1], CAV_W - USB_NOTCH[0] + 1, USB_NOTCH[3]),
-        rect(JACK_NOTCH[0], JACK_NOTCH[1], CAV_W - JACK_NOTCH[0] + 1, JACK_NOTCH[3])]
+        notch(USB_NOTCH, relief=USB_RELIEF), notch(JACK_NOTCH, r=JACK_R)]
     b = b.difference(unary_union(cuts))
     b = b.difference(rect(*FPC_SLOT))
     if b.geom_type == "MultiPolygon":          # drop corner slivers outside the bosses
