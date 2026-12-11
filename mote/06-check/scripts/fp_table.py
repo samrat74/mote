@@ -77,8 +77,10 @@ def read_pads(path):
                     p["angle"] = float(item[3])
             elif tag == "size":
                 p["w"], p["h"] = float(item[1]), float(item[2])
-            elif tag == "drill" and len(item) > 1 and isinstance(item[1], (int, float)):
-                p["drill"] = float(item[1])
+            elif tag == "drill":   # round: d; oval: the slot width (smaller size)
+                nums = [float(v) for v in item[1:4] if isinstance(v, (int, float))]
+                if nums:
+                    p["drill"] = min(nums)
             elif tag == "layers":
                 layers = [str(l) for l in item[1:]]
             elif tag == "primitives":

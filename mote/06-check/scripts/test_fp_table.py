@@ -146,9 +146,18 @@ def test_custom_circle_bbox():
     assert [round(p[k], 3) for k in ("x", "y", "w", "h")] == [0.68, 0.0, 2.08, 2.08], p
 
 
+def test_oval_drill():
+    import os, tempfile
+    fp = ('(footprint "T_o" (pad "S1" thru_hole oval (at 1 2) (size 1 1.6) (drill oval 0.65 1.2)'
+          ' (layers "*.Cu" "*.Mask")))')
+    path = os.path.join(tempfile.mkdtemp(), "T_o.kicad_mod")
+    open(path, "w").write(fp)
+    assert ft.read_pads(path)[0]["drill"] == 0.65
+
+
 for fn in [test_read, test_pass, test_fail_x, test_missing_extra, test_real_lib,
            test_custom_paste_keepout_pass, test_keepout_moved_fails, test_keepout_missing_fails,
-           test_custom_bbox_fails, test_layer_class_no_cross_match, test_custom_circle_bbox]:
+           test_custom_bbox_fails, test_layer_class_no_cross_match, test_custom_circle_bbox, test_oval_drill]:
     fn()
     print(fn.__name__, "ok")
 print("ALL TESTS PASS")

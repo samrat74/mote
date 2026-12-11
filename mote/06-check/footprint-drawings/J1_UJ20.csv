@@ -1,21 +1,25 @@
-fp,pad,x,y,w,h,drill,note
-SameSky_UJ20-C-H-G-MSMT-P16-67,A1,-3.165,-2.865,0.53,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,B12,-3.165,-2.865,0.53,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,A4,-2.365,-2.865,0.53,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,B9,-2.365,-2.865,0.53,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,B8,-1.75,-2.865,0.3,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,A5,-1.25,-2.865,0.3,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,B7,-0.75,-2.865,0.3,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,A6,-0.25,-2.865,0.3,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,A7,0.25,-2.865,0.3,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,B6,0.75,-2.865,0.3,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,A8,1.25,-2.865,0.3,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,B5,1.75,-2.865,0.3,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,B4,2.365,-2.865,0.53,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,A9,2.365,-2.865,0.53,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,B1,3.165,-2.865,0.53,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,A12,3.165,-2.865,0.53,1.08,,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
-SameSky_UJ20-C-H-G-MSMT-P16-67,S1,-5.745,2.475,,,0.65,slot 0.65 x 1.20 (long axis y); copper 1.525 x 3.50 per side to the notch wall
-SameSky_UJ20-C-H-G-MSMT-P16-67,S1,-5.745,0.775,,,0.65,slot 0.65 x 1.20 (long axis y); copper 1.525 x 3.50 per side to the notch wall
-SameSky_UJ20-C-H-G-MSMT-P16-67,S1,5.745,2.475,,,0.65,slot 0.65 x 1.20 (long axis y); copper 1.525 x 3.50 per side to the notch wall
-SameSky_UJ20-C-H-G-MSMT-P16-67,S1,5.745,0.775,,,0.65,slot 0.65 x 1.20 (long axis y); copper 1.525 x 3.50 per side to the notch wall
+fp,pad,x,y,w,h,drill,layer,note
+SameSky_UJ20-C-H-G-MSMT-P16-67,A1,-3.165,-2.865,0.53,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,B12,-3.165,-2.865,0.53,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,A4,-2.365,-2.865,0.53,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,B9,-2.365,-2.865,0.53,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,B8,-1.75,-2.865,0.3,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,A5,-1.25,-2.865,0.3,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,B7,-0.75,-2.865,0.3,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,A6,-0.25,-2.865,0.3,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,A7,0.25,-2.865,0.3,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,B6,0.75,-2.865,0.3,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,A8,1.25,-2.865,0.3,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,B5,1.75,-2.865,0.3,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,B4,2.365,-2.865,0.53,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,A9,2.365,-2.865,0.53,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,B1,3.165,-2.865,0.53,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,A12,3.165,-2.865,0.53,1.08,,cu,Same Sky drawing p3 (vector); pad h 5.85-6.93 above PCB edge
+SameSky_UJ20-C-H-G-MSMT-P16-67,S1,-5.745,2.475,,,0.65,cu,slot 0.65 x 1.20 (long axis y); copper 1.525 x 3.50 per side to the notch wall
+SameSky_UJ20-C-H-G-MSMT-P16-67,S1,-5.745,0.775,,,0.65,cu,slot 0.65 x 1.20 (long axis y); copper 1.525 x 3.50 per side to the notch wall
+SameSky_UJ20-C-H-G-MSMT-P16-67,S1,5.745,2.475,,,0.65,cu,slot 0.65 x 1.20 (long axis y); copper 1.525 x 3.50 per side to the notch wall
+SameSky_UJ20-C-H-G-MSMT-P16-67,S1,5.745,0.775,,,0.65,cu,slot 0.65 x 1.20 (long axis y); copper 1.525 x 3.50 per side to the notch wall
+SameSky_UJ20-C-H-G-MSMT-P16-67,S1,-5.6225,1.625,1.525,3.5,,cu,"shell copper F.Cu: x 4.86..6.385, depth 0.15..3.65 from PCB edge, corner R0.625 (p3 vector)"
+SameSky_UJ20-C-H-G-MSMT-P16-67,S1,-5.6225,1.625,1.525,3.5,,cu,"shell copper B.Cu: x 4.86..6.385, depth 0.15..3.65 from PCB edge, corner R0.625 (p3 vector)"
+SameSky_UJ20-C-H-G-MSMT-P16-67,S1,5.6225,1.625,1.525,3.5,,cu,"shell copper F.Cu: x 4.86..6.385, depth 0.15..3.65 from PCB edge, corner R0.625 (p3 vector)"
+SameSky_UJ20-C-H-G-MSMT-P16-67,S1,5.6225,1.625,1.525,3.5,,cu,"shell copper B.Cu: x 4.86..6.385, depth 0.15..3.65 from PCB edge, corner R0.625 (p3 vector)"
