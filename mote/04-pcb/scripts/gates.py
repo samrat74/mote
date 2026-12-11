@@ -3,6 +3,7 @@
 G1 netlist compare, G2/G3 DRC (unconnected, errors), G4 DRC repeat, G5 power widths, G6 plane census,
 G7 USB pair lengths, G12 BOM + CPL (JLCPCB format)."""
 import sys, os, re, math, csv, collections, sexpdata, pcbnew
+import wx; wx.DisableAsserts()  # KiCad 9: a wxDateTime assert dialog in WriteDRCReport blocks unattended runs
 BRD, NET, OD = sys.argv[1:4]
 def S(x): return x.value() if isinstance(x, sexpdata.Symbol) else str(x)
 def kids(n, k): return [c for c in n if isinstance(c, list) and c and S(c[0]) == k]
@@ -37,8 +38,8 @@ rep.append(("G1 netlist compare", not d1 and not missing, f"{len(want)} pad-net 
 # G2/G3/G4
 def drc(path):
     bb = pcbnew.LoadBoard(BRD); pcbnew.ZONE_FILLER(bb).Fill(bb.Zones())
-    pcbnew.WriteDRCReport(bb, path, pcbnew.EDA_UNITS_MILLIMETRES, True); t = open(path).read()
-    items = re.findall(r"^\[(\w+)\]: (.*)\n\s+(.*?)Severity: (\w+)", t, re.M)
+    pcbnew.WriteDRCReport(bb, path, pcbnew.EDA_UNITS_MM, True); t = open(path).read()
+    items = re.findall(r"^\[(\w+)\]: (.*)\n\s+(.*?)(?:Severity: |; )(\w+)$", t, re.M)
     return t, items
 t1, it1 = drc(os.path.join(OD, "drc_final.txt")); t2, it2 = drc(os.path.join(OD, "drc_repeat.txt"))
 unc = [i for i in it1 if i[0] == "unconnected_items"]

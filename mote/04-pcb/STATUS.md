@@ -1,3 +1,28 @@
+# Rev 4e (PC, KiCad 9.0.8, 11 Dec 2026)
+## Script changes for KiCad 9 (no gate or rule made weaker)
+- `EDA_UNITS_MILLIMETRES` -> `EDA_UNITS_MM` (name removed in KiCad 9) in gates.py, drc.py, finish.py, gridroute.py, widen.py.
+- gates.py DRC regex: KiCad 9 writes `Rule: ...; error`, not `Severity: error`. The old regex matched 0 items and gave a false PASS on G2/G3/G4. New regex reads both formats.
+- `import wx; wx.DisableAsserts()` in the same 5 scripts: in KiCad 9, WriteDRCReport can open a modal wxDateTime assert dialog that blocks a run.
+- kicad-cli 9 has no `--refill-zones`. gates.py fills zones before DRC, kicad-cli does not.
+
+## Step 0: baseline (gates.py, KiCad 9.0.8)
+```
+PASS G1 netlist compare: 430 pad-net pairs, 0 diffs, missing parts []
+FAIL G2 unconnected: 18 unconnected
+FAIL G3 DRC errors: errors {'items_not_allowed': 18, 'copper_edge_clearance': 15}; warnings {'via_dangling': 4, 'silk_over_copper': 2, 'silk_overlap': 4}
+PASS G4 DRC repeat: 61 vs 61 items
+PASS G5 power widths: SYS/VBAT/VBUS segments < 0.4 mm and > 1 mm: {}; other power segments < 0.3 mm and > 1 mm long: {}
+PASS G6 plane census: {'F.Cu GND': 57, 'F.Cu WHEEL_2': 1, 'F.Cu WHEEL_1': 1, 'F.Cu WHEEL_0': 1, 'F.Cu +3V3': 6}
+FAIL G7 USB pair: lengths {'USB_DP': 26.19, 'USB_DN': 21.45, 'USB_C_DP': 5.51, 'USB_C_DN': 8.79}; total D+ vs D- mismatch 1.46 mm (limit 0.15)
+PASS G9 fit (2D keep-outs): 11 back-side keep-outs checked; intrusions: none
+PASS G12 BOM/CPL: 52 BOM lines; parts with no LCSC number (consign or add): []
+```
+order_files.py: `PASS G12 (P6 rule): 52 BOM lines, 107 JLCPCB-placed parts, missing LCSC/consign: none`
+kicad-cli DRC (`--severity-error`, no refill): 9 copper_edge_clearance, 18 items_not_allowed, 18 unconnected_items.
+- G3 15 vs 9: the KiCad 9 report lists each of the 6 OLED_MOSI/OLED_RES edge tracks two times (one time for each Edge.Cuts segment). kicad-cli counts them one time. Same 9 items as in KiCad 7: 6 OLED tracks + 2 J1 S1 + 1 J3 pad 5.
+- KiCad 9 does not report the old U9 hole_clearance (KiCad 7: 1). U9 is still in the footprint check.
+- Warnings (new in KiCad 9, not in KiCad 7): via_dangling 4, silk_over_copper 2, silk_overlap 4. Explain or fix them before "order ready".
+
 # Rev 4e prep (11 Dec 2026, cloud, about 17:00 UK): start board for the PC KiCad 9 session
 - `rev4e/mote.kicad_pcb` = rev 4d + `scripts/add_f1.py`: R42, R43, C41 (F1 fast charge, CR-11) placed on free back-side spots (no copper under them), **not routed**; net IO3_SPARE renamed CC_SENSE; rule area ANT_KEEPOUT (CR-P2-8, all copper layers). No other change. Rev 4d in `out/` is unchanged.
 - Gates on rev 4e (KiCad 7.0.11, `rev4e/gates/gates.md`): G1 PASS, G2 FAIL 18 (9 old + 9 new), G3 FAIL 28 (10 old + 18 ANT_KEEPOUT items), G4 PASS, G5 PASS, G6 PASS, G7 FAIL 1.46 mm, G9 PASS (2D), G12 PASS.

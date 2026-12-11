@@ -1,0 +1,230 @@
+** Drc report for 04-pcb/rev4e/mote.kicad_pcb **
+** Created on 2026-12-11 T **
+
+** Found 43 DRC violations **
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(133.1375 mm, 170.0768 mm): Via [+13V_OLED] on F.Cu - B.Cu
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(133.4705 mm, 170.0768 mm): Track [+13V_OLED] on In2.Cu, length 0.3330 mm
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(136.2648 mm, 167.2825 mm): Track [+13V_OLED] on In2.Cu, length 3.9517 mm
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(133.1375 mm, 170.0768 mm): Track [+13V_OLED] on B.Cu, length 0.5517 mm
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(132.7474 mm, 169.6867 mm): Track [+13V_OLED] on B.Cu, length 12.3372 mm
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(140.0000 mm, 170.0000 mm): Via [GND] on F.Cu - B.Cu
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(138.0000 mm, 170.0000 mm): Via [GND] on F.Cu - B.Cu
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(142.0000 mm, 170.0000 mm): Via [GND] on F.Cu - B.Cu
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(136.0000 mm, 170.0000 mm): Via [GND] on F.Cu - B.Cu
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(133.2094 mm, 169.4104 mm): Via [SD_SW_CT] on F.Cu - B.Cu
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(113.3544 mm, 171.0212 mm): Track [SD_SW_CT] on In2.Cu, length 18.2442 mm
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(131.5986 mm, 171.0212 mm): Track [SD_SW_CT] on In2.Cu, length 2.2780 mm
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(133.2093 mm, 149.3166 mm): Track [SD_SW_CT] on B.Cu, length 20.0938 mm
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(133.2093 mm, 169.4104 mm): Track [SD_SW_CT] on B.Cu, length 0.0001 mm
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(132.2857 mm, 169.6635 mm): Via [SPK_P_OUT] on F.Cu - B.Cu
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(105.3660 mm, 142.9942 mm): Track [SPK_P_OUT] on In2.Cu, length 37.7161 mm
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(132.0353 mm, 169.6635 mm): Track [SPK_P_OUT] on In2.Cu, length 0.2504 mm
+[items_not_allowed]: Items not allowed (keepout area 'ANT_KEEPOUT')
+    Rule: keepout area 'ANT_KEEPOUT'; error
+    @(131.3000 mm, 168.6778 mm): Track [SPK_P_OUT] on B.Cu, length 1.3940 mm
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(140.0000 mm, 170.0000 mm): Via [GND] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(138.0000 mm, 170.0000 mm): Via [GND] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(142.0000 mm, 170.0000 mm): Via [GND] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(136.0000 mm, 170.0000 mm): Via [GND] on F.Cu - B.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2890 mm)
+    Rule: board setup constraints edge; error
+    @(132.8000 mm, 135.0000 mm): Segment on Edge.Cuts
+    @(114.4500 mm, 134.9000 mm): Track [OLED_MOSI] on B.Cu, length 0.0707 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2890 mm)
+    Rule: board setup constraints edge; error
+    @(114.8000 mm, 135.0000 mm): Segment on Edge.Cuts
+    @(114.4500 mm, 134.9000 mm): Track [OLED_MOSI] on B.Cu, length 0.0707 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2890 mm)
+    Rule: board setup constraints edge; error
+    @(132.8000 mm, 135.0000 mm): Segment on Edge.Cuts
+    @(114.4500 mm, 134.8500 mm): Track [OLED_MOSI] on B.Cu, length 0.0500 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2890 mm)
+    Rule: board setup constraints edge; error
+    @(114.8000 mm, 135.0000 mm): Segment on Edge.Cuts
+    @(114.4500 mm, 134.8500 mm): Track [OLED_MOSI] on B.Cu, length 0.0500 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2786 mm)
+    Rule: board setup constraints edge; error
+    @(132.8000 mm, 135.0000 mm): Segment on Edge.Cuts
+    @(114.8000 mm, 134.5000 mm): Track [OLED_MOSI] on B.Cu, length 0.4950 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2786 mm)
+    Rule: board setup constraints edge; error
+    @(114.8000 mm, 135.0000 mm): Segment on Edge.Cuts
+    @(114.8000 mm, 134.5000 mm): Track [OLED_MOSI] on B.Cu, length 0.4950 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2786 mm)
+    Rule: board setup constraints edge; error
+    @(132.8000 mm, 135.0000 mm): Segment on Edge.Cuts
+    @(132.7500 mm, 134.4500 mm): Track [OLED_RES] on B.Cu, length 0.5657 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2786 mm)
+    Rule: board setup constraints edge; error
+    @(132.8000 mm, 136.2000 mm): Segment on Edge.Cuts
+    @(132.7500 mm, 134.4500 mm): Track [OLED_RES] on B.Cu, length 0.5657 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2890 mm)
+    Rule: board setup constraints edge; error
+    @(132.8000 mm, 135.0000 mm): Segment on Edge.Cuts
+    @(133.1500 mm, 134.9000 mm): Track [OLED_RES] on B.Cu, length 0.0707 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2890 mm)
+    Rule: board setup constraints edge; error
+    @(132.8000 mm, 136.2000 mm): Segment on Edge.Cuts
+    @(133.1500 mm, 134.9000 mm): Track [OLED_RES] on B.Cu, length 0.0707 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2890 mm)
+    Rule: board setup constraints edge; error
+    @(132.8000 mm, 135.0000 mm): Segment on Edge.Cuts
+    @(133.1500 mm, 134.8500 mm): Track [OLED_RES] on B.Cu, length 0.0500 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2890 mm)
+    Rule: board setup constraints edge; error
+    @(132.8000 mm, 136.2000 mm): Segment on Edge.Cuts
+    @(133.1500 mm, 134.8500 mm): Track [OLED_RES] on B.Cu, length 0.0500 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(140.3000 mm, 132.3600 mm): Segment on Edge.Cuts
+    @(139.9700 mm, 134.0100 mm): PTH pad S1 [USB_SHIELD] of J1
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(140.3000 mm, 132.3600 mm): Segment on Edge.Cuts
+    @(139.9700 mm, 142.6500 mm): PTH pad S1 [USB_SHIELD] of J1
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.0000 mm)
+    Rule: board setup constraints edge; error
+    @(146.6000 mm, 132.3600 mm): Segment on Edge.Cuts
+    @(141.8000 mm, 132.4500 mm): Pad 5 [GND] of J3 on B.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(112.2271 mm, 110.1940 mm): Reference field of C41
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(108.8980 mm, 110.1292 mm): Reference field of R42
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(113.0040 mm, 110.8451 mm): Circle of TP17 on B.Silkscreen
+    @(112.2271 mm, 110.1940 mm): Reference field of C41
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(112.2271 mm, 110.1940 mm): Reference field of C41
+    @(110.4966 mm, 110.9014 mm): Circle of TP18 on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(108.8980 mm, 110.1292 mm): Reference field of R42
+    @(107.7081 mm, 110.9009 mm): Circle of TP2 on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(108.8980 mm, 110.1292 mm): Reference field of R42
+    @(110.4966 mm, 110.9014 mm): Circle of TP18 on B.Silkscreen
+
+** Found 18 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(138.3682 mm, 137.0800 mm): Via [CC1] on F.Cu - B.Cu
+    @(108.3880 mm, 108.9592 mm): Pad 1 [CC1] of R42 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(136.5050 mm, 140.5378 mm): Track [CC2] on B.Cu, length 0.2606 mm
+    @(123.6380 mm, 101.0933 mm): Pad 1 [CC2] of R43 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(111.7500 mm, 119.3625 mm): Pad 12 [CODEC_MICBIAS] of U6 on B.Cu
+    @(112.7511 mm, 134.5776 mm): Pad 1 [CODEC_MICBIAS] of TP3 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu, priority 0
+    @(105.4100 mm, 163.7200 mm): Pad 5 [GND] of U9 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu, priority 0
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu, priority 0
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on In1.Cu, priority 0
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu, priority 0
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu, priority 0
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu, priority 0
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(136.0000 mm, 170.0000 mm): Via [GND] on F.Cu - B.Cu
+    @(138.0000 mm, 170.0000 mm): Via [GND] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(138.0000 mm, 170.0000 mm): Via [GND] on F.Cu - B.Cu
+    @(140.0000 mm, 170.0000 mm): Via [GND] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(140.0000 mm, 170.0000 mm): Via [GND] on F.Cu - B.Cu
+    @(142.0000 mm, 170.0000 mm): Via [GND] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(100.0000 mm, 172.0000 mm): Zone [GND] on B.Cu, priority 0
+    @(142.0000 mm, 170.0000 mm): Via [GND] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(114.4375 mm, 122.5500 mm): Pad 22 [SPK_P] of U6 on B.Cu
+    @(113.2500 mm, 124.2375 mm): Pad 26 [SPK_P] of U6 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(114.4375 mm, 123.5500 mm): Pad 24 [SYS] of U6 on B.Cu
+    @(114.4375 mm, 122.0500 mm): Pad 21 [SYS] of U6 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(118.3646 mm, 125.6146 mm): Track [VBAT] on In2.Cu, length 0.5582 mm
+    @(120.5125 mm, 126.7000 mm): Pad 6 [VBAT] of U4 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(123.3893 mm, 124.3585 mm): Track [VBAT] on B.Cu, length 0.4270 mm
+    @(123.4875 mm, 127.1000 mm): Pad 10 [VBAT] of U4 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(109.4080 mm, 108.9592 mm): Pad 2 [CC_SENSE] of R42 on B.Cu
+    @(111.7471 mm, 109.0340 mm): Pad 1 [CC_SENSE] of C41 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(116.8371 mm, 109.9021 mm): Track [CC_SENSE] on B.Cu, length 1.4176 mm
+    @(111.7471 mm, 109.0340 mm): Pad 1 [CC_SENSE] of C41 on B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(124.6580 mm, 101.0933 mm): Pad 2 [CC_SENSE] of R43 on B.Cu
+    @(116.8371 mm, 109.9021 mm): Track [CC_SENSE] on B.Cu, length 1.4176 mm
+
+** Found 0 Footprint errors **
+
+** End of Report **

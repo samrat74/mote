@@ -2,6 +2,7 @@
 """P4 step B5-B8: import Freerouting SES, add pours (In2 +3V3, B/F GND), GND stitching vias, project
 net classes + custom DRC rules, refs to Fab. Run: finish.py routed_in.kicad_pcb in.ses out.kicad_pcb"""
 import sys, os, json, math, subprocess, pcbnew
+import wx; wx.DisableAsserts()  # KiCad 9: a wxDateTime assert dialog in WriteDRCReport blocks unattended runs
 IN, SES, OUT = sys.argv[1:4]
 HERE = os.path.dirname(os.path.abspath(__file__))
 if SES == "-":                               # board already has its tracks (imp.py + gridroute.py done)
@@ -112,7 +113,7 @@ for rnd in range(4):
             for x, y in pick:
                 tried.add((x, y)); v = pcbnew.PCB_VIA(b); v.SetPosition(pcbnew.VECTOR2I(x, y)); v.SetWidth(mm(0.45)); v.SetDrill(mm(0.2)); v.SetNet(b.FindNet("GND")); b.Add(v); new.append(v); added.append(v)
     rp = tempfile.mktemp(suffix=".txt"); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
-    pcbnew.WriteDRCReport(b, rp, pcbnew.EDA_UNITS_MILLIMETRES, False)
+    pcbnew.WriteDRCReport(b, rp, pcbnew.EDA_UNITS_MM, False)
     bad = set(re.findall(r"@\((\S+) mm, (\S+) mm\): Via \[GND\]", open(rp).read()))
     keep = []
     for v in new:
@@ -159,7 +160,7 @@ for z in b.Zones():
             t = pcbnew.PCB_TRACK(b); t.SetStart(c); t.SetEnd(pcbnew.VECTOR2I(int(x), int(y))); t.SetWidth(mm(0.25)); t.SetLayer(L); t.SetNet(gnd); b.Add(t)
             stubs.append((v, t)); vs.append(v.GetPosition()); break
 rp = tempfile.mktemp(suffix=".txt"); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
-pcbnew.WriteDRCReport(b, rp, pcbnew.EDA_UNITS_MILLIMETRES, False); rep = open(rp).read()
+pcbnew.WriteDRCReport(b, rp, pcbnew.EDA_UNITS_MM, False); rep = open(rp).read()
 bad = set(re.findall(r"@\((\S+) mm, (\S+) mm\): Via \[GND\]", rep)); nb = 0
 for v, t in stubs:
     q = v.GetPosition()

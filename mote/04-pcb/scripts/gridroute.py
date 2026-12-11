@@ -3,6 +3,7 @@
 Obstacles = all copper of other nets inflated by clearance + half width; F.Cu is closed in the wheel; vias need room on all
 three layers. Run: gridroute.py in.kicad_pcb drc.txt out.kicad_pcb"""
 import sys, os, re, math, heapq, numpy as np, pcbnew
+import wx; wx.DisableAsserts()  # KiCad 9: a wxDateTime assert dialog in WriteDRCReport blocks unattended runs
 from matplotlib.path import Path
 IN, DRC, OUT = sys.argv[1:4]
 b = pcbnew.LoadBoard(IN)
@@ -140,7 +141,7 @@ def item_cells(net, desc, x, y):
     return cells
 import tempfile, os
 def pairs_now():
-    rp = tempfile.mktemp(suffix=".txt"); pcbnew.WriteDRCReport(b, rp, pcbnew.EDA_UNITS_MILLIMETRES, False); t = open(rp).read(); os.remove(rp)
+    rp = tempfile.mktemp(suffix=".txt"); pcbnew.WriteDRCReport(b, rp, pcbnew.EDA_UNITS_MM, False); t = open(rp).read(); os.remove(rp)
     pr = re.findall(r"\[unconnected_items\].*\n.*\n\s+@\((\S+) mm, (\S+) mm\): (.*?\[(.+?)\].*)\n\s+@\((\S+) mm, (\S+) mm\): (.*)", t)
     pr = [q for q in pr if q[3] != "GND" and "Zone" not in q[2] and "Zone" not in q[6]]
     return sorted(pr, key=lambda q: math.hypot(float(q[0]) - float(q[4]), float(q[1]) - float(q[5])))
@@ -245,7 +246,7 @@ if os.environ.get("GNDSTUB") == "1":
     print("GNDSTUB: joined", done, flush=True)
     b.Save(OUT); print("\n".join(log)); sys.exit(0)
 if os.environ.get("REPAIR") == "1":
-    rp = tempfile.mktemp(suffix=".txt"); pcbnew.WriteDRCReport(b, rp, pcbnew.EDA_UNITS_MILLIMETRES, False); t = open(rp).read()
+    rp = tempfile.mktemp(suffix=".txt"); pcbnew.WriteDRCReport(b, rp, pcbnew.EDA_UNITS_MM, False); t = open(rp).read()
     keys = set()
     for blk in re.findall(r"^\[(?:clearance|copper_edge_clearance|hole_clearance|items_not_allowed|holes_co_located)\].*?(?=^\[|\Z)", t, re.M | re.S):
         for m_ in re.finditer(r"@\((\S+) mm, (\S+) mm\): Track \[(.+?)\] on (\S+), length (\S+) mm", blk): keys.add(("T", m_.group(3), m_.group(4), round(float(m_.group(5)), 3)))

@@ -34,6 +34,7 @@ C38,18.993mm,57.951mm,Bottom,90
 C39,31.249mm,25.124mm,Bottom,90
 C4,36.814mm,31.463mm,Bottom,90
 C40,29.836mm,23.353mm,Bottom,0
+C41,12.227mm,62.966mm,Bottom,0
 C5,41.087mm,26.862mm,Bottom,0
 C6,36.063mm,28.195mm,Bottom,90
 C7,23.869mm,47.642mm,Bottom,0
@@ -80,6 +81,8 @@ R35,37.904mm,70.509mm,Bottom,0
 R4,38.546mm,26.783mm,Bottom,0
 R40,8.500mm,44.138mm,Bottom,0
 R41,18.964mm,63.390mm,Bottom,90
+R42,8.898mm,63.041mm,Bottom,0
+R43,24.148mm,70.907mm,Bottom,0
 R5,40.846mm,25.481mm,Bottom,0
 R6,16.185mm,40.501mm,Bottom,0
 R7,18.964mm,55.010mm,Bottom,90

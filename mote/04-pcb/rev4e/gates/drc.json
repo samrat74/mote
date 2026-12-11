@@ -1,0 +1,906 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-11T17:35:32+0000",
+    "included_severities": [
+        "error"
+    ],
+    "kicad_version": "9.0.8",
+    "schematic_parity": [],
+    "source": "mote.kicad_pcb",
+    "unconnected_items": [
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [CC1] on F.Cu, length 0.2326 mm",
+                    "pos": {
+                        "x": 138.5327,
+                        "y": 137.2445
+                    },
+                    "uuid": "2dee8bc9-eaf7-42e1-937b-1d529c14827f"
+                },
+                {
+                    "description": "Pad 1 [CC1] of R42 on B.Cu",
+                    "pos": {
+                        "x": 108.38802,
+                        "y": 108.959186
+                    },
+                    "uuid": "e14528b2-2fff-4b3c-951a-85324cc3c386"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [CC2] on B.Cu, length 0.2606 mm",
+                    "pos": {
+                        "x": 136.505,
+                        "y": 140.5378
+                    },
+                    "uuid": "b6766058-4fa1-48bd-82f2-2c7f1520720d"
+                },
+                {
+                    "description": "Pad 1 [CC2] of R43 on B.Cu",
+                    "pos": {
+                        "x": 123.638005,
+                        "y": 101.093259
+                    },
+                    "uuid": "c958fe44-04db-4ab9-8efc-a5fb8f473ce8"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 12 [CODEC_MICBIAS] of U6 on B.Cu",
+                    "pos": {
+                        "x": 111.75,
+                        "y": 119.3625
+                    },
+                    "uuid": "c295d72f-b209-44b6-ba67-fd6f50d68b40"
+                },
+                {
+                    "description": "Pad 1 [CODEC_MICBIAS] of TP3 on B.Cu",
+                    "pos": {
+                        "x": 112.75115,
+                        "y": 134.57759
+                    },
+                    "uuid": "88acbfea-2a38-454c-bb95-8f336c1221a3"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 172.0
+                    },
+                    "uuid": "348d43b2-f2d0-4f8a-b814-03110d67fc60"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 172.0
+                    },
+                    "uuid": "9d1d7748-ab59-4ca1-a345-85b005af5cf4"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 172.0
+                    },
+                    "uuid": "9d1d7748-ab59-4ca1-a345-85b005af5cf4"
+                },
+                {
+                    "description": "Pad 5 [GND] of U9 on B.Cu",
+                    "pos": {
+                        "x": 105.41,
+                        "y": 163.72
+                    },
+                    "uuid": "705b821d-dad6-40f7-829f-ed47e04195f6"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 172.0
+                    },
+                    "uuid": "9d1d7748-ab59-4ca1-a345-85b005af5cf4"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 172.0
+                    },
+                    "uuid": "9d1d7748-ab59-4ca1-a345-85b005af5cf4"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 172.0
+                    },
+                    "uuid": "9d1d7748-ab59-4ca1-a345-85b005af5cf4"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu, priority 0",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 172.0
+                    },
+                    "uuid": "9d1d7748-ab59-4ca1-a345-85b005af5cf4"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 136.0,
+                        "y": 170.0
+                    },
+                    "uuid": "d5c55749-07fa-4a2d-a157-f98c6f222001"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 138.0,
+                        "y": 170.0
+                    },
+                    "uuid": "c31fce30-cc38-4199-b6a0-4425eceb82ce"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 138.0,
+                        "y": 170.0
+                    },
+                    "uuid": "c31fce30-cc38-4199-b6a0-4425eceb82ce"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 140.0,
+                        "y": 170.0
+                    },
+                    "uuid": "4e4a37d9-b30d-4222-87c6-4fdc2a8bd6ca"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 140.0,
+                        "y": 170.0
+                    },
+                    "uuid": "4e4a37d9-b30d-4222-87c6-4fdc2a8bd6ca"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 142.0,
+                        "y": 170.0
+                    },
+                    "uuid": "d3483475-adee-4367-8c0d-c091d81659a0"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Zone [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 100.0,
+                        "y": 172.0
+                    },
+                    "uuid": "348d43b2-f2d0-4f8a-b814-03110d67fc60"
+                },
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 142.0,
+                        "y": 170.0
+                    },
+                    "uuid": "d3483475-adee-4367-8c0d-c091d81659a0"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 22 [SPK_P] of U6 on B.Cu",
+                    "pos": {
+                        "x": 114.4375,
+                        "y": 122.55
+                    },
+                    "uuid": "d632cd98-2986-4441-94b7-2e9845f04e7e"
+                },
+                {
+                    "description": "Track [SPK_P] on B.Cu, length 0.4836 mm",
+                    "pos": {
+                        "x": 113.25,
+                        "y": 124.2375
+                    },
+                    "uuid": "2a881f09-963a-4eb8-b609-b8852a2412a5"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 24 [SYS] of U6 on B.Cu",
+                    "pos": {
+                        "x": 114.4375,
+                        "y": 123.55
+                    },
+                    "uuid": "d1cf5ea0-4002-4483-bab2-734fa7566072"
+                },
+                {
+                    "description": "Pad 21 [SYS] of U6 on B.Cu",
+                    "pos": {
+                        "x": 114.4375,
+                        "y": 122.05
+                    },
+                    "uuid": "76a4e37b-e7e9-48f1-afcc-2c20e655a431"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [VBAT] on In2.Cu, length 0.5582 mm",
+                    "pos": {
+                        "x": 118.3646,
+                        "y": 125.6146
+                    },
+                    "uuid": "dfe87fbc-d20c-447a-8c9e-42b98b40aeb0"
+                },
+                {
+                    "description": "Pad 6 [VBAT] of U4 on B.Cu",
+                    "pos": {
+                        "x": 120.5125,
+                        "y": 126.7
+                    },
+                    "uuid": "a3824165-e2ab-4af8-bbb7-42eda89c81a3"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [VBAT] on B.Cu, length 0.4270 mm",
+                    "pos": {
+                        "x": 123.3893,
+                        "y": 124.3585
+                    },
+                    "uuid": "84669f67-6383-4dc9-8e76-f4a49dec7ce0"
+                },
+                {
+                    "description": "Pad 10 [VBAT] of U4 on B.Cu",
+                    "pos": {
+                        "x": 123.4875,
+                        "y": 127.1
+                    },
+                    "uuid": "be12d200-7b0a-4cdf-a4b4-edfd3f0098c3"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [CC_SENSE] of R42 on B.Cu",
+                    "pos": {
+                        "x": 109.40802,
+                        "y": 108.959186
+                    },
+                    "uuid": "dad40c9a-fa64-40bd-9596-55efdc5b12b4"
+                },
+                {
+                    "description": "Pad 1 [CC_SENSE] of C41 on B.Cu",
+                    "pos": {
+                        "x": 111.747121,
+                        "y": 109.034041
+                    },
+                    "uuid": "fbd5f8e8-ecaa-4806-8160-0acc04c2c64e"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [CC_SENSE] on B.Cu, length 1.4176 mm",
+                    "pos": {
+                        "x": 116.8371,
+                        "y": 109.9021
+                    },
+                    "uuid": "0c40e05c-abdd-47d3-8814-27e194598ad3"
+                },
+                {
+                    "description": "Pad 1 [CC_SENSE] of C41 on B.Cu",
+                    "pos": {
+                        "x": 111.747121,
+                        "y": 109.034041
+                    },
+                    "uuid": "fbd5f8e8-ecaa-4806-8160-0acc04c2c64e"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [CC_SENSE] of R43 on B.Cu",
+                    "pos": {
+                        "x": 124.658005,
+                        "y": 101.093259
+                    },
+                    "uuid": "aaab473d-3135-4364-aaff-6d7c8f63dd39"
+                },
+                {
+                    "description": "Track [CC_SENSE] on B.Cu, length 3.2882 mm",
+                    "pos": {
+                        "x": 116.8371,
+                        "y": 113.1903
+                    },
+                    "uuid": "24d07885-6206-42bc-83c9-b7419fc2a06a"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        }
+    ],
+    "violations": [
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Via [+13V_OLED] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 133.1375,
+                        "y": 170.0768
+                    },
+                    "uuid": "deae7a75-6032-4d9e-a3e8-96190ace0633"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Track [+13V_OLED] on In2.Cu, length 0.3330 mm",
+                    "pos": {
+                        "x": 133.4705,
+                        "y": 170.0768
+                    },
+                    "uuid": "223b8b30-22b9-4cc5-9bdc-72615601df6d"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Track [+13V_OLED] on In2.Cu, length 3.9517 mm",
+                    "pos": {
+                        "x": 136.2648,
+                        "y": 167.2825
+                    },
+                    "uuid": "60c7342f-c81a-42fd-9bf6-fe71460f8e80"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Track [+13V_OLED] on B.Cu, length 0.5517 mm",
+                    "pos": {
+                        "x": 133.1375,
+                        "y": 170.0768
+                    },
+                    "uuid": "a5eb537b-47e3-44ab-a5cb-860ca3ae86d2"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Track [+13V_OLED] on B.Cu, length 12.3372 mm",
+                    "pos": {
+                        "x": 132.7474,
+                        "y": 169.6867
+                    },
+                    "uuid": "ca9fa43e-98cd-4be5-8bfe-edbeae8dc659"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 140.0,
+                        "y": 170.0
+                    },
+                    "uuid": "4e4a37d9-b30d-4222-87c6-4fdc2a8bd6ca"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 138.0,
+                        "y": 170.0
+                    },
+                    "uuid": "c31fce30-cc38-4199-b6a0-4425eceb82ce"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 142.0,
+                        "y": 170.0
+                    },
+                    "uuid": "d3483475-adee-4367-8c0d-c091d81659a0"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Via [GND] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 136.0,
+                        "y": 170.0
+                    },
+                    "uuid": "d5c55749-07fa-4a2d-a157-f98c6f222001"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Via [SD_SW_CT] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 133.2094,
+                        "y": 169.4104
+                    },
+                    "uuid": "de0f67f3-24ea-4a43-9cc8-bfc7fd2e743f"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Track [SD_SW_CT] on In2.Cu, length 18.2442 mm",
+                    "pos": {
+                        "x": 113.3544,
+                        "y": 171.0212
+                    },
+                    "uuid": "eb1eb450-3f24-41cb-a2df-60cdc54fb50e"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Track [SD_SW_CT] on In2.Cu, length 2.2780 mm",
+                    "pos": {
+                        "x": 131.5986,
+                        "y": 171.0212
+                    },
+                    "uuid": "f5c6d973-72ee-49bd-940f-49c442b8db86"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Track [SD_SW_CT] on B.Cu, length 20.0938 mm",
+                    "pos": {
+                        "x": 133.2093,
+                        "y": 149.3166
+                    },
+                    "uuid": "dea104ab-6b2b-4762-8b95-823f49777195"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Track [SD_SW_CT] on B.Cu, length 0.0001 mm",
+                    "pos": {
+                        "x": 133.2093,
+                        "y": 169.4104
+                    },
+                    "uuid": "f9f6150e-9697-4715-a235-b88eb4f46918"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Via [SPK_P_OUT] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 132.2857,
+                        "y": 169.6635
+                    },
+                    "uuid": "2dacbd9e-0f5a-421d-97fd-2d3100367496"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Track [SPK_P_OUT] on In2.Cu, length 37.7161 mm",
+                    "pos": {
+                        "x": 105.366,
+                        "y": 142.9942
+                    },
+                    "uuid": "437944c5-3b40-4e18-9c94-39595252b5bb"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Track [SPK_P_OUT] on In2.Cu, length 0.2504 mm",
+                    "pos": {
+                        "x": 132.0353,
+                        "y": 169.6635
+                    },
+                    "uuid": "87a19f4f-d9ae-4740-8468-b43d59d8e436"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'ANT_KEEPOUT')",
+            "items": [
+                {
+                    "description": "Track [SPK_P_OUT] on B.Cu, length 1.3940 mm",
+                    "pos": {
+                        "x": 131.3,
+                        "y": 168.6778
+                    },
+                    "uuid": "1a54ed4d-ca94-415c-84c0-79f2e0756f0c"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2890 mm)",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 132.8,
+                        "y": 135.0
+                    },
+                    "uuid": "5813680e-eb43-46b1-b603-fd36b97065e2"
+                },
+                {
+                    "description": "Track [OLED_MOSI] on B.Cu, length 0.0707 mm",
+                    "pos": {
+                        "x": 114.45,
+                        "y": 134.9
+                    },
+                    "uuid": "2124a50f-6f73-44fa-9c04-2436ab97241a"
+                }
+            ],
+            "severity": "error",
+            "type": "copper_edge_clearance"
+        },
+        {
+            "description": "Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2890 mm)",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 132.8,
+                        "y": 135.0
+                    },
+                    "uuid": "5813680e-eb43-46b1-b603-fd36b97065e2"
+                },
+                {
+                    "description": "Track [OLED_MOSI] on B.Cu, length 0.0500 mm",
+                    "pos": {
+                        "x": 114.45,
+                        "y": 134.85
+                    },
+                    "uuid": "2add8019-4ed3-454c-989f-ddbb2530ca3a"
+                }
+            ],
+            "severity": "error",
+            "type": "copper_edge_clearance"
+        },
+        {
+            "description": "Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2786 mm)",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 132.8,
+                        "y": 135.0
+                    },
+                    "uuid": "5813680e-eb43-46b1-b603-fd36b97065e2"
+                },
+                {
+                    "description": "Track [OLED_MOSI] on B.Cu, length 0.4950 mm",
+                    "pos": {
+                        "x": 114.8,
+                        "y": 134.5
+                    },
+                    "uuid": "63a8c1b5-ea96-4e6f-acf8-17ec4d13d44b"
+                }
+            ],
+            "severity": "error",
+            "type": "copper_edge_clearance"
+        },
+        {
+            "description": "Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2786 mm)",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 132.8,
+                        "y": 135.0
+                    },
+                    "uuid": "5813680e-eb43-46b1-b603-fd36b97065e2"
+                },
+                {
+                    "description": "Track [OLED_RES] on B.Cu, length 0.5657 mm",
+                    "pos": {
+                        "x": 132.75,
+                        "y": 134.45
+                    },
+                    "uuid": "97732304-0071-4ebf-b6e9-a6b17a008c8f"
+                }
+            ],
+            "severity": "error",
+            "type": "copper_edge_clearance"
+        },
+        {
+            "description": "Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2890 mm)",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 132.8,
+                        "y": 135.0
+                    },
+                    "uuid": "5813680e-eb43-46b1-b603-fd36b97065e2"
+                },
+                {
+                    "description": "Track [OLED_RES] on B.Cu, length 0.0707 mm",
+                    "pos": {
+                        "x": 133.15,
+                        "y": 134.9
+                    },
+                    "uuid": "a27ddff6-22a6-4e09-af36-6d671106fecd"
+                }
+            ],
+            "severity": "error",
+            "type": "copper_edge_clearance"
+        },
+        {
+            "description": "Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2890 mm)",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 132.8,
+                        "y": 135.0
+                    },
+                    "uuid": "5813680e-eb43-46b1-b603-fd36b97065e2"
+                },
+                {
+                    "description": "Track [OLED_RES] on B.Cu, length 0.0500 mm",
+                    "pos": {
+                        "x": 133.15,
+                        "y": 134.85
+                    },
+                    "uuid": "bc5c0344-1d8e-4f1c-a28c-eff836fe56f9"
+                }
+            ],
+            "severity": "error",
+            "type": "copper_edge_clearance"
+        },
+        {
+            "description": "Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 140.3,
+                        "y": 132.36
+                    },
+                    "uuid": "4ae22de5-e275-4340-8651-9183e2ed7e87"
+                },
+                {
+                    "description": "PTH pad S1 [USB_SHIELD] of J1",
+                    "pos": {
+                        "x": 139.97,
+                        "y": 134.009999
+                    },
+                    "uuid": "396e7f0b-2ce1-4896-972b-361e2c739c7a"
+                }
+            ],
+            "severity": "error",
+            "type": "copper_edge_clearance"
+        },
+        {
+            "description": "Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 140.3,
+                        "y": 132.36
+                    },
+                    "uuid": "4ae22de5-e275-4340-8651-9183e2ed7e87"
+                },
+                {
+                    "description": "PTH pad S1 [USB_SHIELD] of J1",
+                    "pos": {
+                        "x": 139.97,
+                        "y": 142.649999
+                    },
+                    "uuid": "63f1ee12-f81b-417a-bdd2-48195251aa63"
+                }
+            ],
+            "severity": "error",
+            "type": "copper_edge_clearance"
+        },
+        {
+            "description": "Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 146.6,
+                        "y": 132.36
+                    },
+                    "uuid": "d3f7966b-f1c4-47d7-b058-c0fc2562ffff"
+                },
+                {
+                    "description": "Pad 5 [GND] of J3 on B.Cu",
+                    "pos": {
+                        "x": 141.8,
+                        "y": 132.449999
+                    },
+                    "uuid": "ab9695dd-3182-46c7-bd01-9df90aed6a8d"
+                }
+            ],
+            "severity": "error",
+            "type": "copper_edge_clearance"
+        }
+    ]
+}
