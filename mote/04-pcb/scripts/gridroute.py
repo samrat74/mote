@@ -82,7 +82,7 @@ def masks(net, w, soft=False):
     clr = CLR + (0.04 if net.startswith("USB") else 0.0)
     """free-for-track[L] and free-for-via for this net and half width w"""
     v = NI[net]; ft = []; fv = np.ones((NX, NY), bool)
-    edge_t = erode(inside, 0.3 + w); edge_v = erode(inside, 0.3 + VIA_R)
+    edge_t = erode(inside, 0.3 + w + 0.8 * G); edge_v = erode(inside, 0.3 + VIA_R + 0.8 * G)
     for L in range(3):
         if soft:
             other = ((padr[L] != 0) | np.isin(own[L], HARD)) & (own[L] != v)
@@ -190,6 +190,55 @@ def strict(pr):
         ft, fv = masks(net, w); path = astar(net, s_, g_, ft, fv)
         if path: out += commit(net, path, w)
     return out
+if os.environ.get("GNDSTUB") == "1":
+    # finished board: GND pads in B/F GND fill fragments with no GND via get an A* path to the nearest GND via
+    # (stitching vias reach the In1 GND plane). Pours of other nets refill round the new copper.
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones()); build(); vG = NI["GND"]
+    gv = [t for t in TR if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == "GND"]
+    todo = []
+    for z in b.Zones():
+        if z.GetIsRuleArea() or z.GetNetname() != "GND" or z.GetLayer() not in (pcbnew.B_Cu, pcbnew.F_Cu): continue
+        fp = z.GetFilledPolysList(z.GetLayer())
+        for k in range(fp.OutlineCount()):
+            o = fp.Outline(k)
+            if any(o.PointInside(v.GetPosition()) for v in gv): continue
+            ps = [p for p in PADS if p.GetNetname() == "GND" and p.IsOnLayer(z.GetLayer()) and o.PointInside(p.GetPosition())]
+            if ps: todo.append((ps[0], LI[z.GetLayer()]))
+    print("GNDSTUB: fragments to join", len(todo), flush=True); done = 0
+    in1r = np.zeros((NX, NY), bool)
+    for z in b.Zones():
+        if z.GetIsRuleArea() or z.GetNetname() != "GND" or z.GetLayer() != pcbnew.In1_Cu: continue
+        fp = z.GetFilledPolysList(pcbnew.In1_Cu)
+        for k in range(fp.OutlineCount()):
+            o = fp.Outline(k); m_ = Path([(mm(o.CPoint(i).x), mm(o.CPoint(i).y)) for i in range(o.PointCount())]).contains_points(np.c_[XX.ravel(), YY.ravel()]).reshape(NX, NY)
+            for h in range(fp.HoleCount(k)):
+                hh = fp.Hole(k, h); m_ &= ~Path([(mm(hh.CPoint(i).x), mm(hh.CPoint(i).y)) for i in range(hh.PointCount())]).contains_points(np.c_[XX.ravel(), YY.ravel()]).reshape(NX, NY)
+            in1r |= m_
+    in1r = erode(in1r, VIA_R + 0.1)
+    for p, LZ in todo:
+        build(); gv = [t for t in TR if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == "GND"]
+        goals = []
+        for t in gv:
+            i, j = int(round((mm(t.GetPosition().x) - OX) / G)), int(round((mm(t.GetPosition().y) - OY) / G))
+            goals += [(L, i, j) for L in range(3)]
+        L0 = LZ
+        x, y = mm(p.GetPosition().x), mm(p.GetPosition().y); i0, j0 = int(round((x - OX) / G)), int(round((y - OY) / G))
+        st = [(L, i0 + a, j0 + c) for L in ([L0] if L0 is not None else range(3)) for a in range(-2, 3) for c in range(-2, 3)
+              if 0 <= i0 + a < NX and 0 <= j0 + c < NY and own[L, i0 + a, j0 + c] == vG]
+        if not st: log.append(f"GNDSTUB: no start {p.GetParent().GetReference()}:{p.GetNumber()} L0={L0} v={own[:, i0, j0]} vG={vG}"); continue
+        for w in (0.15, 0.125):
+          ft, fv = masks("GND", w); old = set(goals)
+          ii, jj = np.nonzero(fv & in1r); near = (np.abs(ii - i0) < 80) & (np.abs(jj - j0) < 80)
+          g2 = goals + [(L0, int(a), int(c)) for a, c in zip(ii[near], jj[near]) if abs(a - i0) + abs(c - j0) > 8]
+          path = astar("GND", st, g2, ft, fv)
+          if path:
+            commit("GND", path, w); done += 1; e = path[-1]
+            if e not in old:
+                vi = pcbnew.PCB_VIA(b); vi.SetPosition(P(e)); vi.SetWidth(pcbnew.FromMM(VIA_D)); vi.SetDrill(pcbnew.FromMM(VIA_DR)); vi.SetNet(b.FindNet("GND")); b.Add(vi); TR.append(vi)
+            break
+        if not path: log.append(f"GNDSTUB: no path for {p.GetParent().GetReference()}:{p.GetNumber()}")
+    print("GNDSTUB: joined", done, flush=True)
+    b.Save(OUT); print("\n".join(log)); sys.exit(0)
 if os.environ.get("REPAIR") == "1":
     rp = tempfile.mktemp(suffix=".txt"); pcbnew.WriteDRCReport(b, rp, pcbnew.EDA_UNITS_MILLIMETRES, False); t = open(rp).read()
     keys = set()
