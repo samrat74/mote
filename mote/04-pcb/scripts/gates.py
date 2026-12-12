@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """P4 gates from tool output. Run: gates.py board.kicad_pcb mote.net outdir
 G1 netlist compare, G2/G3 DRC (unconnected, errors), G4 DRC repeat, G5 power widths, G6 plane census,
-G7 USB pair lengths, G12 BOM + CPL (JLCPCB format)."""
+G7 USB pair lengths, G8 ANT_KEEPOUT items (DRC), G12 BOM + CPL (JLCPCB format)."""
 import sys, os, re, math, csv, collections, sexpdata, pcbnew
 import wx; wx.DisableAsserts()  # KiCad 9: a wxDateTime assert dialog in WriteDRCReport blocks unattended runs
 BRD, NET, OD = sys.argv[1:4]
@@ -70,6 +70,9 @@ rep.append(("G6 plane census", True, f"filled fragments per zone layer/net: {fra
 pair = {k: round(length.get(k, 0), 2) for k in ("USB_DP", "USB_DN", "USB_C_DP", "USB_C_DN")}
 dm = abs(pair["USB_DP"] + pair["USB_C_DP"] - pair["USB_DN"] - pair["USB_C_DN"])
 rep.append(("G7 USB pair", dm < 0.15, f"lengths {pair}; total D+ vs D- mismatch {dm:.2f} mm (limit 0.15); 12 Mb/s FS so 90 ohm is not critical", []))
+# G8 antenna keep-out: DRC items_not_allowed for ANT_KEEPOUT must be 0
+ant = [i for i in it1 if i[0] == "items_not_allowed" and "ANT_KEEPOUT" in i[1]]
+rep.append(("G8 antenna keep-out", not ant, f"{len(ant)} DRC items in ANT_KEEPOUT", []))
 # G9 (2D part): keep-out rects from 02-case/board_outline.json vs part courtyards (heights need 3D models: not in this KiCad 7 install)
 import json
 OUTL = os.path.join(os.path.dirname(os.path.abspath(NET)), "..", "02-case", "board_outline.json")
