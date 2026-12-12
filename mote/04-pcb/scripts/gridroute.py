@@ -247,7 +247,7 @@ if os.environ.get("GNDSTUB") == "1":
         x, y = mm(p.GetPosition().x), mm(p.GetPosition().y); i0, j0 = int(round((x - OX) / G)), int(round((y - OY) / G))
         st = [(L, i0 + a, j0 + c) for L in ([L0] if L0 is not None else range(3)) for a in range(-2, 3) for c in range(-2, 3)
               if 0 <= i0 + a < NX and 0 <= j0 + c < NY and own[L, i0 + a, j0 + c] == vG]
-        if not st: log.append(f"GNDSTUB: no start {p.GetParent().GetReference()}:{p.GetNumber()} L0={L0} v={own[:, i0, j0]} vG={vG}"); continue
+        if not st: log.append(f"GNDSTUB: no start {p.GetParentFootprint().GetReference()}:{p.GetNumber()} L0={L0} v={own[:, i0, j0]} vG={vG}"); continue
         for w in (0.15, 0.125):
           ft, fv = masks("GND", w); old = set(goals)
           ii, jj = np.nonzero(fv & in1r); near = (np.abs(ii - i0) < 80) & (np.abs(jj - j0) < 80)
@@ -258,7 +258,7 @@ if os.environ.get("GNDSTUB") == "1":
             if e not in old:
                 vi = pcbnew.PCB_VIA(b); vi.SetPosition(P(e)); vi.SetWidth(pcbnew.FromMM(VIA_D)); vi.SetDrill(pcbnew.FromMM(VIA_DR)); vi.SetNet(b.FindNet("GND")); b.Add(vi); TR.append(vi)
             break
-        if not path: log.append(f"GNDSTUB: no path for {p.GetParent().GetReference()}:{p.GetNumber()}")
+        if not path: log.append(f"GNDSTUB: no path for {p.GetParentFootprint().GetReference()}:{p.GetNumber()}")
     print("GNDSTUB: joined", done, flush=True)
     merge_vias(); b.Save(OUT); print("\n".join(log)); sys.exit(0)
 if os.environ.get("REPAIR") == "1":

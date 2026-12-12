@@ -88,6 +88,10 @@ after:            | S1 | thru_hole | -5.745 | 2.475 | 1.000 x 1.550 | 0.650 | -5
 - gridroute needs matplotlib + scipy: they are not in the KiCad 9 python. Install them with pip --target into a scratch folder (see plans/rev4e-finish-plan.md).
 - Test run (REPAIR=1 GRID=0.05): repair parked 76 DRC-named items; strict round 0: 72 open, round 1: 26 open. Stopped by request (pause). No routed board kept.
 - New `scripts/tune.py` (worker) + `test_tune.py`: one length bump on a net for G7. ALL TESTS PASS. Not run on rev4e yet.
+- 12 Dec: routing runs (DRC unconnected): gridroute 29 -> 28, Freerouting -mp 15: 26, viamerge: 26 (hole_to_hole 0), REPAIR on it: 49 (rejected), Freerouting -mp 30 on that: 35 (rejected), GNDSTUB: 25 (joined 1 of 7 GND fragments), prune: **23**.
+- rev4e/mote.kicad_pcb = that board. DRC (rev4e/drc-step4.txt): unconnected 23, track_dangling 9, hole_clearance 3, copper_edge_clearance 40 (mostly J1, D28/exception 1; real: OLED_MOSI, OLED_RES on B.Cu), silk_over_copper 2, silk_overlap 4. via_dangling 0, hole_to_hole 0, clearance 0, items_not_allowed 0.
+- GND islands GNDSTUB could not join: J1:A12, J1:A1, U8:2, R12:2, SW3:2, R14:2. Other opens: VBAT, USB_C_DN, CC1, WHEEL_1, SYS, SPK_P_OUT and others (see drc-step4.txt).
+- NEXT (after 14 Dec): hand-route the 23 opens and fix hole_clearance 3 in KiCad, then widen.py (G5), named-net checks, Step 5 DRC.
 
 ### Rev 4e decisions
 | # | Decision | Why |
@@ -97,6 +101,11 @@ after:            | S1 | thru_hole | -5.745 | 2.475 | 1.000 x 1.550 | 0.650 | -5
 | D29 | SW2-SW4 bracket land and its locating hole = one NPTH custom pad. | Vendor drawing has the hole inside the land; 2 pads gave false hole_clearance 0.0 items. |
 | D30 | TP9, TP15, TP32, R16 moved 0.25-0.65 mm out of the SW2-SW4 courtyards. No part removed. | Vendor SW courtyards are larger than the old ones; moving is permitted. |
 | D31 | Rip-up = the REPAIR=1 mode that is in gridroute.py. A new rip.py was stopped before it was written. | Brief: no duplicate code. |
+| D32 | New `scripts/viamerge.py` (worker): merges same-net through vias closer than (drill1+drill2)/2 + hole-to-hole minimum. gridroute calls it before each save; REPAIR also parks hole_to_hole items. | DRC hole_to_hole 2 -> 0 on fr1. Removes a rule violation; no rule weakened. |
+| D33 | New `scripts/prune.py` (worker): removes DRC-named dangling tracks/vias one by one; puts an item back if unconnected rises. | Delete-all version raised unconnected 28 -> 42. Checked version: 25 -> 23 on gr4. |
+| D34 | `gates.py` G8 line: DRC items_not_allowed in ANT_KEEPOUT must be 0. | Plan G8 had no automatic check. Not yet run in a full gates run. |
+| D35 | gridroute GNDSTUB: `p.GetParent()` -> `p.GetParentFootprint()` (KiCad 9 API). | Crash with AttributeError on the first "no path" log line. |
+| D36 | Routing stops at 23 open (12 Dec). Rest = hand-routing in KiCad by Samrat after the weekly reset (Mon 14 Dec). | gridroute REPAIR, 2nd Freerouting (-mp 30) gave 49 and 35 open: no gain. Samrat chose this. |
 
 # P4 status: routing pass (brief B, 11 Dec 2026 overnight)
 
