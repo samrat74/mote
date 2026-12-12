@@ -76,3 +76,14 @@ Commands run from mote/mote/04-pcb. B = rev4e/mote.kicad_pcb. Work on copies in 
 - A1_PETG case fault "wheel wall 3.20 mm > 3 mm" is old (not from rev 4e).
 - The 16 Jan DFM check date clashes with the mocks: move it to the first PCB session after the mocks.
 - Worker (opencode) note: it must not write in /tmp; a /tmp/inspect.py hid the stdlib module once.
+
+## Step 4b: hand-route method (added 12 Dec, after research)
+Sources: Anthropic Fable 5.2 electronics write-up; KiCad forum "two months of testing LLMs on PCB autorouting"; atomic14/KiCadRoutingTools.
+1. Tools (Worker, free): opens.py, area_png.py, edit.py (SPEC.md); probe.py (plans/spec-probe.md); KiCadRoutingTools trial (plans/spec-krt.md).
+2. Observe in TEXT first (probe.py grid + blockers + via sites). PNG only as a spot check (study: text 0.82 vs image 0.03).
+3. Fixed order, not chosen on feel: GND islands (via to In1 plane) > power (VBAT, SYS) > USB/CC > rest, longest first inside a group.
+4. Free space by blocker analysis: rip up the named blocking nets as a SET, route the target, re-route the blockers; do not let them take back the freed corridor. Then: move a part, pin swap (allowed, log D-number + schematic + firmware map), via to other layer.
+5. Accept an edit only when drc.py shows unconnected down AND no new error type. Else undo (keep each step's board).
+6. Never trust my own "done": only drc.py output counts. Partial = not done.
+7. Also check In1.Cu GND plane: 3 fill islands seen 12 Dec; find the via rows that split it and space them.
+8. (KiCad Like a Pro sample) Before order (Step 8): export Gerbers, render each layer to PNG and check outline, drills, fills, silk by eye + script (Gerber Viewer QC). Check widen.py widths against the KiCad track-width calculator (IPC-2221) for each power net's current.
