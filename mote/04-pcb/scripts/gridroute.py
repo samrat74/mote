@@ -5,6 +5,8 @@ three layers. Run: gridroute.py in.kicad_pcb drc.txt out.kicad_pcb"""
 import sys, os, re, math, heapq, numpy as np, pcbnew
 import wx; wx.DisableAsserts()  # KiCad 9: a wxDateTime assert dialog in WriteDRCReport blocks unattended runs
 from matplotlib.path import Path
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import viamerge
 IN, DRC, OUT = sys.argv[1:4]
 b = pcbnew.LoadBoard(IN)
 FPS = list(b.GetFootprints()); PADS = [p for m in FPS for p in m.Pads()]; TR = list(b.GetTracks())   # KiCad 7 swig lists break after Remove(); keep our own
@@ -175,6 +177,12 @@ HARDN = POWER | {"USB_DP", "USB_DN", "USB_C_DP", "USB_C_DN"}
 ROUNDS = int(os.environ.get("ROUNDS", "8")); log = []; ripped = {}
 HARD = np.array([NI[n] for n in HARDN if n in NI], np.int16)
 best = None
+def merge_vias():   # same-net vias closer than hole-to-hole: keep one, move track ends
+    m = viamerge.merge_close_vias(b, skip={t.m_Uuid.AsString() for t in DEAD})
+    if m:
+        live = {t.m_Uuid.AsString() for t in b.GetTracks()}
+        TR[:] = [t for t in TR if t.m_Uuid.AsString() in live]
+        for net, rm, kp in m: print(f"viamerge {net}: {rm} -> {kp}", flush=True)
 def clean(path):   # drop parked (ripped) items from a saved file
     t = open(path).read().split("\n")
     t = [l for l in t if not (l.lstrip().startswith("(segment") and '(layer "Dwgs.User")' in l) and not (l.lstrip().startswith("(via") and re.search(r"\(at 20 20(\.\d+)?\)", l))]
@@ -252,11 +260,11 @@ if os.environ.get("GNDSTUB") == "1":
             break
         if not path: log.append(f"GNDSTUB: no path for {p.GetParent().GetReference()}:{p.GetNumber()}")
     print("GNDSTUB: joined", done, flush=True)
-    b.Save(OUT); print("\n".join(log)); sys.exit(0)
+    merge_vias(); b.Save(OUT); print("\n".join(log)); sys.exit(0)
 if os.environ.get("REPAIR") == "1":
     rp = tempfile.mktemp(suffix=".txt"); pcbnew.WriteDRCReport(b, rp, pcbnew.EDA_UNITS_MM, False); t = open(rp).read()
     keys = set()
-    for blk in re.findall(r"^\[(?:clearance|copper_edge_clearance|hole_clearance|items_not_allowed|holes_co_located)\].*?(?=^\[|\Z)", t, re.M | re.S):
+    for blk in re.findall(r"^\[(?:clearance|copper_edge_clearance|hole_clearance|items_not_allowed|holes_co_located|hole_to_hole)\].*?(?=^\[|\Z)", t, re.M | re.S):
         for m_ in re.finditer(r"@\((\S+) mm, (\S+) mm\): Track \[(.+?)\] on (\S+), length (\S+) mm", blk): keys.add(("T", m_.group(3), m_.group(4), round(float(m_.group(5)), 3)))
         for m_ in re.finditer(r"@\((\S+) mm, (\S+) mm\): Via \[(.+?)\]", blk): keys.add(("V", m_.group(3), round(float(m_.group(1)), 3), round(float(m_.group(2)), 3)))
     bad = []
@@ -307,11 +315,11 @@ while pr and tries < TRIES:
         build(); added += strict(pairs_now()); build(); pr2 = pairs_now()
         if len(pr2) < n0:
             log.append(f"{net}: rip-up of {vict} accepted ({n0} -> {len(pr2)})"); print(log[-1], flush=True); pr = pr2; improved = True
-            b.Save(OUT + ".best"); clean(OUT + ".best"); break
+            merge_vias(); b.Save(OUT + ".best"); clean(OUT + ".best"); break
         for t in added: park(t)
         for r_ in recs: unpark(r_)
         build(); log.append(f"{net}: rip-up of {vict} rejected ({n0} -> {len(pr2)})"); print(log[-1], flush=True)
     if not improved: break
 build(); pr = pairs_now()
 for t in DEAD: b.Remove(t)
-b.Save(OUT); print("left open (no GND):", len(pr)); print("\n".join(log[-60:]))
+merge_vias(); b.Save(OUT); print("left open (no GND):", len(pr)); print("\n".join(log[-60:]))
