@@ -106,6 +106,7 @@ after:            | S1 | thru_hole | -5.745 | 2.475 | 1.000 x 1.550 | 0.650 | -5
 | D34 | `gates.py` G8 line: DRC items_not_allowed in ANT_KEEPOUT must be 0. | Plan G8 had no automatic check. Not yet run in a full gates run. |
 | D35 | gridroute GNDSTUB: `p.GetParent()` -> `p.GetParentFootprint()` (KiCad 9 API). | Crash with AttributeError on the first "no path" log line. |
 | D36 | Routing stops at 23 open (12 Dec). Rest = hand-routing in KiCad by Samrat after the weekly reset (Mon 14 Dec). | gridroute REPAIR, 2nd Freerouting (-mp 30) gave 49 and 35 open: no gain. Samrat chose this. |
+| D37 | 14 Dec: adopt 1 KiCadRoutingTools GND plane-repair piece (krt_adopt.py, from b1w); 23 -> 22 open, no other DRC change. | KRT router dies on CODEC_MICBIAS; plane repair as a whole adds necks/clearance. Pieces 5, 7, 8 each close an open but add 3-5 clearance: Step 4b hand-fix candidates (scripts/krt_eval.md). |
 
 # P4 status: routing pass (brief B, 11 Dec 2026 overnight)
 
