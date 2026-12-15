@@ -18,7 +18,8 @@ def main():
             fails.append(msg)
 
     ops = opens.read_opens(DRC)
-    ck(len(ops) == 23, f"read {len(ops)} opens, expected 23")
+    n = open(DRC, encoding="utf-8", errors="replace").read().count("[unconnected_items]")
+    ck(n > 0 and len(ops) == n, f"read {len(ops)} opens, expected {n}")
     for i, o in enumerate(ops, 1):
         ck(o.get("net") not in (None, ""), f"open {i}: empty net")
         ck(isinstance(o.get("dist_mm"), float) and o["dist_mm"] >= 0,
@@ -38,11 +39,11 @@ def main():
         except Exception as e:
             data = None
             fails.append(f"CLI --json is not JSON: {e}")
-        ck(isinstance(data, list) and len(data) == 23, "CLI --json did not return 23 opens")
+        ck(isinstance(data, list) and len(data) == n, f"CLI --json did not return {n} opens")
 
     p = subprocess.run([sys.executable, CLI, DRC], capture_output=True, text=True)
     ck(p.returncode == 0, f"CLI exited {p.returncode}: {p.stderr}")
-    ck("23 opens" in p.stdout, "CLI did not print '23 opens'")
+    ck(f"{n} opens" in p.stdout, f"CLI did not print '{n} opens'")
 
     if fails:
         print("\n".join(fails))

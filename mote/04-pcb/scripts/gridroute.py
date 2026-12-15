@@ -2,7 +2,7 @@
 """Finish open connections that Freerouting left: A* on a 0.1 mm grid, layers F.Cu / In2.Cu / B.Cu (In1 is the GND plane).
 Obstacles = all copper of other nets inflated by clearance + half width; F.Cu is closed in the wheel; vias need room on all
 three layers. Run: gridroute.py in.kicad_pcb drc.txt out.kicad_pcb"""
-import sys, os, re, math, heapq, numpy as np, pcbnew
+import sys, os, re, math, heapq, time, random, numpy as np, pcbnew
 import wx; wx.DisableAsserts()  # KiCad 9: a wxDateTime assert dialog in WriteDRCReport blocks unattended runs
 from matplotlib.path import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -91,6 +91,7 @@ def masks(net, w, soft=False):
     clr = CLR + (0.04 if net.startswith("USB") else 0.0)
     """free-for-track[L] and free-for-via for this net and half width w"""
     v = NI[net]; ft = []; fv = np.ones((NX, NY), bool)
+    usb = [] if net.startswith("USB") else [i for n, i in NI.items() if n.startswith("USB")]   # USB class 0.15 mm applies from either side
     edge_t = erode(inside, 0.3 + w + 0.8 * G); edge_v = erode(inside, 0.3 + VIA_R + 0.8 * G)
     for L in range(3):
         if soft:
@@ -99,14 +100,24 @@ def masks(net, w, soft=False):
             other = (own[L] != 0) & (own[L] != v)
         ft.append(edge_t & ~ndimage.binary_dilation(other, structure=disk(clr + w)))
         fv &= ~ndimage.binary_dilation(other, structure=disk(clr + VIA_R))
+        if usb:
+            ou = other & np.isin(own[L], usb)
+            ft[-1] &= ~ndimage.binary_dilation(ou, structure=disk(clr + 0.04 + w)); fv &= ~ndimage.binary_dilation(ou, structure=disk(clr + 0.04 + VIA_R))
     ft[0] &= ~wheel & ~mic; fv &= edge_v & ~mic
     for L in range(3): ft[L] &= ~ndimage.binary_dilation(keep_t[L], structure=disk(w + 0.8 * G))
     fv &= ~ndimage.binary_dilation(keep_v.any(0), structure=disk(VIA_R + 0.8 * G))
     return ft, fv
 def astar(net, starts, goals, ft, fv, cm=None):
     goal = set(goals); gl = np.array([(i, j) for L, i, j in goals])
-    def h(i, j): return np.min(np.abs(gl[:, 0] - i) + np.abs(gl[:, 1] - j)) * 0.8 if len(gl) < 50 else 0
-    hc = {}
+    if ISLAND and len(goal) >= 50:
+        gm = np.zeros((NX, NY), bool)
+        for L, i, j in goals: gm[i, j] = True
+        lutedt = ndimage.distance_transform_edt(~gm)
+        def h(i, j): return float(lutedt[i, j])
+        hc = None
+    else:
+        hc = {}
+        def h(i, j): return np.min(np.abs(gl[:, 0] - i) + np.abs(gl[:, 1] - j)) * 0.8 if len(gl) < 50 else 0
     openq = []; came = {}; cost = {}
     for s in starts:
         if ft[s[0]][s[1], s[2]] or True:
@@ -126,15 +137,18 @@ def astar(net, starts, goals, ft, fv, cm=None):
             nc = c0 + dc + (0.3 if L == 1 else 0) + (cm[L][nb[1], nb[2]] * dc if cm is not None else 0)
             if nc < cost.get(nb, 1e18):
                 cost[nb] = nc; came[nb] = cur
-                key = (nb[1] // 10, nb[2] // 10); hv = hc.get(key)
-                if hv is None: hv = hc[key] = h(nb[1], nb[2])
+                if hc is None: hv = h(nb[1], nb[2])
+                else:
+                    key = (nb[1] // 10, nb[2] // 10); hv = hc.get(key)
+                    if hv is None: hv = hc[key] = h(nb[1], nb[2])
                 heapq.heappush(openq, (nc + hv, nb))
         if fv[i, j]:
             for L2 in range(3):
                 if L2 == L: continue
                 nb = (L2, i, j); nc = c0 + 25 + (cm[L2][i, j] * 25 if cm is not None else 0)
                 if (ft[L2][i, j] or nb in goal) and nc < cost.get(nb, 1e18):
-                    cost[nb] = nc; came[nb] = cur; heapq.heappush(openq, (nc + hc.get((i // 10, j // 10), 0), nb))
+                    hv = h(i, j) if hc is None else hc.get((i // 10, j // 10), 0)
+                    cost[nb] = nc; came[nb] = cur; heapq.heappush(openq, (nc + hv, nb))
     else:
         return None
     path = [cur]
@@ -149,6 +163,49 @@ def item_cells(net, desc, x, y):
         sub = own[L, max(0, i0 - 6):i0 + 7, max(0, j0 - 6):j0 + 7]
         for (a, c) in zip(*np.nonzero(sub == v)): cells.append((L, max(0, i0 - 6) + a, max(0, j0 - 6) + c))
     return cells
+def island_cells(net, seeds):
+    """all cells of the copper island of net holding seeds (layers join only at vias / PTH pads)"""
+    if not seeds: return []
+    v = NI[net]
+    labels = [ndimage.label(own[L] == v)[0] for L in range(3)]
+    parent = {}
+    def find(x):
+        while parent.get(x, x) != x:
+            parent[x] = parent.get(parent[x], parent[x]); x = parent[x]
+        return x
+    def union(a, c):
+        ra, rc = find(a), find(c)
+        if ra != rc: parent[ra] = rc
+    def key(L, lab): return (L, int(lab))
+    bridges = []
+    for t in TR:
+        if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == net:
+            p = t.GetPosition(); bridges.append((int(round((mm(p.x) - OX) / G)), int(round((mm(p.y) - OY) / G))))
+    for p in PADS:
+        if p.GetNetname() == net and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+            p0 = p.GetPosition(); bridges.append((int(round((mm(p0.x) - OX) / G)), int(round((mm(p0.y) - OY) / G))))
+    for i, j in bridges:
+        if not (0 <= i < NX and 0 <= j < NY): continue
+        ls = [key(L, labels[L][i, j]) for L in range(3) if labels[L][i, j]]
+        for a in ls[1:]: union(ls[0], a)
+    roots = set()
+    for L, i, j in seeds:
+        if 0 <= i < NX and 0 <= j < NY and labels[L][i, j]:
+            roots.add(find(key(L, labels[L][i, j])))
+    if not roots: return []
+    out = []
+    for L in range(3):
+        lab = labels[L]; ul = np.unique(lab)
+        keep = [int(l) for l in ul if l and find(key(L, l)) in roots]
+        if not keep: continue
+        for i, j in zip(*np.nonzero(np.isin(lab, keep))): out.append((L, int(i), int(j)))
+    return out
+def end_cells(net, d0, x0, y0, d1, x1, y1):
+    s_ = item_cells(net, d0, float(x0), float(y0)); g_ = item_cells(net, d1, float(x1), float(y1))
+    if ISLAND and s_ and g_:
+        si = island_cells(net, s_); gi = island_cells(net, g_)
+        if not (set(si) & set(gi)): return si, gi
+    return s_, g_
 import tempfile, os
 def pairs_now():
     rp = tempfile.mktemp(suffix=".txt"); pcbnew.WriteDRCReport(b, rp, pcbnew.EDA_UNITS_MM, False); t = open(rp).read(); os.remove(rp)
@@ -173,7 +230,14 @@ def commit(net, p, w):
         paint_seg(a[0], (OX + a[1] * G, OY + a[2] * G), (OX + c[1] * G, OY + c[2] * G), w, v)
     return added
 DEAD = []
-HARDN = POWER | {"USB_DP", "USB_DN", "USB_C_DP", "USB_C_DN"}
+T0 = time.time()
+SEED = os.environ.get("SEED"); rng = random.Random(int(SEED)) if SEED is not None else None
+RIPPOWER = os.environ.get("RIPPOWER") == "1"; ISLAND = os.environ.get("ISLAND") == "1"; PLATEAU = os.environ.get("PLATEAU") == "1"
+MAXSEC = float(os.environ.get("MAXSEC", "0") or 0)
+def time_up(): return MAXSEC > 0 and time.time() - T0 >= MAXSEC
+if RIPPOWER: HARDN = {"GND"} | {n for n in nets if n.startswith("USB")}
+else: HARDN = POWER | {"USB_DP", "USB_DN", "USB_C_DP", "USB_C_DN"}
+POWERRIP = (POWER - {"GND"}) if RIPPOWER else set()
 ROUNDS = int(os.environ.get("ROUNDS", "8")); log = []; ripped = {}
 HARD = np.array([NI[n] for n in HARDN if n in NI], np.int16)
 best = None
@@ -201,8 +265,11 @@ def unpark(rec):
 def width(net): return 0.1 if os.environ.get("NECKALL") == "1" else (0.4 if net in ("SYS", "VBAT", "VBUS") else 0.3 if net in POWER else (0.2 if net.startswith("USB") else 0.15)) / 2
 def strict(pr):
     out = []
+    pr = list(pr)
+    if rng is not None: rng.shuffle(pr)
     for x0, y0, d0, net, x1, y1, d1 in pr:
-        w = width(net); s_ = item_cells(net, d0, float(x0), float(y0)); g_ = item_cells(net, d1, float(x1), float(y1))
+        if time_up(): break
+        w = width(net); s_, g_ = end_cells(net, d0, x0, y0, d1, x1, y1)
         if not s_ or not g_: continue
         ft, fv = masks(net, w); path = astar(net, s_, g_, ft, fv)
         if not path and w > 0.1 and os.environ.get("NECK") == "1":      # power neck-down 0.2 mm (dru power min)
@@ -276,22 +343,40 @@ if os.environ.get("REPAIR") == "1":
     for tr in bad: park(tr)
     print("repair: parked", len(bad), "items named in DRC", flush=True)
 for rnd in range(ROUNDS):
+    if time_up(): break
     build(); pr = pairs_now(); print(f"strict round {rnd}: {len(pr)} open", flush=True)
     n0 = len(pr); strict(pr); build()
     if len(pairs_now()) >= n0: break
 build(); pr = pairs_now(); print("after strict:", len(pr), flush=True)
 TRIES = int(os.environ.get("TRIES", "30")); tries = 0
-while pr and tries < TRIES:
+while pr and tries < TRIES and not time_up():
     improved = False
-    for x0, y0, d0, net, x1, y1, d1 in pr:
+    tgt = list(pr)
+    if rng is not None: rng.shuffle(tgt)
+    for x0, y0, d0, net, x1, y1, d1 in tgt:
+        if time_up(): break
         tries += 1
         if tries > TRIES: break
-        w = width(net); s_ = item_cells(net, d0, float(x0), float(y0)); g_ = item_cells(net, d1, float(x1), float(y1))
+        w = width(net); s_, g_ = end_cells(net, d0, x0, y0, d1, x1, y1)
         if not s_ or not g_: continue
         fts, fvs = masks(net, w, soft=True); v = NI[net]; cm = []
-        for L in range(3):
-            trk = (own[L] != 0) & (own[L] != v) & (padr[L] == 0) & ~np.isin(own[L], HARD)
-            cm.append(ndimage.binary_dilation(trk, structure=disk(CLR + w)).astype(np.float32) * 30)
+        if rng is not None or RIPPOWER:
+            fac = np.ones(len(nets) + 2, np.float32)
+            fac[0] = 0.0
+            for nname, nid in NI.items():
+                if nid == v: fac[nid] = 0.0; continue
+                f = rng.uniform(0.5, 2.0) if rng is not None else 1.0
+                if RIPPOWER and nname in POWERRIP: f *= 3.0
+                fac[nid] = f
+            for L in range(3):
+                trk = (own[L] != 0) & (own[L] != v) & (padr[L] == 0) & ~np.isin(own[L], HARD)
+                idx = np.where(own[L] == -1, len(nets) + 1, np.where(own[L] > 0, own[L], 0))
+                wmap = np.where(trk, fac[idx], 0).astype(np.float32)
+                cm.append(ndimage.grey_dilation(wmap, footprint=disk(CLR + w)) * 30)
+        else:
+            for L in range(3):
+                trk = (own[L] != 0) & (own[L] != v) & (padr[L] == 0) & ~np.isin(own[L], HARD)
+                cm.append(ndimage.binary_dilation(trk, structure=disk(CLR + w)).astype(np.float32) * 30)
         path = astar(net, s_, g_, fts, fvs, cm)
         if not path: log.append(f"{net}: no soft path"); continue
         pm = np.zeros((3, NX, NY), bool)
@@ -313,13 +398,16 @@ while pr and tries < TRIES:
         ft, fv = masks(net, w); p2 = astar(net, s_, g_, ft, fv)
         added = commit(net, p2, w) if p2 else []
         build(); added += strict(pairs_now()); build(); pr2 = pairs_now()
-        if len(pr2) < n0:
+        if len(pr2) < n0 or (PLATEAU and len(pr2) == n0):
+            strict_gain = len(pr2) < n0
             log.append(f"{net}: rip-up of {vict} accepted ({n0} -> {len(pr2)})"); print(log[-1], flush=True); pr = pr2; improved = True
-            merge_vias(); b.Save(OUT + ".best"); clean(OUT + ".best"); break
+            merge_vias()
+            if strict_gain: b.Save(OUT + ".best"); clean(OUT + ".best")
+            break
         for t in added: park(t)
         for r_ in recs: unpark(r_)
         build(); log.append(f"{net}: rip-up of {vict} rejected ({n0} -> {len(pr2)})"); print(log[-1], flush=True)
-    if not improved: break
+    if not improved and not PLATEAU: break
 build(); pr = pairs_now()
 for t in DEAD: b.Remove(t)
 merge_vias(); b.Save(OUT); print("left open (no GND):", len(pr)); print("\n".join(log[-60:]))
