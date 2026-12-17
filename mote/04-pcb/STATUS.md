@@ -108,6 +108,7 @@ after:            | S1 | thru_hole | -5.745 | 2.475 | 1.000 x 1.550 | 0.650 | -5
 | D36 | Routing stops at 23 open (12 Dec). Rest = hand-routing in KiCad by Samrat after the weekly reset (Mon 14 Dec). | gridroute REPAIR, 2nd Freerouting (-mp 30) gave 49 and 35 open: no gain. Samrat chose this. |
 | D37 | 14 Dec: adopt 1 KiCadRoutingTools GND plane-repair piece (krt_adopt.py, from b1w); 23 -> 22 open, no other DRC change. | KRT router dies on CODEC_MICBIAS; plane repair as a whole adds necks/clearance. Pieces 5, 7, 8 each close an open but add 3-5 clearance: Step 4b hand-fix candidates (scripts/krt_eval.md). |
 | D38 | 15 Dec: adopt KRT GND pieces 7 + 8 (R12 moved 0.02 mm in x) and the first lns.py search result; 22 -> 16 open, no other DRC change. | gridroute ignored the USB 0.15 mm clearance when it routed other nets past USB copper; fixed, then 10/10 search runs were DRC-legal. Piece 5 rejected (+6 clearance). |
+| D39 | 17 Dec: hand-routed 7 short links: VBAT at U4.6 + U4.10, GND islands at U8.2/R15.2 and J1.A1/B12, SYS + SPK_P at U6, USB_C_DN J1.A7-B7; 16 -> 9 open, no DRC type up. No part moved. | These were blocked by one or two tracks each, so a small local re-route beat more search. New vias are 0.4/0.2 mm (board minimum); GND via at (117.56,122.5) is in pad U8.2 and via at (139.72,137.15) is in pad J1.A1/B12. |
 
 # P4 status: routing pass (brief B, 11 Dec 2026 overnight)
 
