@@ -66,7 +66,7 @@ def read_pads(path):
             continue
         p = {"num": str(node[1]), "type": str(node[2]), "shape": str(node[3]),
              "x": 0.0, "y": 0.0, "angle": 0.0, "w": 0.0, "h": 0.0, "drill": ""}
-        layers, polys = [], []
+        layers, polys, offset = [], [], (0.0, 0.0)
         for item in node[4:]:
             if not (isinstance(item, list) and item):
                 continue
@@ -81,6 +81,9 @@ def read_pads(path):
                 nums = [float(v) for v in item[1:4] if isinstance(v, (int, float))]
                 if nums:
                     p["drill"] = min(nums)
+                off = next((v for v in item if isinstance(v, list) and v and str(v[0]) == "offset"), None)
+                if off:   # copper centre, not hole centre
+                    offset = float(off[1]), float(off[2])
             elif tag == "layers":
                 layers = [str(l) for l in item[1:]]
             elif tag == "primitives":
@@ -88,6 +91,7 @@ def read_pads(path):
                          if isinstance(g, list) and g and str(g[0]) == "gr_poly"]
                 polys += [_circle_box(g) for g in item[1:]
                           if isinstance(g, list) and g and str(g[0]) == "gr_circle"]
+        p["x"], p["y"] = p["x"] + offset[0], p["y"] + offset[1]
         p["cls"] = _layer_class(layers, p["type"])
         if p["cls"] == "np" and p["shape"] == "custom" and polys:   # NPTH inside a copper land: hole row + cu row
             pads.append(dict(p, w=0.0, h=0.0))

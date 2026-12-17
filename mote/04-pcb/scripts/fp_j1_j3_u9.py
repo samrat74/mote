@@ -14,7 +14,7 @@ def _line(x0, y0, x1, y1, layer, w=0.05):
             f'(stroke (width {w}) (type solid)) (layer "{layer}"))\n')
 
 
-TRIM = "_E30"   # rev 4f lands: copper 0.30 mm from the routed edge, for JLCPCB
+TRIM, TRIM3 = "_E30", "_E20"   # rev 4f lands: copper 0.30 / 0.20 mm from the routed edge, for JLCPCB (limit 0.20)
 
 
 # ---- SameSky_UJ20-C-H-G-MSMT-P16-67: J1_UJ20.csv ----
@@ -67,15 +67,18 @@ J3_PADS = [("1", -5.26, -4.70, 1.8, 0.9), ("3", -2.17, -4.70, 1.8, 0.9),
 
 
 def sj3552b(trim=False):
-    """trim=True: pads 4.45-5.15 from the centre line (cut-out 4.15); the feet (4.50-4.90) stay fully on copper."""
+    """The feet drop 0.50 mm into plated slots 1.30 x 0.40 (p2). trim=True: pad edge 0.20 mm from the cut-out
+    (was 0.10), ring 0.15 mm on that side: both are the JLCPCB limits."""
     b = ""
     for num, x, y, w, h in J3_PADS:
+        off = ""
         if trim:
-            y, h = math.copysign(4.80, y), 0.70
-        b += _pad(num, x, y, w, h, '"F.Cu" "F.Paste" "F.Mask"')
-    s = _head("SameSky_SJ-3552B-MSMT-TR-67" + TRIM * trim,
-              ("cut back 0.30 mm from the edges: " if trim else "") +
-              'vendor \\"Recommended PCB Layout\\" p2, cut-out 8.30 x 13.10 R0.50',
+            h, off = 0.80, f" (offset 0 {math.copysign(0.05, y)})"
+        b += (f'  (pad "{num}" thru_hole rect (at {x} {y}) (size {w} {h}) (drill oval 1.3 0.4{off}) '
+              f'(layers "*.Cu" "*.Mask" "F.Paste"))\n')
+    s = _head("SameSky_SJ-3552B-MSMT-TR-67" + TRIM3 * trim,
+              ("cut back 0.20 mm from the edges: " if trim else "") +
+              'vendor \\"Recommended PCB Layout\\" p2, cut-out 8.30 x 13.10 R0.50, plated slots 1.30 x 0.40',
               (0, -6.0), (0, 6.0))
     s += _rect("F.Fab", -6.8, -4.15, 6.3, 4.15)
     s += _rect("F.CrtYd", -7.05, -5.4, 6.55, 5.4)
@@ -150,7 +153,7 @@ def write_all(out):
     for name, fn in (("SameSky_UJ20-C-H-G-MSMT-P16-67", uj20),
                      ("SameSky_SJ-3552B-MSMT-TR-67", sj3552b),
                      ("SameSky_UJ20-C-H-G-MSMT-P16-67" + TRIM, lambda: uj20(True)),
-                     ("SameSky_SJ-3552B-MSMT-TR-67" + TRIM, lambda: sj3552b(True)),
+                     ("SameSky_SJ-3552B-MSMT-TR-67" + TRIM3, lambda: sj3552b(True)),
                      ("Infineon_LLGA-5_4x3mm", llga5)):
         open(os.path.join(out, name + ".kicad_mod"), "w").write(fn())
 
