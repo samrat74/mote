@@ -37,7 +37,8 @@ CELL_T = 6.5        # 603450 cell slot (6.0 mm + 0.5 swelling), P1 CR-4
 GAP_CELL = 0.2      # cell top -> parts under the board
 PARTS_ZONE = 3.6    # board-back parts that sit over the cell (module 3.1, speaker 3.5 not over cell)
 PCB_T = 1.0         # 4-layer 1.0 mm FR-4 (mid-mount USB-C)
-GAP_OLED = 0.05
+GAP_OLED = 1.55     # jack J3 stands 1.28 past the board front under the OLED (SJ-3552B p2: 5.48 - 3.20 - 1.0) + tolerances
+WHEEL_DISH = 1.5    # outside dish over the wheel: keeps its wall at 3.0 mm with the thicker front
 OLED_T = 1.95       # OLED assembled max (ER-OLED015-1C second source)
 
 def zstack(v):
@@ -74,7 +75,7 @@ PARTS = {
  "side_key_2":            (0.2, 51.05, 2.9, 3.9, "B", 1.6, True),   # EVP-AKE31A (KEYS.md)
  "side_key_3":            (0.2, 60.05, 2.9, 3.9, "B", 1.6, True),   # EVP-AKE31A (KEYS.md)
  "cell_603450":           (4.0, 18.1, 34.5, 54.0, "L", CELL_T, True),
- "light_sensor_LTR303":   (41.0, 69.0, 2.0, 2.0, "F", 0.7, False),
+ "light_sensor_LTR303":   (39.5, 69.2, 2.0, 2.0, "F", 0.7, False),   # U11 as placed (CR-P4-10)
 }
 CELL = "cell_603450"
 ANT_Z = (2.5, 8.9)            # FPC antenna z range above the outer back face (CNC/SLA; + (back-1.0) for A1); 6.4 mm body, centred
@@ -91,6 +92,11 @@ USB_NOTCH = (40.95, 27.01, 6.05, 9.72)        # Same Sky UJ20 p3: 9.72 x 5.85 fr
 USB_RELIEF = 0.25
 JACK_NOTCH = (33.7, 39.85, 13.3, 8.3)          # Same Sky SJ-3552B p2: 8.30 x 13.10 from the board edge, R0.50 inner corners
 JACK_R = 0.5
+# connector noses, from the drawings: dz = axis outside the board back face, tip = nose past the board edge
+USB_NOSE = dict(y=31.87, dz=0.38, tip=1.95)
+JACK_NOSE = dict(y=44.0, dz=0.63, tip=3.04)
+SADDLE = (24.5, 50.0, 3.6)                     # right-wall insert round both noses: y0, y1, top above the board back
+ALS_WINDOW = (41.4, 70.2)                      # 0.9 mm right of U11: the OLED edge (x 40.4) covers its left half
 HATCH = dict(c=(14.65, 9.15), w=15.5, l=12.5, ledge=2.0, frame_h=1.4, hatch_t=1.2,
              screw_dx=-(7.75 + 3.0))         # one screw at the -x end, hook tab at the +x end
 
@@ -257,8 +263,8 @@ def packer(variant="CNC_final"):
         if rect(*cut).intersects(Point(WHEEL_C).buffer(WHEEL_D / 2 + 0.5)):
             faults.append(f"{nm} cuts into the wheel electrodes")
     ls = rect(*PARTS["light_sensor_LTR303"][:4])
-    if not board_outline().contains(ls) or ls.intersects(oled):
-        faults.append("light sensor not on solid board / under the OLED")
+    if not board_outline().contains(ls) or (ls.intersects(oled) and PARTS["light_sensor_LTR303"][5] > GAP_OLED):
+        faults.append("light sensor not on solid board / hits the OLED")
     if rect(*FPC_SLOT).intersects(Point(WHEEL_C).buffer(WHEEL_D / 2)):
         faults.append("FPC slot inside the wheel electrodes")
     # 5. antenna distances to metal
@@ -302,7 +308,7 @@ def packer(variant="CNC_final"):
                f"parts zone {PARTS_ZONE} + "
                f"PCB {PCB_T} + gap {GAP_OLED} + OLED {OLED_T} + front {VARIANTS[variant]['front']} "
                f"= {z['T']:.2f} mm")
-    wb = z["z_front_in"] - z["z_pcb_front"] + VARIANTS[variant]["front"]
+    wb = z["z_front_in"] - z["z_pcb_front"] + VARIANTS[variant]["front"] - WHEEL_DISH
     rep.append(f"Solid wall over the wheel electrodes: {wb:.2f} mm (AT42QT2120 note: <= 3 mm)")
     if wb > 3.0 + 1e-6:
         faults.append(f"wheel wall {wb:.2f} mm > 3 mm (touch test must prove it)")

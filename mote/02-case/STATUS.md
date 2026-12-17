@@ -1,3 +1,21 @@
+# Rev 4 (17 Dec 2026): 3D fit check done, case changed to suit the real connectors
+
+Tool: `06-check/scripts/fit3d.py` (board STEP with parts + case parts + cell + OLED). Rev 4f board: **SLA_sealed PASS, A1_PETG PASS** (0 collisions). Control: with the old OLED gap the same check reports `J3 jack / OLED` 40 mm3, so it does catch the old fault.
+
+| Fault found | Fix (`layout.py`, `case.py`) |
+|---|---|
+| The jack stands up to 1.28 mm past the board front, under the OLED. The gap was 0.05 mm. | `GAP_OLED` 1.55 mm. Case 1.5 mm thicker: **SLA/CNC 16.8 mm, A1 17.6 mm**. New part `oled_spacer`. |
+| A thicker front wall would spoil the touch wheel. | 1.5 mm dish over the wheel. Wall there is still 3.0 mm (A1 3.2 mm, as before). |
+| USB-C and jack openings were too small and off-centre. | Bores from the vendor panel drawings, on the real nose axes. |
+| The noses stick 1.95 and 3.04 mm past the board, so the board could not go into a closed tub. | New part `connector_saddle`: push it on the noses, lower it in with the board, bond the joint. |
+| Hatch hook overlapped the lid. | Hook slot moved to the hook height. |
+| Light window was not over U11 (CR-P4-10). | Window at (41.4, 70.2). The OLED edge still covers about half of the sensor opening: expect less light, test it. |
+
+- The board outline polygon did not change. Only the light sensor keep-out moved to where U11 is.
+- Not in the check: tolerances, O-ring squeeze, flex bend, coax, glue. The speaker, LRA, keys, USB-C, jack and microSD are simple shapes from data sheet sizes.
+- Open: CR-P4-8. The OLED flex path is now 1.5 mm longer (about 8 mm needed, est). The flex length is not checked: the seller page blocks automated reading. Measure the real OLED.
+- The saddle joint is a new glued seal line. It needs its own leak test.
+
 # Rev 3c (11 Dec 2026, afternoon): antenna moved away from the microSD socket (Samrat 16:24)
 
 - Antenna now **Molex 206994-0100** (15.4 x 6.4 x 0.15 mm, 2.4/5 GHz monopole, side feed, u.FL, 100 mm cable; Molex PS/AS-2069940100). Pocket in the bottom wall inner face, **x 28.3-43.7, z 2.5-8.9** (cavity frame), feed at the right end.
@@ -36,12 +54,12 @@ Concept render. Designed for IP67, not yet tested. All sizes are estimates (est)
 
 | Variant | Outer W x L x T (mm) | Walls | Seal |
 |---|---|---|---|
-| A1_PETG | 54.2 x 79.6 x 16.1 | side 3.6, front 1.2, back 1.6 | 1.5 mm cord |
-| SLA_sealed | 52.0 x 77.4 x 15.3 | side 2.5, front 1.0, back 1.0 | 1.0 mm cord |
-| CNC_final | 52.0 x 77.4 x 15.3 | as SLA | 1.0 mm cord |
+| A1_PETG | 54.2 x 79.6 x 17.6 | side 3.6, front 1.2, back 1.6 | 1.5 mm cord |
+| SLA_sealed | 52.0 x 77.4 x 16.8 | side 2.5, front 1.0, back 1.0 | 1.0 mm cord |
+| CNC_final | 52.0 x 77.4 x 16.8 | as SLA | 1.0 mm cord |
 
 ## Design (CR-4 cell 603450, 6.0 x 34 x 50 mm)
-- Stack (back to front): lid, cell 6.5 mm slot on the lid, 0.2 gap, 3.6 mm parts zone, board 1.0, OLED 1.95, front wall.
+- Stack (back to front): lid, cell 6.5 mm slot on the lid, 0.2 gap, 3.6 mm parts zone, board 1.0, 1.55 gap (jack), OLED 1.95, front wall.
 - Small board-back parts (module, chips, LRA, connectors) sit over the cell. Speaker and microSD hatch sit in the bottom band (y < 18 mm), where there is no cell.
 - USB-C and jack on the right wall. 3 side keys on the left wall. Mic port on the bottom wall. Speaker grille (7 holes) on the lid.
 - 4 x M1.4 screws from the back into corner bosses, inside the seal. 0.5 mm recessed polycarbonate covers (4.0 mm) close the screw holes.

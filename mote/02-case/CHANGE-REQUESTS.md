@@ -10,3 +10,4 @@
 | CR-P2-6 | P4 / B | Mic hole (board 4.6, 7.6): keep 1.8 mm radius of the board front free of copper features higher than 0.1 mm (silicone ring seat). | Sealed mic channel. |
 | CR-P2-7 | P1 BOM (ANT1) | Antenna = Molex **2069940100** (15.4 x 6.4 mm, side feed, 100 mm cable), not 1461530100. Supersedes CR-P2-4 part number. Order 2 (one spare). | Rev 3c: clear the microSD socket (Samrat 11 Dec 16:24). |
 | CR-P2-8 | P4 (PC session) | Rule area "ANT_KEEPOUT" on all copper layers: board frame x 27.1-44.5, y 0.0-3.0 (no tracks, vias, pours). `board_outline.json` key `antenna_copper_keepout`. Speaker LS1 pads stay as they are. | Antenna 2.4 mm under the board back face, rev 3c. |
+| CR-P2-9 | requirements R2.1 | **Waits for Samrat.** Thickness 16.8 mm (CNC/SLA) and 17.6 mm (A1), was 15.3 and 16.1. | The jack SJ-3552B stands 1.28 mm past the board front, under the OLED. Found by the 3D check, 17 Dec. |

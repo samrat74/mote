@@ -1,4 +1,4 @@
-"""PNG views for Mote P2 (matplotlib, no display). python render.py <stl_folder> <out_folder>
+"""PNG views for Mote P2 (matplotlib, no display). python render.py <out_folder>
 Concept render. Designed for IP67, not yet tested."""
 import sys, os
 import numpy as np, matplotlib
