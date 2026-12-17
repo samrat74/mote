@@ -12,7 +12,7 @@ import fp_table as ft
 import fp_j1_j3_u9
 
 DRAWINGS = os.path.join(ROOT, "06-check", "footprint-drawings")
-NAMES = ["SameSky_UJ20-C-H-G-MSMT-P16-67", "SameSky_SJ-3552B-MSMT-TR-67", "Infineon_LLGA-5_4x3mm"]
+NAMES = ["SameSky_UJ20-C-H-G-MSMT-P16-67", "SameSky_SJ-3552B-MSMT-TR-67", "Infineon_LLGA-5_4x3mm", "GCT_USB4730-GF-A"]
 
 
 def main():
@@ -27,6 +27,7 @@ def main():
         fp_j1_j3_u9.write_all(td)
         groups = {}
         groups.update(ft.read_drawing(os.path.join(DRAWINGS, "J1_UJ20.csv")))
+        groups.update(ft.read_drawing(os.path.join(DRAWINGS, "J1_USB4730.csv")))
         groups.update(ft.read_drawing(os.path.join(DRAWINGS, "J3_U9_vendor.csv")))
 
         pads = {}
@@ -39,6 +40,8 @@ def main():
 
         j1, j3, u9 = pads[NAMES[0]], pads[NAMES[1]], pads[NAMES[2]]
         ck(sum(1 for p in j1 if p["num"] == "S1") == 8, "J1: expected 8 S1 pads")
+        order = lambda ps: [p["num"] for p in sorted(ps, key=lambda p: (round(p["x"], 1), p["num"])) if p["num"][:1] in ("A", "B")]
+        ck(order(pads[NAMES[3]]) == order(j1), "USB4730: pin order differs from UJ20")
         ck(sum(1 for p in u9 if p["cls"] == "paste") == 10, "U9: expected 10 F.Paste-only pads")
         ck(sorted(p["num"] for p in j3) == [str(i) for i in range(1, 7)], "J3: pad numbers != 1..6")
 

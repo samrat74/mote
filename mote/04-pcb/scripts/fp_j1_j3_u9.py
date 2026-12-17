@@ -60,6 +60,27 @@ def uj20(trim=False):
     return s + b + ")\n"
 
 
+# ---- GCT_USB4730-GF-A: J1_USB4730.csv (rev 4g, top mount, no cut-out) ----
+def usb4730():
+    """Same origin (PCB edge at y 3.525) and pin order as uj20, so it drops into the same place."""
+    b = ""
+    for num, x, _, w, _ in J1_SIGNAL:
+        x = {3.165: 3.2, 2.365: 2.4}.get(abs(x), abs(x)) * math.copysign(1, x)
+        b += _pad(num, x, -2.85, 0.6 if w > 0.5 else 0.3, 1.55, '"F.Cu" "F.Paste" "F.Mask"')
+    for x in (-4.895, 4.895):
+        for y in (2.025, -0.975):
+            b += (f'  (pad "S1" thru_hole oval (at {x} {y}) (size 1.1 1.8) (drill oval 0.5 1.2) '
+                  f'(layers "*.Cu" "*.Mask" "F.Paste"))\n')
+    for x in (-3.25, 3.25):
+        b += f'  (pad "" np_thru_hole circle (at {x} -0.875) (size 1.02 1.02) (drill 1.02) (layers "*.Cu" "*.Mask"))\n'
+    s = _head("GCT_USB4730-GF-A", "GCT USB4730 rev A3 p1 vendor land, IP67 top mount, 4.66 high, needs gasket USBTJ-04",
+              (0, -5.5), (0, 6.2))
+    s += _rect("F.Fab", -5.0, -2.725, 5.0, 5.125)                # body, nose end 1.60 past the PCB edge
+    s += _rect("F.CrtYd", -5.7, -3.9, 5.7, 5.4)
+    s += _line(-5.7, 3.525, 5.7, 3.525, "Dwgs.User")            # PCB edge
+    return s + b + ")\n"
+
+
 # ---- SameSky_SJ-3552B-MSMT-TR-67: J3_U9_vendor.csv ----
 J3_PADS = [("1", -5.26, -4.70, 1.8, 0.9), ("3", -2.17, -4.70, 1.8, 0.9),
            ("2", 2.62, -4.70, 1.8, 0.9), ("4", -5.18, 4.70, 1.8, 0.9),
@@ -154,6 +175,7 @@ def write_all(out):
                      ("SameSky_SJ-3552B-MSMT-TR-67", sj3552b),
                      ("SameSky_UJ20-C-H-G-MSMT-P16-67" + TRIM, lambda: uj20(True)),
                      ("SameSky_SJ-3552B-MSMT-TR-67" + TRIM3, lambda: sj3552b(True)),
+                     ("GCT_USB4730-GF-A", usb4730),
                      ("Infineon_LLGA-5_4x3mm", llga5)):
         open(os.path.join(out, name + ".kicad_mod"), "w").write(fn())
 

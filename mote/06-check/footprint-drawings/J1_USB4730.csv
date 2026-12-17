@@ -1,0 +1,23 @@
+fp,pad,x,y,w,h,drill,layer,note
+GCT_USB4730-GF-A,A1,-3.2,-2.85,0.6,1.55,,cu,"USB4730 rev A3 p1 Recommended PCB Layout: far pad end 2.75 above the peg, peg 1.50 + 2.90 above the PCB edge; fp y = 3.525 - depth"
+GCT_USB4730-GF-A,B12,-3.2,-2.85,0.6,1.55,,cu,
+GCT_USB4730-GF-A,A4,-2.4,-2.85,0.6,1.55,,cu,
+GCT_USB4730-GF-A,B9,-2.4,-2.85,0.6,1.55,,cu,
+GCT_USB4730-GF-A,B8,-1.75,-2.85,0.3,1.55,,cu,
+GCT_USB4730-GF-A,A5,-1.25,-2.85,0.3,1.55,,cu,
+GCT_USB4730-GF-A,B7,-0.75,-2.85,0.3,1.55,,cu,
+GCT_USB4730-GF-A,A6,-0.25,-2.85,0.3,1.55,,cu,
+GCT_USB4730-GF-A,A7,0.25,-2.85,0.3,1.55,,cu,
+GCT_USB4730-GF-A,B6,0.75,-2.85,0.3,1.55,,cu,
+GCT_USB4730-GF-A,A8,1.25,-2.85,0.3,1.55,,cu,
+GCT_USB4730-GF-A,B5,1.75,-2.85,0.3,1.55,,cu,
+GCT_USB4730-GF-A,B4,2.4,-2.85,0.6,1.55,,cu,
+GCT_USB4730-GF-A,A9,2.4,-2.85,0.6,1.55,,cu,
+GCT_USB4730-GF-A,B1,3.2,-2.85,0.6,1.55,,cu,
+GCT_USB4730-GF-A,A12,3.2,-2.85,0.6,1.55,,cu,
+GCT_USB4730-GF-A,S1,-4.895,2.025,1.10,1.80,0.50,cu,depth 1.50; plated slot 0.50 x 1.20
+GCT_USB4730-GF-A,S1,-4.895,-0.975,1.10,1.80,0.50,cu,depth 1.50 + 3.00; plated slot 0.50 x 1.20
+GCT_USB4730-GF-A,S1,4.895,2.025,1.10,1.80,0.50,cu,depth 1.50; plated slot 0.50 x 1.20
+GCT_USB4730-GF-A,S1,4.895,-0.975,1.10,1.80,0.50,cu,depth 1.50 + 3.00; plated slot 0.50 x 1.20
+GCT_USB4730-GF-A,,-3.25,-0.875,,,1.02,np,peg hole d1.02
+GCT_USB4730-GF-A,,3.25,-0.875,,,1.02,np,peg hole d1.02

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """3D fit (gate G9): board STEP with parts + the parts that have no KiCad model, against the case parts, cell and OLED.
-Run (needs cadquery): fit3d.py board.step [variant ...]   Prints every collision > 0.01 mm3, then PASS or FAIL."""
+Run (needs cadquery): fit3d.py board.step [variant ...]   (env MOTE_USB=4730 for rev 4g)   Prints every collision > 0.01 mm3, then PASS or FAIL."""
 import sys, os
 import cadquery as cq
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../02-case"))
@@ -16,6 +16,9 @@ def jack(zb, e):      # SJ-3552B p2: seat 3.20 below the top, 5.07 high, 5.48 at
 
 def usb(zb, e):       # UJ20 p2: 3.52 high body, 4.12 flange, nose; O-ring left out (it is squeezed on purpose)
     n = L.USB_NOSE
+    if L.USB4730:     # GCT drawing A3: body to 0.40 past the edge, nose, solder tails; gasket left out
+        nose = cq.Workplane("YZ").workplane(offset=e + 0.39).center(n["y"], zb - n["dz"]).rect(8.94, 3.16).extrude(1.21).edges("|X").fillet(1.33)
+        return box3(e - 6.25, n["y"] - 5.0, zb - 4.66, 6.65, 10.0, 4.66).union(nose).union(box3(e - 6.75, n["y"] - 3.4, zb - 0.3, 0.6, 6.8, 0.3))
     def slot(x0, x1, w, h):
         return cq.Workplane("YZ").workplane(offset=e + x0).center(n["y"], zb - n["dz"]).slot2D(w, h).extrude(x1 - x0)
     return slot(-5.5, n["tip"] - 1.55, 9.3, 3.52).union(slot(n["tip"] - 1.55, n["tip"] - 1.3, 9.92, 4.12)).union(slot(n["tip"] - 1.3, n["tip"], 9.1, 3.32))

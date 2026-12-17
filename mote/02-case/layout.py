@@ -6,7 +6,7 @@ bottom, OLED at the top). Board frame = cavity frame minus BOARD_INSET.
 Part sizes come from knowledge/claude/pocket-gadget-v9-research.md (est where
 marked). Run:  python layout.py   -> board_outline.json/.dxf + packer report.
 """
-import json, math, sys
+import json, math, os, sys
 from shapely.geometry import box, Point, Polygon
 from shapely.ops import unary_union
 
@@ -94,6 +94,10 @@ JACK_NOTCH = (33.7, 39.85, 13.3, 8.3)          # Same Sky SJ-3552B p2: 8.30 x 13
 JACK_R = 0.5
 # connector noses, from the drawings: dz = axis outside the board back face, tip = nose past the board edge
 USB_NOSE = dict(y=31.87, dz=0.38, tip=1.95)
+USB4730 = os.environ.get("MOTE_USB") == "4730"   # rev 4g: J1 = GCT USB4730 on top of the board back, no notch
+if USB4730:
+    USB_NOSE = dict(y=31.87, dz=2.38, tip=1.60)
+    PARTS["usbc_UJ20_67_midmount"] = PARTS["usbc_UJ20_67_midmount"][:5] + (4.66, True)
 JACK_NOSE = dict(y=44.0, dz=0.63, tip=3.04)
 SADDLE = (24.5, 50.0, 3.6)                     # right-wall insert round both noses: y0, y1, top above the board back
 ALS_WINDOW = (41.4, 70.2)                      # 0.9 mm right of U11: the OLED edge (x 40.4) covers its left half
@@ -130,7 +134,9 @@ def board_outline(usb_r=0.0):
     """usb_r > 0 (rev 4f): J1 notch corners rounded usb_r like J3, instead of the R0.25 reliefs."""
     b = rect(BOARD_INSET, BOARD_INSET, CAV_W - 2 * BOARD_INSET, CAV_L - 2 * BOARD_INSET)
     cuts = boss_shapes(BOSS_CLEAR) + [               # notches open to the right edge
-        notch(USB_NOTCH, r=usb_r, relief=0.0 if usb_r else USB_RELIEF), notch(JACK_NOTCH, r=JACK_R)]
+        notch(JACK_NOTCH, r=JACK_R)]
+    if not USB4730:
+        cuts.append(notch(USB_NOTCH, r=usb_r, relief=0.0 if usb_r else USB_RELIEF))
     b = b.difference(unary_union(cuts))
     b = b.difference(rect(*FPC_SLOT))
     if b.geom_type == "MultiPolygon":          # drop corner slivers outside the bosses

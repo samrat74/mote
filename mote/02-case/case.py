@@ -84,10 +84,18 @@ def build(v):
     edge, far = W - L.BOARD_INSET, W + wall + 0.1
     def bore(n, x0, x1, *size):
         w = cq.Workplane("YZ").workplane(offset=x0).center(n["y"], z["z_pcb_back"] - n["dz"])
+        if len(size) == 3:                          # rounded rectangle: w, h, corner radius
+            return w.rect(*size[:2]).extrude(x1 - x0).edges("|X").fillet(size[2])
         return (w.slot2D(*size) if len(size) == 2 else w.circle(size[0] / 2)).extrude(x1 - x0)
     U, J = L.USB_NOSE, L.JACK_NOSE
     ut, jt = edge + U["tip"], edge + J["tip"]
-    tub = tub.cut(bore(U, W - 0.1, ut - 1.3, 10.3, 4.5)).cut(bore(U, W - 0.1, ut, 9.72, 3.92)).cut(bore(U, ut - 0.1, far, 8.9, 3.1))
+    if L.USB4730:   # drawing p2 panel: gasket pocket (1.5 gasket squeezed to 1.0 on the flange, 0.40 past the edge), 0.9 lip, plug body
+        lip = edge + 1.40
+        tub = tub.cut(bore(U, W - 0.1, edge + 0.5, 10.4, 5.1, 0.5))   # shell flange
+        tub = tub.cut(bore(U, W - 0.1, lip, 10.9, 5.25, 1.6)).cut(bore(U, lip - 0.1, far, 9.14, 3.36, 1.43))
+        tub = tub.cut(bore(U, lip + 0.9, far, 13.0, 7.0, 3.0))
+    else:
+        tub = tub.cut(bore(U, W - 0.1, ut - 1.3, 10.3, 4.5)).cut(bore(U, W - 0.1, ut, 9.72, 3.92)).cut(bore(U, ut - 0.1, far, 8.9, 3.1))
     tub = tub.cut(bore(J, W - 0.1, jt - 0.95, 6.03)).cut(bore(J, jt - 1.0, far, 5.2))
     if jt < far - 0.1:                              # thick wall: let the plug body reach the jack
         tub = tub.cut(bore(J, jt, far, 9.0))
