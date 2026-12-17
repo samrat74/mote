@@ -1,0 +1,93 @@
+G04 #@! TF.GenerationSoftware,KiCad,Pcbnew,9.0.8*
+G04 #@! TF.CreationDate,2026-12-17T11:43:05+00:00*
+G04 #@! TF.ProjectId,mote,6d6f7465-2e6b-4696-9361-645f70636258,rev?*
+G04 #@! TF.SameCoordinates,Original*
+G04 #@! TF.FileFunction,Soldermask,Top*
+G04 #@! TF.FilePolarity,Negative*
+%FSLAX46Y46*%
+G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
+G04 Created by KiCad (PCBNEW 9.0.8) date 2026-12-17 11:43:05*
+%MOMM*%
+%LPD*%
+G01*
+G04 APERTURE LIST*
+G04 Aperture macros list*
+%AMRoundRect*
+0 Rectangle with rounded corners*
+0 $1 Rounding radius*
+0 $2 $3 $4 $5 $6 $7 $8 $9 X,Y pos of 4 corners*
+0 Add a 4 corners polygon primitive as box body*
+4,1,4,$2,$3,$4,$5,$6,$7,$8,$9,$2,$3,0*
+0 Add four circle primitives for the rounded corners*
+1,1,$1+$1,$2,$3*
+1,1,$1+$1,$4,$5*
+1,1,$1+$1,$6,$7*
+1,1,$1+$1,$8,$9*
+0 Add four rect primitives between the rounded corners*
+20,1,$1+$1,$2,$3,$4,$5,0*
+20,1,$1+$1,$4,$5,$6,$7,0*
+20,1,$1+$1,$6,$7,$8,$9,0*
+20,1,$1+$1,$8,$9,$2,$3,0*%
+%AMRotRect*
+0 Rectangle, with rotation*
+0 The origin of the aperture is its center*
+0 $1 length*
+0 $2 width*
+0 $3 Rotation angle, in degrees counterclockwise*
+0 Add horizontal line*
+21,1,$1,$2,0,0,$3*%
+G04 Aperture macros list end*
+%ADD10C,1.500000*%
+%ADD11RotRect,0.800000X0.600000X225.000000*%
+%ADD12RotRect,0.800000X0.600000X135.000000*%
+%ADD13RotRect,0.800000X0.600000X315.000000*%
+%ADD14RotRect,0.800000X0.600000X45.000000*%
+%ADD15RoundRect,0.075000X-0.250000X-0.075000X0.250000X-0.075000X0.250000X0.075000X-0.250000X0.075000X0*%
+%ADD16C,0.990600*%
+%ADD17C,0.800000*%
+%ADD18O,1.550000X1.000000*%
+%ADD19RoundRect,0.625250X-1.124750X0.137250X-1.124750X-0.137250X1.124750X-0.137250X1.124750X0.137250X0*%
+G04 APERTURE END LIST*
+D10*
+G04 #@! TO.C,SW1*
+X123300000Y-153700000D03*
+D11*
+X122063000Y-152463000D03*
+D12*
+X122063000Y-154937000D03*
+D13*
+X124537000Y-152463000D03*
+D14*
+X124537000Y-154937000D03*
+G04 #@! TD*
+D15*
+G04 #@! TO.C,U11*
+X139400000Y-101350000D03*
+X139400000Y-102000000D03*
+X139400000Y-102650000D03*
+X141200000Y-102650000D03*
+X141200000Y-102000000D03*
+X141200000Y-101350000D03*
+G04 #@! TD*
+D16*
+G04 #@! TO.C,J6*
+X106460000Y-115000000D03*
+X111540000Y-113984000D03*
+X111540000Y-116016000D03*
+G04 #@! TD*
+D17*
+G04 #@! TO.C,U9*
+X104600000Y-163720000D03*
+G04 #@! TD*
+D18*
+G04 #@! TO.C,J1*
+X145550000Y-134585000D03*
+X143850000Y-134585000D03*
+D19*
+X144700000Y-134707500D03*
+X144700000Y-145952500D03*
+D18*
+X145550000Y-146075000D03*
+X143850000Y-146075000D03*
+G04 #@! TD*
+M02*

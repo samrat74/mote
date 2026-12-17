@@ -41,7 +41,10 @@ def main():
         src = os.path.join(REV, fn)
         if os.path.isfile(src):
             shutil.copyfile(src, os.path.join(OUT, fn))
-    shutil.copyfile(os.path.join(REV, "drc-step4.txt"), DRC)
+    # board + report frozen at the 16-open commit: the live board has 0 opens
+    for fn, dst in (("mote.kicad_pcb", BOARD), ("drc-step4.txt", DRC)):
+        with open(dst, "wb") as f:
+            subprocess.run(["git", "show", f"ef59482:./{fn}"], cwd=REV, stdout=f, check=True)
 
     ops = opens.read_opens(DRC)
     ck(len(ops) >= 2, f"read {len(ops)} opens")

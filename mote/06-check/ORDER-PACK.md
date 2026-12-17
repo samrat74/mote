@@ -1,29 +1,29 @@
 # Mote V1 order pack for Sat 16 Jan 2027 (package C / P6)
 
 Planned hardware. Not yet built. Do not order before Sat 16 Jan 2027 (rule R8). Claude buys nothing. Samrat uploads, reads the JLCPCB checks and pays.
-Made 11 Dec 2026 by the check thread. Details and sources: `CHECK-REPORT.md`.
+Made 11 Dec 2026 by the check thread; PCB lines updated 17 Dec 2026 for rev 4e. Details and sources: `CHECK-REPORT.md` (that report is about rev 4d).
 
 ## 1. One-page "approve this" sheet
 
 **Status: NOT READY TO ORDER.** Do not upload for an order until every line in section 2 is closed.
 
-| Area | State on 11 Dec 2026 (from tool output) |
+| Area | State (from tool output; PCB, BOM, Footprints: 17 Dec 2026, rest: 11 Dec 2026) |
 |---|---|
 | Schematic / netlist | 132 parts, 92 nets, 0 SKiDL errors. Firmware pins agree 28 of 28. |
-| PCB | **FAIL.** Tool output on rev 4d (05:45, last board): G1, G4, G5, G6, G9, G12 PASS; G2 (9 open), G3 (10 DRC errors), G7 FAIL. |
+| PCB | Rev 4e: G1, G2 (0 open), G4-G8, G9 (2D), G11, G12 PASS. G3: 28 DRC errors, all accepted J1 / J3 edge items (list in `04-pcb/STATUS.md`). G10 open (order day). |
 | BOM | Every JLCPCB-placed part has an LCSC number or a consign mark (P6 G12 PASS). CPL rotations NOT checked. |
-| Footprints | 1 PASS (U1), 1 FIXED (U5), 4 NOT VERIFIED (J1, J3, J5, SW2-SW4). |
+| Footprints | J1, J3, J5, SW2-SW4, U9 PASS against the vendor drawings (fp_table.py). |
 | Firmware | Builds in the cloud (A3). Host tests 12 of 12 PASS (re-run here). Not run on hardware. |
 | Case | STEP/STL for 3 variants. 3D fit with real part models NOT checked. |
 
 Samrat approves by writing "approve order" in the project chat after the 16 Jan checks in section 7.
 
 ## 2. What is not ready (each line must close before the order)
-1. **PCB routing (G2, G3)**: 9 unconnected items (CODEC_MICBIAS, SPK_P, SYS at U6, VBAT x2 at U4, 4 GND pieces) and 10 DRC errors (9 at the board edge). Needs one more PCB session. Then re-run `04-pcb/scripts/gates.py` and `06-check/scripts/order_files.py`. Also: J1 shell pads removed in rev 4c (CR-P4-11): check them against the Same Sky drawing.
-2. **G7 USB pair**: D+ and D- length mismatch is 1.46 mm, above the 0.15 mm plan limit. At 12 Mb/s this has no effect (est); Samrat can accept it in writing, or the PCB session tunes it.
+1. ~~PCB routing (G2, G3)~~ Closed 17 Dec (rev 4e): 0 unconnected. **Check in the JLCPCB DFM:** J1 pads are on the notch edge (0.00 mm), J1 shell pads 0.15 / 0.275 mm and J3 pads 1-6 0.10 mm from the cut-out; the notch corners have R0.25 relief. JLCPCB must accept the edge pads and be able to mill the relief.
+2. ~~G7 USB pair~~ Closed 17 Dec: mismatch 0.00 mm.
 3. **G9 fit in 3D**: not run (no 3D part models in cloud KiCad 7). Run the STEP collision check on the PC, or check the A1 print with the real board.
 4. **G10 DFM**: needs the free JLCPCB DFM check after upload (16 Jan).
-5. **G11 footprints**: J1 USB-C, J3 jack, J5 microSD (pad rows in Y), SW2-SW4 EVP-AKE31A are not checked against the vendor drawing (drawings are images; vendor hosts blocked here). About 20 min on the PC.
+5. ~~G11 footprints~~ Closed (fp_table.py PASS).
 6. **CPL rotations**: KiCad values. Check every part in the JLCPCB 3D/2D placement viewer before you pay (pin 1 of each IC, USB-C, jack).
 7. **Two-sided assembly**: U11 (light sensor) is the only part on the front. Choose: JLCPCB assembles both sides (extra setup fee, est US$25-30), or hand-solder U11 (2 x 2 mm, 6 pads, hard). Recommendation: both sides.
 8. **Open case requests**: CR-P4-8 (OLED flex length after J4 turned 180 degrees), CR-P4-10 (light window 1.5 mm left); antenna moved 11 Dec (case rev 3c): 6.7 mm from the microSD shell, 6.5 mm from the speaker (range test on the A1 print).
@@ -33,19 +33,19 @@ Samrat approves by writing "approve order" in the project chat after the 16 Jan 
 ## 3. Files to upload to JLCPCB
 | File | Path | Note |
 |---|---|---|
-| Gerber + drill zip | `04-pcb/out/mote_gerbers_jlcpcb.zip` | made by `04-pcb/scripts/export.py` from the final board |
-| BOM (JLCPCB format) | `06-check/order/jlcpcb_bom.csv` | made by `06-check/scripts/order_files.py`; leaves out the hand-fit parts |
-| CPL (pick and place) | `06-check/order/jlcpcb_cpl.csv` | same script; rotations NOT checked |
-| Board STEP (for the case check) | `04-pcb/out/mote_pcb.step` | board only, no part models |
+| Gerber + drill zip | `04-pcb/rev4e/order/mote_gerbers_jlcpcb.zip` | made by `04-pcb/scripts/export.py` from the final board |
+| BOM (JLCPCB format) | `04-pcb/rev4e/order/jlcpcb_bom.csv` | made by `06-check/scripts/order_files.py`; leaves out the hand-fit parts |
+| CPL (pick and place) | `04-pcb/rev4e/order/jlcpcb_cpl.csv` | same script; rotations NOT checked |
+| Board STEP (for the case check) | `04-pcb/rev4e/order/mote_pcb.step` | board only, no part models |
 
-Use the 06-check BOM/CPL, not the 04-pcb copies, if they differ.
+Do not use the older files in `04-pcb/out/` and `06-check/order/`: they are rev 4d (J1 is 2.0 mm lower in rev 4e).
 
 ## 4. JLCPCB order settings (est; confirm on the order page)
 PCB:
 - Base material FR-4, **4 layers**, **1.0 mm** thick (the USB-C mid-mount needs 1.0 mm), size about 46.7 x 72.1 mm, quantity 5.
 - Outer copper 1 oz, inner 0.5 oz. Impedance control: yes, use the JLCPCB 1.0 mm 4-layer stack-up that the page offers.
 - Surface finish **ENIG** (metal dome contact, wheel, 0.4 mm WCSP U10).
-- Via covering: **epoxy filled and capped** if the page offers it for 4 layers (vias are in the dome pads); else "tented". Min via 0.2 mm drill / 0.4 mm pad.
+- Via covering: **epoxy filled and capped is REQUIRED** (40 vias are in solder pads; open vias there pull solder away from the joint). If the page does not offer it, stop and ask. Min via 0.2 mm drill / 0.4 mm pad. Min track 0.1 mm.
 - Mask any colour, silk white. Board has an FPC slot and two connector notches: confirm in the Gerber viewer.
 - "Remove order number": choose a place on the back, or pay for removal.
 
@@ -84,8 +84,8 @@ PCBA:
 
 ## 7. Samrat's steps on 16 Jan (about 2 h, blocks of 90 min or less)
 1. Read section 2. Stop if any line is open (except item 2 if you accept it).
-2. In KiCad 9 on the PC: open `04-pcb/out/mote.kicad_pcb`, run DRC with `mote.kicad_dru`. 0 errors, 0 unconnected expected (5 min).
-3. Compare J1, J3, J5, SW2 footprints with the vendor PDFs (20 min).
+2. In KiCad 9 on the PC: open `04-pcb/rev4e/mote.kicad_pcb`, run DRC. Expected: 0 unconnected, 28 errors, all copper_edge_clearance on J1 / J3 (5 min).
+3. Print the board 1:1 or use the STEP to check J1 and J3 in the case (20 min).
 4. Upload the Gerber zip, BOM and CPL to JLCPCB. Read the DFM result. Check every rotation in the placement viewer (30 min).
 5. Check stock and price. Write "approve order" in the project chat. Then pay.
 

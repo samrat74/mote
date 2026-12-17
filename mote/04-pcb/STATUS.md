@@ -93,6 +93,46 @@ after:            | S1 | thru_hole | -5.745 | 2.475 | 1.000 x 1.550 | 0.650 | -5
 - GND islands GNDSTUB could not join: J1:A12, J1:A1, U8:2, R12:2, SW3:2, R14:2. Other opens: VBAT, USB_C_DN, CC1, WHEEL_1, SYS, SPK_P_OUT and others (see drc-step4.txt).
 - NEXT (after 14 Dec): hand-route the 23 opens and fix hole_clearance 3 in KiCad, then widen.py (G5), named-net checks, Step 5 DRC.
 
+## Steps 4-8 DONE (PC, 17 Dec 2026): order pack built, order NOT placed
+- Gates (rev4e/gates/gates.md): G1, G2, G4, G5, G6, G7, G8, G9 (2D only), G12 PASS. G11 PASS (fp_table.py run again 17 Dec; the J1, J3, J5, SW2-SW4, U9 pads on the board are the same as the library). G3 = FAIL only on the 28 accepted items below. G10 = order day.
+- kicad-cli DRC (rev4e/drc-step4.txt): 0 unconnected, 28 copper_edge_clearance, no other error or warning.
+- Order files: rev4e/order/ (Gerber zip, BOM, CPL, STEP). Steps for the order: 06-check/ORDER-PACK.md.
+- **40 vias are in SMD pads (rev 4d: 20)**: order "epoxy filled and capped" vias.
+- test_opens, test_area_png, test_probe now read frozen reports (fixtures/ = commit b54a307; test_probe = commit ef59482): the live board has no opens.
+
+Accepted DRC exceptions (all copper_edge_clearance, rule 0.30 mm):
+
+| Part | Pad | Net | Layer | KiCad x, y (mm) | Actual (mm) |
+|---|---|---|---|---|---|
+| J3 | 1 | GND | B.Cu | 145.06, 123.50 | 0.100 |
+| J3 | 2 | HP_L_JACK | B.Cu | 137.18, 123.50 | 0.100 |
+| J3 | 3 | HP_R_JACK | B.Cu | 141.97, 123.50 | 0.100 |
+| J3 | 4 | GND | B.Cu | 144.98, 132.90 | 0.100 |
+| J3 | 5 | GND | B.Cu | 141.03, 132.90 | 0.100 |
+| J3 | 6 | CODEC_GPIO1 | B.Cu | 138.23, 132.90 | 0.100 |
+| J1 | A1 | GND | B.Cu | 140.21, 137.16 | 0.000 |
+| J1 | A4 | VBUS | B.Cu | 140.21, 137.97 | 0.000 |
+| J1 | A5 | CC1 | B.Cu | 140.21, 139.08 | 0.000 |
+| J1 | A6 | USB_C_DP | B.Cu | 140.21, 140.08 | 0.000 |
+| J1 | A7 | USB_C_DN | B.Cu | 140.21, 140.58 | 0.000 |
+| J1 | A8 | <no net> | B.Cu | 140.21, 141.58 | 0.000 |
+| J1 | A9 | VBUS | B.Cu | 140.21, 142.69 | 0.000 |
+| J1 | A12 | GND | B.Cu | 140.21, 143.50 | 0.000 |
+| J1 | B1 | GND | B.Cu | 140.21, 143.50 | 0.000 |
+| J1 | B4 | VBUS | B.Cu | 140.21, 142.69 | 0.000 |
+| J1 | B5 | CC2 | B.Cu | 140.21, 142.08 | 0.000 |
+| J1 | B6 | USB_C_DP | B.Cu | 140.21, 141.08 | 0.000 |
+| J1 | B7 | USB_C_DN | B.Cu | 140.21, 139.58 | 0.000 |
+| J1 | B8 | <no net> | B.Cu | 140.21, 138.58 | 0.000 |
+| J1 | B9 | VBUS | B.Cu | 140.21, 137.97 | 0.000 |
+| J1 | B12 | GND | B.Cu | 140.21, 137.16 | 0.000 |
+| J1 | S1 | USB_SHIELD | PTH | 145.55, 134.59 | 0.275 |
+| J1 | S1 | USB_SHIELD | F.Cu | 144.70, 134.71 | 0.150 |
+| J1 | S1 | USB_SHIELD | B.Cu | 144.70, 134.71 | 0.150 |
+| J1 | S1 | USB_SHIELD | F.Cu | 144.70, 145.95 | 0.150 |
+| J1 | S1 | USB_SHIELD | B.Cu | 144.70, 145.95 | 0.150 |
+| J1 | S1 | USB_SHIELD | PTH | 145.55, 146.07 | 0.275 |
+
 ### Rev 4e decisions
 | # | Decision | Why |
 |---|---|---|
@@ -109,6 +149,9 @@ after:            | S1 | thru_hole | -5.745 | 2.475 | 1.000 x 1.550 | 0.650 | -5
 | D37 | 14 Dec: adopt 1 KiCadRoutingTools GND plane-repair piece (krt_adopt.py, from b1w); 23 -> 22 open, no other DRC change. | KRT router dies on CODEC_MICBIAS; plane repair as a whole adds necks/clearance. Pieces 5, 7, 8 each close an open but add 3-5 clearance: Step 4b hand-fix candidates (scripts/krt_eval.md). |
 | D38 | 15 Dec: adopt KRT GND pieces 7 + 8 (R12 moved 0.02 mm in x) and the first lns.py search result; 22 -> 16 open, no other DRC change. | gridroute ignored the USB 0.15 mm clearance when it routed other nets past USB copper; fixed, then 10/10 search runs were DRC-legal. Piece 5 rejected (+6 clearance). |
 | D39 | 17 Dec: hand-routed 7 short links: VBAT at U4.6 + U4.10, GND islands at U8.2/R15.2 and J1.A1/B12, SYS + SPK_P at U6, USB_C_DN J1.A7-B7; 16 -> 9 open, no DRC type up. No part moved. | These were blocked by one or two tracks each, so a small local re-route beat more search. New vias are 0.4/0.2 mm (board minimum); GND via at (117.56,122.5) is in pad U8.2 and via at (139.72,137.15) is in pad J1.A1/B12. |
+| D40 | 17 Dec: new router `scripts/pfroute.py` (lets nets overlap at first, then raises the price of each conflict until none is left): 9 -> 0 open. No part moved, no pin swap, no rule or gate changed. | The search in lns.py moved one net at a time and could not free VBAT, WHEEL_1 and USB_C_DN. |
+| D41 | 17 Dec: SYS, SPK_P, SPK_M widened to 0.4 / 0.3 / 0.3 mm (2 vias + 1 track moved 0.02-0.04 mm); USB_DN +2.29 mm bump on In2 (tune.py); 4 track stubs cut; silk labels of C41, R42, R43 moved to the Fab layer, as for all other parts. | G5, G7 and all DRC warnings. |
+| D42 | 17 Dec: the 28 DRC items below are the accepted J1 notch-edge and J3 cut-out (D28) exceptions. G3 still prints FAIL because the gate is not weakened. | Vendor land patterns put these pads at the cut-out; the rule is 0.30 mm. |
 
 # P4 status: routing pass (brief B, 11 Dec 2026 overnight)
 

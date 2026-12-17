@@ -8,7 +8,7 @@ wx.DisableAsserts()
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 BOARD = os.path.join(ROOT, "04-pcb", "rev4e", "mote.kicad_pcb")
-DRC = os.path.join(ROOT, "04-pcb", "rev4e", "drc-step4.txt")
+DRC = os.path.join(HERE, "fixtures", "drc-9-open.txt")  # frozen: the live board has 0 opens
 OUT = os.path.join(ROOT, "04-pcb", "tmp_test")
 sys.path.insert(0, HERE)
 import area_png

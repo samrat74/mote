@@ -4,7 +4,7 @@ import os, sys, json, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-DRC = os.path.join(ROOT, "04-pcb", "rev4e", "drc-step4.txt")
+DRC = os.path.join(HERE, "fixtures", "drc-9-open.txt")  # frozen: the live board has 0 opens
 CLI = os.path.join(HERE, "opens.py")
 sys.path.insert(0, HERE)
 import opens
