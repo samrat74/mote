@@ -1,44 +1,56 @@
 # Mote V1 order pack for Sat 16 Jan 2027 (package C / P6)
 
 Planned hardware. Not yet built. Do not order before Sat 16 Jan 2027 (rule R8). Claude buys nothing. Samrat uploads, reads the JLCPCB checks and pays.
-Made 11 Dec 2026 by the check thread; PCB lines updated 17 Dec 2026 for rev 4e. Details and sources: `CHECK-REPORT.md` (that report is about rev 4d).
+Made 11 Dec 2026 by the check thread; updated 17 Dec 2026 for rev 4e, 4f and 4g. Details and sources: `CHECK-REPORT.md` (that report is about rev 4d).
+
+## 0. Which board to upload
+| Board | Use it | What is different | JLCPCB risk |
+|---|---|---|---|
+| **Rev 4f** (`04-pcb/rev4f/`) | **First choice** (recommendation, Samrat decides) | Same parts as rev 4e. J1 pads shorter, J1 notch corners R0.5, J3 pads with the vendor's plated slots. | 6 J3 pads are 0.20 mm from the cut-out: exactly the JLCPCB limit, below our own 0.30 mm rule. |
+| **Rev 4g** (`04-pcb/rev4g/`) | If JLCPCB refuses the J1 cut-out | J1 = GCT USB4730 (IP67), sits on top of the board: no J1 cut-out. The case needs only another connector saddle (`02-case/rev4g/`). | Same 6 J3 pads. GCT recommends a 1.2 +/-0.1 mm board; ours is 1.0 mm. |
+| Rev 4e (`04-pcb/rev4e/`) | **Do not order** | - | J3 has no plated slots, so the jack would stand about 0.5 mm too high. J1 pads are on the cut-out edge (0.00 mm). |
+
+Free and worth doing before 16 Jan: upload the rev 4f and rev 4g Gerber zips to JLCPCB and read the check result. Do not place an order.
 
 ## 1. One-page "approve this" sheet
 
 **Status: NOT READY TO ORDER.** Do not upload for an order until every line in section 2 is closed.
 
-| Area | State (from tool output; PCB, BOM, Footprints: 17 Dec 2026, rest: 11 Dec 2026) |
+| Area | State (from tool output; PCB, BOM, Footprints, Case: 17 Dec 2026, rest: 11 Dec 2026) |
 |---|---|
 | Schematic / netlist | 132 parts, 92 nets, 0 SKiDL errors. Firmware pins agree 28 of 28. |
-| PCB | Rev 4e: G1, G2 (0 open), G4-G8, G9 (2D), G11, G12 PASS. G3: 28 DRC errors, all accepted J1 / J3 edge items (list in `04-pcb/STATUS.md`). G10 open (order day). |
-| BOM | Every JLCPCB-placed part has an LCSC number or a consign mark (P6 G12 PASS). CPL rotations NOT checked. |
-| Footprints | J1, J3, J5, SW2-SW4, U9 PASS against the vendor drawings (fp_table.py). |
+| PCB | Rev 4f and 4g: G1, G2 (0 open), G4-G9, G12 PASS. G3 FAIL on 6 J3 pads only (0.20 mm to the cut-out). G10 open (order day). |
+| BOM | Every JLCPCB-placed part has an LCSC number or a consign mark (P6 G12 PASS). CPL rotations follow the JLCPCB rule, but are NOT checked in their viewer. |
+| Footprints | J1 (4g: USB4730), J3, J5, SW2-SW4, U9 PASS against the vendor drawings (fp_table.py). |
 | Firmware | Builds in the cloud (A3). Host tests 12 of 12 PASS (re-run here). Not run on hardware. |
-| Case | STEP/STL for 3 variants. 3D fit with real part models NOT checked. |
+| Case | STEP/STL for 3 variants. 3D fit with part models: PASS for SLA and A1, rev 4f and 4g (`fit3d.py`). Case is now 16.8 mm (SLA/CNC) / 17.6 mm (A1) thick: waits for Samrat (CR-P2-9). |
 
 Samrat approves by writing "approve order" in the project chat after the 16 Jan checks in section 7.
 
 ## 2. What is not ready (each line must close before the order)
-1. ~~PCB routing (G2, G3)~~ Closed 17 Dec (rev 4e): 0 unconnected. **Check in the JLCPCB DFM:** J1 pads are on the notch edge (0.00 mm), J1 shell pads 0.15 / 0.275 mm and J3 pads 1-6 0.10 mm from the cut-out; the notch corners have R0.25 relief. JLCPCB must accept the edge pads and be able to mill the relief.
+1. ~~PCB routing (G2, G3)~~ Closed 17 Dec: 0 unconnected. **Check in the JLCPCB DFM:** 6 J3 pads at 0.20 mm from the cut-out; on rev 4f also the J1 notch (corners R0.5).
 2. ~~G7 USB pair~~ Closed 17 Dec: mismatch 0.00 mm.
-3. **G9 fit in 3D**: not run (no 3D part models in cloud KiCad 7). Run the STEP collision check on the PC, or check the A1 print with the real board.
-4. **G10 DFM**: needs the free JLCPCB DFM check after upload (16 Jan).
+3. ~~G9 fit in 3D~~ Closed 17 Dec: 0 collisions. Not in the check: tolerances, O-ring squeeze, flex bend, glue. The A1 print with the real parts stays the last proof.
+4. **G10 DFM**: needs the free JLCPCB DFM check after upload (can be done before 16 Jan, see section 0).
 5. ~~G11 footprints~~ Closed (fp_table.py PASS).
-6. **CPL rotations**: KiCad values. Check every part in the JLCPCB 3D/2D placement viewer before you pay (pin 1 of each IC, USB-C, jack).
+6. **CPL rotations**: now made with the rule of two public JLCPCB export tools (bottom side = 180 - angle, plus an offset for TSSOP, SOT-23, QFN, VSSOP). No offset is known for J1-J5, SW2-SW4, U1, U3-U5, U9-U11. Check **every** line of `pin1_check.csv` (in the order folder) in the JLCPCB placement viewer before you pay.
 7. **Two-sided assembly**: U11 (light sensor) is the only part on the front. Choose: JLCPCB assembles both sides (extra setup fee, est US$25-30), or hand-solder U11 (2 x 2 mm, 6 pads, hard). Recommendation: both sides.
-8. **Open case requests**: CR-P4-8 (OLED flex length after J4 turned 180 degrees), CR-P4-10 (light window 1.5 mm left); antenna moved 11 Dec (case rev 3c): 6.7 mm from the microSD shell, 6.5 mm from the speaker (range test on the A1 print).
-9. **Parts not chosen**: speaker (type 1511, 8 ohm, 0.5-1 W), 4 mm metal dome part number.
-10. **Stock check on order day**: TLV320DAC3100 (LCSC 913, undated), TPS61046 (130), R20 97.6k (2,300), EVP-AKE31A (consign), MAX17260 (consign).
+8. **Open case requests**: CR-P4-8: the OLED flex needs about 8 mm (est); measure the real OLED before you bond anything. CR-P2-9: approve the new thickness. ~~CR-P4-10~~ closed (window moved), but the OLED edge covers about half of the light sensor. Antenna: range test on the A1 print.
+9. **Parts to approve** (proposals, 17 Dec):
+   - Speaker: Ole Wolff OWS-111535W50A-8: 15 x 11 x 3.5 mm, 8 ohm, 1 W, IP67, wire leads (DigiKey, 2,238 in stock, US$2.48). It fits the 3.5 mm case space with no height to spare.
+   - Dome: Snaptron GX04200: 4 x 4 mm, 200 gf, 2 million cycles (DigiKey UK, 17,800 in stock, minimum 100, about GBP 29). It is stiffer than the planned 1.6 N (about 163 gf). **Not checked:** the leg positions against our pads (legs at r 1.75 mm). Compare with the Snaptron drawing before you buy.
+   - R8: the old example MPN (PF0603FRF7W0R01L) was not found at any seller. Use Yageo PE0603FRE570R01L (10 mOhm, 1 %, 0603, 0.5 W; RS, 9,185 in stock). **Not checked:** its land pattern against our 0603 pads.
+10. **Stock on order day** (live JLCPCB stock could not be read on 17 Dec; LCSC numbers are undated): **TLV320DAC3100 is the risk**: LCSC shows 913 on one page and 68 on another. If JLCPCB has none, consign from DigiKey (2,912). TPS61046: LCSC 1,427-8,055, DigiKey 26,634. R20 97.6k (C62742): 2,300, not refreshed.
 
 ## 3. Files to upload to JLCPCB
 | File | Path | Note |
 |---|---|---|
-| Gerber + drill zip | `04-pcb/rev4e/order/mote_gerbers_jlcpcb.zip` | made by `04-pcb/scripts/export.py` from the final board |
-| BOM (JLCPCB format) | `04-pcb/rev4e/order/jlcpcb_bom.csv` | made by `06-check/scripts/order_files.py`; leaves out the hand-fit parts |
-| CPL (pick and place) | `04-pcb/rev4e/order/jlcpcb_cpl.csv` | same script; rotations NOT checked |
-| Board STEP (for the case check) | `04-pcb/rev4e/order/mote_pcb.step` | board only, no part models |
+| Gerber + drill zip | `04-pcb/rev4f/order/mote_gerbers_jlcpcb.zip` | made by `04-pcb/scripts/export.py` from the final board |
+| BOM (JLCPCB format) | `04-pcb/rev4f/order/jlcpcb_bom.csv` | made by `06-check/scripts/order_files.py`; leaves out the hand-fit parts |
+| CPL (pick and place) | `04-pcb/rev4f/order/jlcpcb_cpl.csv` | same script; check with `pin1_check.csv` (do not upload that one) |
+| Board STEP (for the case check) | `04-pcb/rev4f/order/mote_pcb.step` | board only, no part models |
 
-Do not use the older files in `04-pcb/out/` and `06-check/order/`: they are rev 4d (J1 is 2.0 mm lower in rev 4e).
+For rev 4g take the same files from `04-pcb/rev4g/order/`. Never mix files of two boards. Do not use `04-pcb/out/`, `06-check/order/` (rev 4d) or `04-pcb/rev4e/order/`.
 
 ## 4. JLCPCB order settings (est; confirm on the order page)
 PCB:
@@ -46,12 +58,12 @@ PCB:
 - Outer copper 1 oz, inner 0.5 oz. Impedance control: yes, use the JLCPCB 1.0 mm 4-layer stack-up that the page offers.
 - Surface finish **ENIG** (metal dome contact, wheel, 0.4 mm WCSP U10).
 - Via covering: **epoxy filled and capped is REQUIRED** (40 vias are in solder pads; open vias there pull solder away from the joint). If the page does not offer it, stop and ask. Min via 0.2 mm drill / 0.4 mm pad. Min track 0.1 mm.
-- Mask any colour, silk white. Board has an FPC slot and two connector notches: confirm in the Gerber viewer.
+- Mask any colour, silk white. Board has an FPC slot and two connector notches (rev 4g: one): confirm in the Gerber viewer.
 - "Remove order number": choose a place on the back, or pay for removal.
 
 PCBA:
 - **Standard PCBA** (WROOM-1U module, 0.4 mm WCSP, QFN). Quantity 2.
-- Assembly side: **both** (see section 2 item 7). 102 parts on the back, 1 part (U11) on the front.
+- Assembly side: **both** (see section 2 item 7). 106 parts on the back, 1 part (U11) on the front.
 - Confirm parts placement: yes. X-ray (QFN, WCSP, module GND pad): yes if offered.
 - Consign parts (section 5): use JLCPCB "parts pre-order / global sourcing" from DigiKey or Mouser, or send them in. Order 1 spare set.
 
@@ -59,11 +71,12 @@ PCBA:
 | Ref | Part | Qty/board | Where (stock seen 11 Dec 2026) |
 |---|---|---|---|
 | U4 | MAX17260SETD+T | 1 | DigiKey (about 23,600, Dec 2026) |
-| U12 | AT42QT2120-XU (TSSOP-20) | 1 | Microchip direct / Farnell / Newark (about 1,100-1,400) |
+| U12 | AT42QT2120-XU (TSSOP-20) | 1 | DigiKey (531; the same chip on reel, -XUR: 20,753 at DigiKey UK), Farnell |
 | J1 | Same Sky UJ20-C-H-G-MSMT-1A-P16-TR-67 | 1 | Mouser (1,308), DigiKey (1,717) |
-| J3 | Same Sky SJ-3552B-MSMT-TR-67 | 1 | DigiKey / Mouser (check) |
+| J1 (rev 4g only) | GCT USB4730-GF-A-KIT (part + gasket) | 1 | DigiKey UK (14,622, GBP 1.39), Mouser (38,675) |
+| J3 | Same Sky SJ-3552B-MSMT-TR-67 | 1 | DigiKey (1,756) |
 | SW2-SW4 | Panasonic EVP-AKE31A | 3 | DigiKey (44,428) |
-| R8 | 10 mOhm 1 % 0603 (e.g. Yageo PF0603FRF7W0R01L, est MPN) | 1 | DigiKey / Mouser (check the MPN) |
+| R8 | Yageo PE0603FRE570R01L, 10 mOhm 1 % 0603 (proposal, section 2 item 9) | 1 | RS (9,185) |
 
 ## 6. What Samrat must buy (not on the board order)
 | Item | Qty | Note |
@@ -71,9 +84,9 @@ PCBA:
 | Li-Po cell 603450, 1,200 mAh, PCM, 10k NTC lead, JST SH 3-pin plug | 2 | ask the seller for the NTC lead and the plug pin order (1 = ?); check against J2 before you connect |
 | OLED 1.5 in 128 x 128 SSD1351, 30-pin 0.5 mm FPC (UG-2828GDEDF11 type) | 2 | check the FPC pin 1 side against J4 |
 | Molex 2069940100 FPC antenna (15.4 x 6.4 mm, side feed, 100 mm cable, u.FL; case rev 3c, CR-P2-7) | 2 | DigiKey / Mouser (stock not checked 11 Dec) |
-| Micro speaker type 1511, 8 ohm, 0.5-1 W, wire leads | 2 | part not chosen (section 2 item 9) |
+| Micro speaker type 1511, 8 ohm, 1 W, wire leads | 2 | proposal in section 2 item 9 |
 | Vybronics VG0832012 LRA | 2 | DigiKey UK |
-| 4 mm 4-leg metal dome, 1.6 N, + 0.1 mm dome tape | 5 | part not chosen |
+| 4 mm 4-leg metal dome, 1.6 N, + 0.1 mm dome tape | 5 | proposal in section 2 item 9 |
 | M1.4 screws (length from case CAD), 4 per case | 8 | |
 | O-ring cord 1.0 mm (SLA/CNC) or 1.5 mm (A1), side-key O-rings 1.5 x 0.5 mm | 1 m / 6 | |
 | 0.5 mm silicone mic ring (die-cut), Gore GAW348 vent | 2 / 2 | case CR-P4-3 |
@@ -83,8 +96,8 @@ PCBA:
 | Tag-Connect TC2030-NL cable (optional) | 0-1 | USB-C programming is the main path |
 
 ## 7. Samrat's steps on 16 Jan (about 2 h, blocks of 90 min or less)
-1. Read section 2. Stop if any line is open (except item 2 if you accept it).
-2. In KiCad 9 on the PC: open `04-pcb/rev4e/mote.kicad_pcb`, run DRC. Expected: 0 unconnected, 28 errors, all copper_edge_clearance on J1 / J3 (5 min).
+1. Read section 2. Stop if any line is open.
+2. In KiCad 9 on the PC: open `04-pcb/rev4f/mote.kicad_pcb` (or rev4g), run DRC. Expected: 0 unconnected, 6 errors, all copper_edge_clearance on J3 (5 min).
 3. Print the board 1:1 or use the STEP to check J1 and J3 in the case (20 min).
 4. Upload the Gerber zip, BOM and CPL to JLCPCB. Read the DFM result. Check every rotation in the placement viewer (30 min).
 5. Check stock and price. Write "approve order" in the project chat. Then pay.

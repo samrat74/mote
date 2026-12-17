@@ -1,3 +1,14 @@
+# Backup boards rev 4f and rev 4g (PC, 17 Dec 2026): done, NOT ordered
+Both boards: G1, G2 (0 unconnected), G4-G9, G12 PASS. G3 = FAIL only on J3 pads 1-6, copper 0.20 mm from the cut-out (our rule 0.30, JLCPCB limit 0.20). 3D fit (`06-check/scripts/fit3d.py`) PASS for SLA and A1. G10 = order day. **Rev 4d and 4e have no plated slots in J3 (jack stands about 0.5 mm high): do not order them.**
+
+| # | Decision | Why |
+|---|---|---|
+| D43 | Rev 4f: J1 pads shorter, J1 notch corners R0.5, same parts. | JLCPCB wants 0.2 mm copper to a routed edge, and its smallest non-plated slot is 1.0 mm. Samrat chose "Shorter pads + new USB-C". |
+| D44 | J3 pads get the vendor's plated slots, 1.30 x 0.40 mm, 0.20 mm from the cut-out. | The vendor drawing has legs that go into the board. Found on rev 4f; rev 4d/4e lack them. |
+| D45 | Case 1.5 mm thicker, new `connector_saddle` and `oled_spacer`. Details: `02-case/STATUS.md` rev 4. | The 3D check found the jack under the OLED. |
+| D46 | Rev 4g: J1 = GCT USB4730-GF-A-KIT, no J1 cut-out. B.Cu rule area `J1_SHELL`: no tracks or vias under the metal shell. Run the tools with `MOTE_USB=4730`, `mote_rev4g.net`, `bom_rev4g.csv`. | Backup if JLCPCB refuses a mid-mount USB-C. Approved for rev 4g only. |
+| D47 | CPL: bottom side = 180 - angle, offset per package, position = middle of the pads. `pin1_check.csv` lists where pin 1 must be. | Both public JLCPCB export tools do this. The old file had plain KiCad angles, so the bottom parts were wrong. Not checked in the JLCPCB viewer. |
+
 # Rev 4e (PC, KiCad 9.0.8, 11 Dec 2026)
 ## Script changes for KiCad 9 (no gate or rule made weaker)
 - `EDA_UNITS_MILLIMETRES` -> `EDA_UNITS_MM` (name removed in KiCad 9) in gates.py, drc.py, finish.py, gridroute.py, widen.py.

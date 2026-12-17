@@ -67,7 +67,7 @@ for (val, fp, mpn, lcsc), refs in rows.items():
     if refs[0] == "J2":
         cls, cons = "Extended", "no"; note = "JLCPCB places the JST SH 3p header only; buy the 603450 cell (10k NTC, JST SH 3p plug) separately (P6 2026-12-11)"
     if refs[0] == "R8" and not lcsc:
-        cons = "yes"; note = "P6: no 0603 10 mOhm LCSC number found 2026-12-11; consign, e.g. Yageo PF0603FRF7W0R01L (est MPN, PF0603 range 10-100 mOhm)"
+        cons = "yes"; note = "P6: no 0603 10 mOhm LCSC number found 2026-12-11; consign, e.g. Yageo PE0603FRE570R01L (RS, seen 2026-12-17; land pattern not checked)"
     if lcsc in BASIC_OK:
         note = (note + "; " if note else "") + "LCSC number checked " + D2
     out.append([" ".join(refs), len(refs), val, fp, mpn, lcsc, cls, stock, src, price, cons, note])

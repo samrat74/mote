@@ -33,7 +33,7 @@ R1 R2 R7 R10 R12 R14 R15 R22 R28 R29 R30 R31 R32 R33,14,10k,Resistor_SMD:R_0402_
 R3 R4,2,5.1k 1%,Resistor_SMD:R_0402_1005Metric,,C25905,Basic (passive),-,-,-,no,LCSC number checked 2026-12-11
 R5,1,1M,Resistor_SMD:R_0402_1005Metric,,C26083,Basic (passive),-,-,-,no,
 R6 R13 R16 R21 R26 R40 R41,7,100k,Resistor_SMD:R_0402_1005Metric,,C25741,Basic (passive),-,-,-,no,
-R8,1,10m 1%,Resistor_SMD:R_0603_1608Metric,10 mOhm 0603 1%,,Basic (passive),-,-,-,yes,"P6: no 0603 10 mOhm LCSC number found 2026-12-11; consign, e.g. Yageo PF0603FRF7W0R01L (est MPN, PF0603 range 10-100 mOhm)"
+R8,1,10m 1%,Resistor_SMD:R_0603_1608Metric,10 mOhm 0603 1%,,Basic (passive),-,-,-,yes,"P6: no 0603 10 mOhm LCSC number found 2026-12-11; consign, e.g. Yageo PE0603FRE570R01L (RS, seen 2026-12-17; land pattern not checked)"
 R9,1,0R kelvin,Resistor_SMD:R_0402_1005Metric,,C17168,Basic (passive),-,-,-,no,Basic 0R (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)
 R11,1,267k 1%,Resistor_SMD:R_0402_1005Metric,,C270622,Basic (passive),-,-,-,no,"267k 1%, LCSC stock 8100 (P6 LCSC no. from lcsc.com/jlcpcb.com page 2026-12-11)"
 R17,1,100R,Resistor_SMD:R_0402_1005Metric,,C25076,Basic (passive),-,-,-,no,
