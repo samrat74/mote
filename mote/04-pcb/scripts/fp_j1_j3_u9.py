@@ -14,6 +14,9 @@ def _line(x0, y0, x1, y1, layer, w=0.05):
             f'(stroke (width {w}) (type solid)) (layer "{layer}"))\n')
 
 
+TRIM = "_E30"   # rev 4f lands: copper 0.30 mm from the routed edge, for JLCPCB
+
+
 # ---- SameSky_UJ20-C-H-G-MSMT-P16-67: J1_UJ20.csv ----
 J1_SIGNAL = [
     ("A1", -3.165, -2.865, 0.53, 1.08), ("B12", -3.165, -2.865, 0.53, 1.08),
@@ -29,19 +32,24 @@ J1_SLOT = [(-5.745, 2.475), (-5.745, 0.775), (5.745, 2.475), (5.745, 0.775)]   #
 J1_CU = [(-5.6225, "F.Cu"), (-5.6225, "B.Cu"), (5.6225, "F.Cu"), (5.6225, "B.Cu")]   # shell copper
 
 
-def uj20():
+def uj20(trim=False):
+    """trim=True: rev 4f land, all copper 0.30 mm from the cut-out (y -2.325, x +-4.86) and the PCB edge (y 3.525)."""
     b = ""
     for num, x, y, w, h in J1_SIGNAL:
+        if trim:
+            y, h = y - 0.15, h - 0.30
         b += _pad(num, x, y, w, h, '"F.Cu" "F.Paste" "F.Mask"')
     for x, y in J1_SLOT:
-        b += (f'  (pad "S1" thru_hole oval (at {x:.4f} {y:.4f}) (size 1.0 1.55) '
+        b += (f'  (pad "S1" thru_hole oval (at {x:.4f} {y:.4f}) (size 1.0 {1.5 if trim else 1.55}) '
               f'(drill oval 0.65 1.2) (layers "*.Cu" "*.Mask"))\n')
     for x, layer in J1_CU:
         side = layer[0]
-        b += (f'  (pad "S1" smd roundrect (at {x:.4f} 1.625) (size 1.525 3.5) '
+        x, y, w, h = (math.copysign(5.7725, x), 1.55, 1.225, 3.35) if trim else (x, 1.625, 1.525, 3.5)
+        b += (f'  (pad "S1" smd roundrect (at {x:.4f} {y}) (size {w} {h}) '
               f'(layers "{layer}" "{side}.Mask") (roundrect_rratio 0.41))\n')
-    s = _head("SameSky_UJ20-C-H-G-MSMT-P16-67",
-              "Same Sky UJ20-C-H-G-MSMT-1A-P16-TR-67 p3, vendor land; notch 9.72 x 5.85 in Edge.Cuts",
+    s = _head("SameSky_UJ20-C-H-G-MSMT-P16-67" + TRIM * trim,
+              "Same Sky UJ20-C-H-G-MSMT-1A-P16-TR-67 p3, " + ("vendor land cut back 0.30 mm from the edges"
+              if trim else "vendor land") + "; notch 9.72 x 5.85 in Edge.Cuts",
               (0, -5.5), (0, 5.0))
     s += _rect("F.Fab", -4.47, -3.675, 4.47, 3.675)
     s += _rect("F.CrtYd", -6.64, -4.9, 6.64, 4.18)
@@ -58,11 +66,15 @@ J3_PADS = [("1", -5.26, -4.70, 1.8, 0.9), ("3", -2.17, -4.70, 1.8, 0.9),
            ("5", -1.23, 4.70, 1.8, 0.9), ("6", 1.57, 4.70, 1.8, 0.9)]
 
 
-def sj3552b():
+def sj3552b(trim=False):
+    """trim=True: pads 4.45-5.15 from the centre line (cut-out 4.15); the feet (4.50-4.90) stay fully on copper."""
     b = ""
     for num, x, y, w, h in J3_PADS:
+        if trim:
+            y, h = math.copysign(4.80, y), 0.70
         b += _pad(num, x, y, w, h, '"F.Cu" "F.Paste" "F.Mask"')
-    s = _head("SameSky_SJ-3552B-MSMT-TR-67",
+    s = _head("SameSky_SJ-3552B-MSMT-TR-67" + TRIM * trim,
+              ("cut back 0.30 mm from the edges: " if trim else "") +
               'vendor \\"Recommended PCB Layout\\" p2, cut-out 8.30 x 13.10 R0.50',
               (0, -6.0), (0, 6.0))
     s += _rect("F.Fab", -6.8, -4.15, 6.3, 4.15)
@@ -137,6 +149,8 @@ def llga5():
 def write_all(out):
     for name, fn in (("SameSky_UJ20-C-H-G-MSMT-P16-67", uj20),
                      ("SameSky_SJ-3552B-MSMT-TR-67", sj3552b),
+                     ("SameSky_UJ20-C-H-G-MSMT-P16-67" + TRIM, lambda: uj20(True)),
+                     ("SameSky_SJ-3552B-MSMT-TR-67" + TRIM, lambda: sj3552b(True)),
                      ("Infineon_LLGA-5_4x3mm", llga5)):
         open(os.path.join(out, name + ".kicad_mod"), "w").write(fn())
 

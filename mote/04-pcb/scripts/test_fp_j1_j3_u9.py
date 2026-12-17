@@ -42,6 +42,15 @@ def main():
         ck(sum(1 for p in u9 if p["cls"] == "paste") == 10, "U9: expected 10 F.Paste-only pads")
         ck(sorted(p["num"] for p in j3) == [str(i) for i in range(1, 7)], "J3: pad numbers != 1..6")
 
+        # rev 4f lands: all copper >= 0.30 mm from the cut-out and the PCB edge, same pad numbers
+        for name, full, cut, edge in ((NAMES[0], j1, lambda p: max(abs(p["x"]) - p["w"] / 2 - 4.86, -2.325 - p["y"] - p["h"] / 2),
+                                       lambda p: 3.525 - p["y"] - p["h"] / 2),
+                                      (NAMES[1], j3, lambda p: abs(p["y"]) - p["h"] / 2 - 4.15, lambda p: p["x"] - p["w"] / 2 + 6.8)):
+            t = [p for p in ft.read_pads(os.path.join(td, name + "_E30.kicad_mod")) if p["cls"] != "paste"]
+            ck(sorted(p["num"] for p in t) == sorted(p["num"] for p in full if p["cls"] != "paste"), f"{name}_E30: pad numbers differ")
+            for p in t:
+                ck(min(cut(p), edge(p)) >= 0.2999, f"{name}_E30 pad {p['num']}: {cut(p):.3f}/{edge(p):.3f} mm to the edges")
+
         slots = 0
         for d, k in ft.match(u9, groups[NAMES[2]]):
             if d is not None and k is not None and k["cls"] == "paste" and k["shape"] == "custom":

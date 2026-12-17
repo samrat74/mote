@@ -120,10 +120,11 @@ def notch(n, r=0.0, relief=0.0):
     s = rect(x0 + r, y0, w, l).union(rect(x0, y0 + r, w, l - 2 * r))
     return unary_union([s] + [Point(x0 + r, y).buffer(r + relief, 32) for y in (y0 + r, y0 + l - r)])
 
-def board_outline():
+def board_outline(usb_r=0.0):
+    """usb_r > 0 (rev 4f): J1 notch corners rounded usb_r like J3, instead of the R0.25 reliefs."""
     b = rect(BOARD_INSET, BOARD_INSET, CAV_W - 2 * BOARD_INSET, CAV_L - 2 * BOARD_INSET)
     cuts = boss_shapes(BOSS_CLEAR) + [               # notches open to the right edge
-        notch(USB_NOTCH, relief=USB_RELIEF), notch(JACK_NOTCH, r=JACK_R)]
+        notch(USB_NOTCH, r=usb_r, relief=0.0 if usb_r else USB_RELIEF), notch(JACK_NOTCH, r=JACK_R)]
     b = b.difference(unary_union(cuts))
     b = b.difference(rect(*FPC_SLOT))
     if b.geom_type == "MultiPolygon":          # drop corner slivers outside the bosses
@@ -133,8 +134,8 @@ def board_outline():
 def to_board(coords):
     return [[round(x - BOARD_INSET, 3), round(y - BOARD_INSET, 3)] for x, y in coords]
 
-def write_outline(folder="."):
-    b = board_outline()
+def write_outline(folder=".", usb_r=0.0):
+    b = board_outline(usb_r)
     keep = {}
     for k in PARTS:
         x0, y0, w, l, side, h, metal = PARTS[k]

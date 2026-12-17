@@ -1,0 +1,16 @@
+** Drc report for 04-pcb/rev4f/mote.kicad_pcb **
+** Created on 2026-12-17 T **
+
+** Found 2 DRC violations **
+[lib_footprint_issues]: The current configuration does not include the footprint library 'Mote'.
+    Local override; warning
+    @(143.0750 mm, 140.3300 mm): Footprint J1
+[lib_footprint_issues]: The current configuration does not include the footprint library 'Mote'.
+    Local override; warning
+    @(139.8000 mm, 128.2000 mm): Footprint J3
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **
