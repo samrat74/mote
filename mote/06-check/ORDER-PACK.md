@@ -21,8 +21,8 @@ Free and worth doing before 16 Jan: upload the rev 4h and rev 4i Gerber zips to 
 | Area | State (from tool output; PCB, BOM, Footprints, Case: 17 Dec 2026, rest: 11 Dec 2026) |
 |---|---|
 | Schematic / netlist | 132 parts, 92 nets, 0 SKiDL errors. Firmware pins agree 28 of 28. |
-| PCB | Rev 4h and 4i (22 Dec): G1, G2 (0 open), G4-G9, G12, G13 PASS. G3 FAIL on 6 J3 pads only (0.21 to 0.25 mm to the cut-out; our own rule is 0.30, the JLCPCB limit is 0.20). All limits that JLCPCB publishes: PASS (`06-check/scripts/jlc_limits.py`); solder mask and silkscreen PASS (`mask_silk.py`), 6 side-key holes stay as in the vendor drawing (section 4, PCB remark). Free JLCPCB check of 22 Dec: 1 fault (mask at U9), corrected; upload the v3 files again. G10 open (order day). |
-| BOM | Every JLCPCB-placed part has an LCSC number or a consign mark (P6 G12 PASS). CPL rotations follow the JLCPCB rule, but are NOT checked in their viewer. |
+| PCB | Rev 4h and 4i (22 Dec): G1, G2 (0 open), G4-G9, G12, G13 PASS. G3 FAIL on 6 J3 pads only (0.21 to 0.25 mm to the cut-out; our own rule is 0.30, the JLCPCB limit is 0.20). All limits that JLCPCB publishes: PASS (`06-check/scripts/jlc_limits.py`); solder mask and silkscreen PASS (`mask_silk.py`), 6 side-key holes stay as in the vendor drawing (section 4, PCB remark). Free JLCPCB check of 22 Dec: 1 fault (mask at U9), corrected; second check with the v3 Gerbers: no fault. JLCPCB engineers check again after the order (G10). |
+| BOM | Every JLCPCB-placed part has an LCSC number or a consign mark (P6 G12 PASS). CPL rotations: 9 were wrong, corrected on 22 Dec with the JLCPCB placement picture. J1, J3 and SW2-SW4 have no picture there; their angle comes from the maker's tape drawing (section 2 item 6). |
 | Footprints | J1 (4g: USB4730), J3, J5, SW2-SW4, U9 PASS against the vendor drawings (fp_table.py). |
 | Firmware | Builds in the cloud (A3). Host tests 12 of 12 PASS (re-run here). Not run on hardware. |
 | Case | STEP/STL for 3 variants. 3D fit with part models: PASS for SLA and A1, rev 4f to 4i (`fit3d.py`). Case is now 16.8 mm (SLA/CNC) / 17.6 mm (A1) thick: waits for Samrat (CR-P2-9). |
@@ -33,9 +33,9 @@ Samrat approves by writing "approve order" in the project chat after the 16 Jan 
 1. ~~PCB routing (G2, G3)~~ Closed 17 Dec: 0 unconnected. **Check in the JLCPCB DFM:** 6 J3 pads at 0.21 to 0.25 mm from the cut-out (improved 22 Dec, more is not possible with this jack). Rev 4h and 4i have the same jack, so there is no backup if JLCPCB refuses it; on rev 4h also the J1 notch (corners R0.5).
 2. ~~G7 USB pair~~ Closed 17 Dec: mismatch 0.00 mm.
 3. ~~G9 fit in 3D~~ Closed 17 Dec: 0 collisions. Not in the check: tolerances, O-ring squeeze, flex bend, glue. The A1 print with the real parts stays the last proof.
-4. **G10 DFM**: needs the free JLCPCB DFM check after upload (can be done before 16 Jan, see section 0).
+4. **G10 DFM**: free check of rev 4h done on 22 Dec with the v3 Gerbers, no fault. Not done for rev 4i.
 5. ~~G11 footprints~~ Closed (fp_table.py PASS).
-6. **CPL rotations**: now made with the rule of two public JLCPCB export tools (bottom side = 180 - angle, plus an offset for TSSOP, SOT-23, QFN, VSSOP). No offset is known for J1-J5, SW2-SW4, U1, U3-U5, U9-U11. Check **every** line of `pin1_check.csv` (in the order folder) in the JLCPCB placement viewer before you pay.
+6. **CPL rotations**: corrected on 22 Dec (`04-pcb/STATUS.md` D62, D63). U1-U14, J2, J4 and J5 were tested in the JLCPCB placement picture on rev 4h. J1, J3 and SW2-SW4 have no picture there: look at these five in the placement file that JLCPCB sends after the order (section 4, "Confirm parts placement"), and use the PCBA remark. Rev 4i has the same angles but was not tested there.
 7. **Two-sided assembly**: U11 (light sensor) is the only part on the front. Choose: JLCPCB assembles both sides (extra setup fee, est US$25-30), or hand-solder U11 (2 x 2 mm, 6 pads, hard). Recommendation: both sides.
 8. **Open case requests**: CR-P4-8: the OLED flex needs about 8 mm (est); measure the real OLED before you bond anything. CR-P2-9: approve the new thickness. ~~CR-P4-10~~ closed (window moved), but the OLED edge covers about half of the light sensor. Antenna: range test on the A1 print.
 9. **Parts to approve** (proposals, 17 Dec):
@@ -51,10 +51,10 @@ Samrat approves by writing "approve order" in the project chat after the 16 Jan 
 |---|---|---|
 | Gerber + drill zip | `04-pcb/rev4h/order/mote_gerbers_jlcpcb.zip` | made by `04-pcb/scripts/export.py` from the final board |
 | BOM (JLCPCB format) | `04-pcb/rev4h/order/jlcpcb_bom.csv` | made by `06-check/scripts/order_files.py`; leaves out the hand-fit parts |
-| CPL (pick and place) | `04-pcb/rev4h/order/jlcpcb_cpl.csv` | same script; check with `pin1_check.csv` (do not upload that one) |
+| CPL (pick and place) | `04-pcb/rev4h/order/jlcpcb_cpl.csv` | same script, same zero point as the Gerbers; check with `pin1_check.csv` (do not upload that one) |
 | Board STEP (for the case check) | `04-pcb/rev4h/order/mote_pcb.step` | board only, no part models |
 
-The same three files with a clear name are in the project Library: `mote_rev4h_v3_gerbers.zip`, `mote_rev4h_v3_bom.csv`, `mote_rev4h_v3_cpl.csv` (backup board: `mote_rev4i_v3_...`). **v3 = after the correction of 22 Dec (evening).** In the Library, do not use a zip with an older name (`mote_gerbers_jlcpcb.zip`, `mote_gerbers_jlcpcb-20261222T161535-33e9.zip`, `rev4i_backup_gerbers.zip`).
+The same three files with a clear name are in the project Library: `mote_rev4h_v3_gerbers.zip`, `mote_rev4h_v3_bom.csv` and **`mote_rev4h_v5_cpl.csv`** (backup board: `mote_rev4i_v3_gerbers.zip`, `mote_rev4i_v3_bom.csv`, `mote_rev4i_v5_cpl.csv`). **Do not use a CPL with v3 or v4 in the name:** v3 has 12 wrong rotations, v4 has 3 (the side keys). In the Library, do not use a zip with an older name (`mote_gerbers_jlcpcb.zip`, `mote_gerbers_jlcpcb-20261222T161535-33e9.zip`, `rev4i_backup_gerbers.zip`).
 
 For rev 4i take the same files from `04-pcb/rev4i/order/`. Never mix files of two boards. Do not use `04-pcb/out/`, `06-check/order/` (rev 4d) or `04-pcb/rev4e/order/`.
 
@@ -73,7 +73,9 @@ PCB:
 PCBA:
 - **Standard PCBA** (WROOM-1U module, 0.4 mm WCSP, QFN). Quantity 2.
 - Assembly side: **both** (see section 2 item 7). 106 parts on the back, 1 part (U11) on the front.
-- Confirm parts placement: yes. X-ray (QFN, WCSP, module GND pad): yes if offered.
+- **If JLCPCB asks to align the parts automatically, select Cancel and stop.** That function also turns parts. With the v5 CPL the question must not appear; if it does, a wrong file is loaded.
+- **PCBA remark** (copy this text): "View from the bottom side with J2 at the top: the openings of J1 and J3 face the LEFT board edge. The buttons of SW2, SW3 and SW4 face the RIGHT board edge. These parts have no silkscreen direction mark. Please send the placement file for confirmation."
+- Confirm parts placement: **yes**. Look at every chip and connector in the file that JLCPCB sends, first at J1, J3 and SW2-SW4. X-ray (QFN, WCSP, module GND pad): yes if offered.
 - Consign parts (section 5): use JLCPCB "parts pre-order / global sourcing" from DigiKey or Mouser, or send them in. Order 1 spare set.
 
 ## 5. Parts JLCPCB does not have (consign), per board
@@ -108,7 +110,7 @@ PCBA:
 1. Read section 2. Stop if any line is open.
 2. In KiCad 9 on the PC: open `04-pcb/rev4h/mote.kicad_pcb` (or rev4i), run DRC. Expected: 0 unconnected, 6 errors, all copper_edge_clearance on J3, 0.21 to 0.25 mm (5 min).
 3. Print the board 1:1 or use the STEP to check J1 and J3 in the case (20 min).
-4. Upload the Gerber zip, BOM and CPL to JLCPCB. Read the DFM result. Check every rotation in the placement viewer (30 min).
+4. Upload the Gerber zip, BOM and CPL to JLCPCB. Read the DFM result. If JLCPCB asks to align the parts automatically, select Cancel. Compare the placement picture with `pin1_check.csv` (30 min).
 5. Check stock and price. Write "approve order" in the project chat. Then pay.
 
 ## 8. Case print settings (est; Bambu Lab A1, PETG translucent)
