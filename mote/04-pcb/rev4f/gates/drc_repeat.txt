@@ -1,10 +1,16 @@
 ** Drc report for 04-pcb/rev4f/mote.kicad_pcb **
-** Created on 2026-12-17 T **
+** Created on 2026-12-22 T **
 
-** Found 9 DRC violations **
+** Found 11 DRC violations **
 [via_dangling]: Via is not connected or connected on only one layer
     Local override; warning
-    @(137.4000 mm, 133.1500 mm): Via [CODEC_GPIO1] on F.Cu - B.Cu
+    @(116.5500 mm, 164.2500 mm): Via [SD_D0] on F.Cu - B.Cu
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(114.9750 mm, 128.8310 mm): Track [VBAT] on In2.Cu, length 0.0495 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(119.6924 mm, 132.9510 mm): Track [VBAT] on In2.Cu, length 9.2736 mm
 [copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2000 mm)
     Rule: board setup constraints edge; error
     @(146.6000 mm, 124.0500 mm): Segment on Edge.Cuts

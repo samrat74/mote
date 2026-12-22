@@ -8,6 +8,20 @@ Both boards: G1, G2 (0 unconnected), G4-G9, G12 PASS. G3 = FAIL only on J3 pads 
 | D45 | Case 1.5 mm thicker, new `connector_saddle` and `oled_spacer`. Details: `02-case/STATUS.md` rev 4. | The 3D check found the jack under the OLED. |
 | D46 | Rev 4g: J1 = GCT USB4730-GF-A-KIT, no J1 cut-out. B.Cu rule area `J1_SHELL`: no tracks or vias under the metal shell. Run the tools with `MOTE_USB=4730`, `mote_rev4g.net`, `bom_rev4g.csv`. | Backup if JLCPCB refuses a mid-mount USB-C. Approved for rev 4g only. |
 | D47 | CPL: bottom side = 180 - angle, offset per package, position = middle of the pads. `pin1_check.csv` lists where pin 1 must be. | Both public JLCPCB export tools do this. The old file had plain KiCad angles, so the bottom parts were wrong. Not checked in the JLCPCB viewer. |
+| D48 | 22 Dec: G5 in gates.py now also checks the F1 rule: SYS/VBAT/VBUS on In1/In2 >= 0.8 mm, a narrow run may be 1 mm long in total. | The plan asked for this rule, but the script did not have it. Before: FAIL on both boards (0.4 mm wide; SYS 48.8, VBAT 31.9, VBUS 34.5 mm on In2). After D49: PASS. |
+| D49 | 22 Dec: In2 power tracks of rev 4f and 4g are 0.8 mm wide (`WIDE=VBUS,SYS,VBAT` in pfroute.py, then prune.py). The signals in the way were routed again. No part moved, USB pair not changed. `prune.py` now also cuts a loose track end back to the last joint. | D48. Rev 4e not changed: it is not for order. |
+
+Warnings that stay on both boards (safe): via_dangling 1 (SD_D0 at 116.55, 164.25: the via is not used on one side), track_dangling 2 (VBAT on In2 at 114.98, 128.83 and, on rev 4f, 119.69, 132.95: ends that lie in or next to wider VBAT copper; DRC shows 0 unconnected), lib_footprint_issues 2 (J1, J3: the `Mote` library is not in the KiCad table on this PC).
+
+**Open, found 22 Dec, no gate checks this: some power parts are far from their chip.** TI asks for these parts to be close to the chip.
+
+| Chip | Part | Distance (pad to pad, mm) |
+|---|---|---|
+| U5 TPS62840 (+3V3 buck) | L1 coil | 15.2 (BUCK_SW track 19.2 mm) |
+| U5 | C2 22 uF output | 10.0 (C29 1 uF: 7.4) |
+| U3 BQ25186 (charger) | C5 on VBUS / C7 on VBAT | 17.4 / 10.6 |
+| U10 TPS61046 (+13V boost) | nearest SYS capacitor (C17) | 18.5 |
+| U6 codec, speaker supply | nearest SYS capacitor (C32) | 11.5 |
 
 # Rev 4e (PC, KiCad 9.0.8, 11 Dec 2026)
 ## Script changes for KiCad 9 (no gate or rule made weaker)

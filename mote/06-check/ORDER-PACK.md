@@ -1,7 +1,7 @@
 # Mote V1 order pack for Sat 16 Jan 2027 (package C / P6)
 
 Planned hardware. Not yet built. Do not order before Sat 16 Jan 2027 (rule R8). Claude buys nothing. Samrat uploads, reads the JLCPCB checks and pays.
-Made 11 Dec 2026 by the check thread; updated 17 Dec 2026 for rev 4e, 4f and 4g. Details and sources: `CHECK-REPORT.md` (that report is about rev 4d).
+Made 11 Dec 2026 by the check thread; updated 17 and 22 Dec 2026 for rev 4e, 4f and 4g. Details and sources: `CHECK-REPORT.md` (that report is about rev 4d).
 
 ## 0. Which board to upload
 | Board | Use it | What is different | JLCPCB risk |
@@ -19,7 +19,7 @@ Free and worth doing before 16 Jan: upload the rev 4f and rev 4g Gerber zips to 
 | Area | State (from tool output; PCB, BOM, Footprints, Case: 17 Dec 2026, rest: 11 Dec 2026) |
 |---|---|
 | Schematic / netlist | 132 parts, 92 nets, 0 SKiDL errors. Firmware pins agree 28 of 28. |
-| PCB | Rev 4f and 4g: G1, G2 (0 open), G4-G9, G12 PASS. G3 FAIL on 6 J3 pads only (0.20 mm to the cut-out). G10 open (order day). |
+| PCB | Rev 4f and 4g (22 Dec, power tracks on In2 now 0.8 mm wide): G1, G2 (0 open), G4-G9, G12 PASS. G3 FAIL on 6 J3 pads only (0.20 mm to the cut-out). G10 open (order day). |
 | BOM | Every JLCPCB-placed part has an LCSC number or a consign mark (P6 G12 PASS). CPL rotations follow the JLCPCB rule, but are NOT checked in their viewer. |
 | Footprints | J1 (4g: USB4730), J3, J5, SW2-SW4, U9 PASS against the vendor drawings (fp_table.py). |
 | Firmware | Builds in the cloud (A3). Host tests 12 of 12 PASS (re-run here). Not run on hardware. |
@@ -41,6 +41,7 @@ Samrat approves by writing "approve order" in the project chat after the 16 Jan 
    - Dome: Snaptron GX04200: 4 x 4 mm, 200 gf, 2 million cycles (DigiKey UK, 17,800 in stock, minimum 100, about GBP 29). It is stiffer than the planned 1.6 N (about 163 gf). **Not checked:** the leg positions against our pads (legs at r 1.75 mm). Compare with the Snaptron drawing before you buy.
    - R8: the old example MPN (PF0603FRF7W0R01L) was not found at any seller. Use Yageo PE0603FRE570R01L (10 mOhm, 1 %, 0603, 0.5 W; RS, 9,185 in stock). **Not checked:** its land pattern against our 0603 pads.
 10. **Stock on order day** (live JLCPCB stock could not be read on 17 Dec; LCSC numbers are undated): **TLV320DAC3100 is the risk**: LCSC shows 913 on one page and 68 on another. If JLCPCB has none, consign from DigiKey (2,912). TPS61046: LCSC 1,427-8,055, DigiKey 26,634. R20 97.6k (C62742): 2,300, not refreshed.
+11. **Power parts too far from their chip** (found 22 Dec, `04-pcb/STATUS.md` below D49): the +3V3 coil L1 is 15 mm from U5, and the charger, boost and codec capacitors are 10-18 mm away. TI asks for these parts to be close. Risk: noise, ripple on +3V3 and +13V, unstable boost or charger. Recommendation: move these parts and route again before the order.
 
 ## 3. Files to upload to JLCPCB
 | File | Path | Note |
@@ -57,7 +58,7 @@ PCB:
 - Base material FR-4, **4 layers**, **1.0 mm** thick (the USB-C mid-mount needs 1.0 mm), size about 46.7 x 72.1 mm, quantity 5.
 - Outer copper 1 oz, inner 0.5 oz. Impedance control: yes, use the JLCPCB 1.0 mm 4-layer stack-up that the page offers.
 - Surface finish **ENIG** (metal dome contact, wheel, 0.4 mm WCSP U10).
-- Via covering: **epoxy filled and capped is REQUIRED** (40 vias are in solder pads; open vias there pull solder away from the joint). If the page does not offer it, stop and ask. Min via 0.2 mm drill / 0.4 mm pad. Min track 0.1 mm.
+- Via covering: **epoxy filled and capped is REQUIRED** (43 vias on rev 4f and 39 on rev 4g are in solder pads; open vias there pull solder away from the joint). If the page does not offer it, stop and ask. Min via 0.2 mm drill / 0.4 mm pad. Min track 0.1 mm.
 - Mask any colour, silk white. Board has an FPC slot and two connector notches (rev 4g: one): confirm in the Gerber viewer.
 - "Remove order number": choose a place on the back, or pay for removal.
 

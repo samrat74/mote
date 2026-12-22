@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remove dangling tracks and vias that KiCad DRC names, repeat until none remain.
+"""Remove dangling tracks and vias that KiCad DRC names, repeat until none remain. A track that joins other copper is cut back to the last joint.
 Run: prune.py in.kicad_pcb out.kicad_pcb"""
 import sys, os, re, math, tempfile
 import pcbnew
@@ -36,6 +36,35 @@ def _near_end(tr, x, y):
 def _unconnected_count(board):
     board.BuildConnectivity()
     return board.GetConnectivity().GetUnconnectedCount(True)
+
+
+def _trim(board, t, base):
+    """Cut the loose end(s) of track t back to the outermost joint with copper of its net. True if t got shorter."""
+    a, b = pcbnew.VECTOR2I(t.GetStart()), pcbnew.VECTOR2I(t.GetEnd())     # copies: GetStart gives a live reference
+    dx, dy = b.x - a.x, b.y - a.y
+    l2 = dx * dx + dy * dy
+    if not l2:
+        return False
+    joints = []
+    for o in list(board.GetTracks()) + list(board.GetPads()):
+        if o.GetNetname() != t.GetNetname() or not o.IsOnLayer(t.GetLayer()) or o.m_Uuid == t.m_Uuid:
+            continue
+        joints += [f for f, p in ((0.0, a), (1.0, b)) if o.HitTest(p)]
+        for p in ([o.GetStart(), o.GetEnd()] if o.Type() == pcbnew.PCB_TRACE_T else [o.GetPosition()]):
+            if t.HitTest(p):
+                joints.append(min(1.0, max(0.0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)))
+    if not joints:
+        return False
+    lo, hi = min(joints), max(joints)
+    if (hi - lo) * math.sqrt(l2) < pcbnew.FromMM(0.01) or (1 - hi + lo) * math.sqrt(l2) < pcbnew.FromMM(0.01):
+        return False
+    t.SetStart(pcbnew.VECTOR2I(round(a.x + lo * dx), round(a.y + lo * dy)))
+    t.SetEnd(pcbnew.VECTOR2I(round(a.x + hi * dx), round(a.y + hi * dy)))
+    if _unconnected_count(board) > base:
+        t.SetStart(a)
+        t.SetEnd(b)
+        return False
+    return True
 
 
 def _prune_pass(board, text):
@@ -75,6 +104,7 @@ def _prune_pass(board, text):
         after = _unconnected_count(board)
         if after > before:
             board.Add(item)
+            n_t += item.Type() == pcbnew.PCB_TRACE_T and _trim(board, item, before)
         else:
             kept.append(item)
             if item.Type() == pcbnew.PCB_VIA_T:

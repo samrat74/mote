@@ -3,7 +3,7 @@
 An open net may cross movable tracks at a price; what it crosses is ripped and queued again, and the price there rises.
 GND, power, USB, pads, edges and keep-outs never move (+13V_OLED may). Exact clearances on a 0.05 mm grid.
 Run with numba on sys.path (tmp_test/kipylib): pfroute.py in.kicad_pcb out.kicad_pcb [seconds] [seed]
-Env RIP=ALL or RIP=NET1,NET2 routes those nets afresh. With no signal open it adds vias for loose GND areas. Check the result with drc.py."""
+Env RIP=ALL or RIP=NET1,NET2 routes those nets afresh. WIDE=NET1,NET2 makes their In2 tracks 0.8 mm wide first. With no signal open it adds vias for loose GND areas. Check the result with drc.py."""
 import sys, os, math, random, time, numpy as np, pcbnew, numba as nb
 from matplotlib.path import Path
 from gndislands import loose
@@ -146,7 +146,7 @@ BYNET = {}
 for p in PADS: BYNET.setdefault(p[0], []).append(p)
 ORIG = [i for v in NET.values() for i in v]
 
-class Cls:                                   # blocked maps for one routed width
+class Cls:                                   # blocked maps for one routed width (hw = half width on F.Cu, In2, B.Cu)
     def __init__(s, hw, c):
         s.hw, s.c = hw, c; s.HT = np.zeros((3, NX, NY), np.int16); s.HV = np.zeros((NX, NY), np.int16); s.ST = s.HT.copy(); s.SV = s.HV.copy()
         ol = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(ol); ins = None
@@ -159,7 +159,7 @@ class Cls:                                   # blocked maps for one routed width
         s.HT += ~ins; s.HV += ~ins
         for P in rings:
             for p, q in zip(P, np.roll(P, -1, 0)):
-                for L in range(3): paint(s.HT[L], *p, *q, 0.3 + hw + EPS, 1)
+                for L in range(3): paint(s.HT[L], *p, *q, 0.3 + hw[L] + EPS, 1)
                 paint(s.HV, *p, *q, 0.3 + VR + EPS, 1)
         X, Y = np.arange(NX)[:, None] * G, np.arange(NY)[None] * G
         s.HT[0] += np.hypot(X - 23.3, Y - 53.7) < 18.35                # wheel: vias only on F.Cu
@@ -168,17 +168,17 @@ class Cls:                                   # blocked maps for one routed width
             if not z.GetIsRuleArea(): continue
             for l in z.GetLayerSet().Seq():
                 for P in poly(z.Outline()):
-                    if l in LI and z.GetDoNotAllowTracks(): paintp(s.HT[LI[l]], P, hw + EPS, 1)
+                    if l in LI and z.GetDoNotAllowTracks(): paintp(s.HT[LI[l]], P, hw[LI[l]] + EPS, 1)
                     if z.GetDoNotAllowVias(): paintp(s.HV, P, VR + EPS, 1)
     def item(s, t, d):
         c = max(s.c, clr(t.net)) + EPS; T, V = (s.ST, s.SV) if t.mov else (s.HT, s.HV); a = (t.x0, t.y0, t.x1, t.y1)
-        for L in (range(3) if t.L < 0 else (t.L,) if t.L < 3 else ()): paint(T[L], *a, t.r + c + s.hw, d)
+        for L in (range(3) if t.L < 0 else (t.L,) if t.L < 3 else ()): paint(T[L], *a, t.r + c + s.hw[L], d)
         paint(V, *a, max(t.r + c + VR, 2 * VDR + 0.25 + EPS) if t.L < 0 else t.r + c + VR, d)
     def pad(s, p, d):
         if not p[5]: return
-        c = max(s.c, clr(p[0])) + EPS; paintp(s.HT[p[1]], p[2], c + s.hw, d); paintp(s.HV, p[2], c + VR, d)
+        c = max(s.c, clr(p[0])) + EPS; paintp(s.HT[p[1]], p[2], c + s.hw[p[1]], d); paintp(s.HV, p[2], c + VR, d)
         if p[4] and p[1] == 0:
-            for L in range(3): paint(s.HT[L], *p[3], *p[3], p[4] + 0.2 + s.hw + EPS, d)
+            for L in range(3): paint(s.HT[L], *p[3], *p[3], p[4] + 0.2 + s.hw[L] + EPS, d)
             paint(s.HV, *p[3], *p[3], p[4] + max(0.2 + VR, 0.25 + VDR) + EPS, d)
 def mk(hw, c):
     k = Cls(hw, c)
@@ -186,7 +186,8 @@ def mk(hw, c):
     for v in NET.values():
         for t in v: k.item(t, 1)
     return k
-CL = {"sig": mk(0.05, 0.1), "pw": mk(0.15, 0.11)}
+WIDE = [n for n in os.environ.get("WIDE", "").split(",") if n]; HI = (0.2, 0.4, 0.2)     # 0.4 mm outside, 0.8 mm on In2
+CL = {"sig": mk((0.05,) * 3, 0.1), "pw": mk((0.15,) * 3, 0.11), **({"hi": mk(HI, 0.11)} if WIDE else {})}
 def allcl(t, d):
     for k in CL.values(): k.item(t, d)
 def touch(a, c):
@@ -247,9 +248,44 @@ def cells(net, grp):
             t = T[i - n]
             for L in (range(3) if t.L < 0 else (t.L,) if t.L < 3 else ()): paint(a[L], t.x0, t.y0, t.x1, t.y1, max(t.r - 0.01, 0.036), 1)
     return a > 0
+def ripup(net, c0, hw, pts, vp):
+    """take out movable copper of other nets too near to a track (points pts and half width hw per layer) or vias vp; returns those nets"""
+    hit = set()
+    for o, U in NET.items():
+        if o == net: continue
+        c = max(c0, clr(o)) + EPS; bad = []
+        for t in U:
+            if not t.mov: continue
+            for q, R in [(pts[L], t.r + c + hw[L]) for L in (range(3) if t.L < 0 else (t.L,))] + [(vp, max(t.r + c + VR, 2 * VDR + 0.25 + EPS if t.L < 0 else 0))]:
+                if not len(q): continue
+                d = np.array([t.x1 - t.x0, t.y1 - t.y0]); f = np.clip(((q - (t.x0, t.y0)) @ d) / max(d @ d, 1e-12), 0, 1)[:, None]
+                if (np.hypot(*(q - (t.x0, t.y0) - f * d).T) < R + 1e-6).any(): bad.append(t); break
+        if bad:
+            for t in bad: allcl(t, -1); U.remove(t)
+            prune(o); hit.add(o)
+    return hit
+def widen(nets):
+    """In2 tracks of nets to 0.8 mm: the parts with room get wide, a neck up to 0.9 mm stays, a longer one goes and route() finds a new way; returns nets with work to do"""
+    K = mk((0, HI[1] + 0.036, 0), 0.11); hit = set(nets); none = np.empty((0, 2))     # 0.036: farthest a sample can be from its grid point
+    for net in nets:
+        T = NET[net]
+        for p in BYNET[net]: K.pad(p, -1)
+        for t in T: K.item(t, -1)
+        for t in [t for t in T if t.L == 1 and t.r < HI[1] - 1e-6]:
+            ln = math.hypot(t.x1 - t.x0, t.y1 - t.y0); m = max(1, math.ceil(ln / G)); q = np.linspace((t.x0, t.y0), (t.x1, t.y1), m + 1)
+            ok = K.HT[1][tuple(np.rint(q / G).astype(int).T)] <= 0; bad = np.flatnonzero(~(ok[1:] & ok[:-1])); i, j = (bad[0], bad[-1] + 1) if len(bad) else (m, m)
+            allcl(t, -1); T.remove(t)
+            for a, e, r in ((0, i, HI[1]), (i, j, t.r), (j, m, HI[1])):
+                if a == e: continue
+                if r == t.r and (e - a) * ln / m > 0.9: print(f"{net} new way for {OX + q[a][0]:.2f},{OY + q[a][1]:.2f} - {OX + q[e][0]:.2f},{OY + q[e][1]:.2f}", flush=True); continue
+                T.append(It(net, 1, *q[a].tolist(), *q[e].tolist(), r, None, False)); allcl(T[-1], 1)
+                if r == HI[1]: hit |= ripup(net, K.c, HI, [none, q[a:e + 1], none], none)
+        for p in BYNET[net]: K.pad(p, 1)
+        for t in T: K.item(t, 1)
+    return hit
 def route(net):
     """join the islands of net; returns nets that lost copper"""
-    K = CL["pw" if net in POWER else "sig"]; hit = set(); T = NET.setdefault(net, []); P = BYNET[net]; n = len(P)
+    K = CL["hi" if net in WIDE else "pw" if net in POWER else "sig"]; hit = set(); T = NET.setdefault(net, []); P = BYNET[net]; n = len(P)
     while True:
         gr = [q for q in islands(net) if any(i < n for i in q)]
         if len(gr) < 2: return hit, True
@@ -272,21 +308,10 @@ def route(net):
             for i, j in vias:
                 if K.SV[i, j]: paint(HISTV, i * G, j * G, i * G, j * G, 0.2, 1)
             pts = [np.array([(i * G, j * G) for L, i, j in path if L == M]).reshape(-1, 2) for M in range(3)]; vp = np.array(vias, float).reshape(-1, 2) * G
-            for o, U in NET.items():
-                if o == net: continue
-                c = max(K.c, clr(o)) + EPS; bad = []
-                for t in U:
-                    if not t.mov: continue
-                    for q, R in [(pts[L], t.r + c + K.hw) for L in (range(3) if t.L < 0 else (t.L,))] + [(vp, max(t.r + c + VR, 2 * VDR + 0.25 + EPS if t.L < 0 else 0))]:
-                        if not len(q): continue
-                        d = np.array([t.x1 - t.x0, t.y1 - t.y0]); f = np.clip(((q - (t.x0, t.y0)) @ d) / max(d @ d, 1e-12), 0, 1)[:, None]
-                        if (np.hypot(*(q - (t.x0, t.y0) - f * d).T) < R + 1e-6).any(): bad.append(t); break
-                if bad:
-                    for t in bad: allcl(t, -1); U.remove(t)
-                    prune(o); hit.add(o)
+            hit |= ripup(net, K.c, K.hw, pts, vp)
             for r in runs:
                 bad = (K.HT[r[0][0]] + K.ST[r[0][0]]) > 0; s = simplify(bad, [(i, j) for _, i, j in r])
-                new += [It(net, r[0][0], p[0] * G, p[1] * G, q[0] * G, q[1] * G, K.hw) for p, q in zip(s, s[1:])]
+                new += [It(net, r[0][0], p[0] * G, p[1] * G, q[0] * G, q[1] * G, K.hw[r[0][0]]) for p, q in zip(s, s[1:])]
             new += [It(net, -1, i * G, j * G, i * G, j * G, VR) for i, j in vias]
         for x, y, r in own: paint(K.HV, x, y, x, y, 2 * VDR + 0.25 + EPS, -1)
         for p in P: K.pad(p, 1)
@@ -298,7 +323,7 @@ def route(net):
         prune(net)
 def save(net_):
     """write the board: old items that are gone out, new items in (0.15 mm wide where there is room)"""
-    k = Cls(0.075, 0.1)
+    k = Cls((0.075,) * 3, 0.1)
     for p in PADS: k.pad(p, 1)
     for v in net_.values():
         for t in v: k.item(t, 1)
@@ -372,6 +397,7 @@ if __name__ == "__main__":
                 if t.mov: allcl(t, -1)
             v[:] = [t for t in v if not t.mov]
         rest = [n for n in is_open() if n not in todo]; rng.shuffle(rest); todo += rest
+    if WIDE: todo += sorted(o for o in widen(WIDE) if o not in todo and npad(o) > 1); print("to route:", todo, flush=True)
     best, snap = drain(todo, n0 + (rip != "ALL" and len(todo) > n0)) if todo else (0, snapshot())
     print("best", best, f"{time.time() - T0:.0f} s", flush=True)
     if snap: save(snap)

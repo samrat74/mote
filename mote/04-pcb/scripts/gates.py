@@ -3,6 +3,7 @@
 G1 netlist compare, G2/G3 DRC (unconnected, errors), G4 DRC repeat, G5 power widths, G6 plane census,
 G7 USB pair lengths, G8 ANT_KEEPOUT items (DRC), G12 BOM + CPL (JLCPCB format)."""
 import sys, os, re, math, csv, collections, sexpdata, pcbnew
+from shapely.geometry import LineString; from shapely.ops import unary_union
 import wx; wx.DisableAsserts()  # KiCad 9: a wxDateTime assert dialog in WriteDRCReport blocks unattended runs
 BRD, NET, OD = sys.argv[1:4]
 def S(x): return x.value() if isinstance(x, sexpdata.Symbol) else str(x)
@@ -58,7 +59,17 @@ for t in b.GetTracks():
     if n in POWER and pcbnew.ToMM(t.GetWidth()) < 0.299:
         if pcbnew.ToMM(t.GetLength()) > 1.0: thin[n] += 1
         else: neck[n] += 1
-rep.append(("G5 power widths", not thin and not thin4, f"SYS/VBAT/VBUS segments < 0.4 mm and > 1 mm: {dict(thin4)} (plan: >= 0.4 or pour); other power segments < 0.3 mm and > 1 mm long: {dict(thin)}; short neck-downs at pads (<= 1 mm): {dict(neck)} (0.3 mm outer 1 oz ~1.0 A, inner 0.5 oz ~0.5 A at 10 C rise, IPC-2152 est; SYS/VBAT max ~1 A)", []))
+# F1 fast charge (1.05 A): SYS/VBAT/VBUS on In1/In2 (0.5 oz) >= 0.8 mm; a joined narrow run may be 1 mm long in total
+inner = collections.defaultdict(list)
+for t in b.GetTracks():
+    if t.Type() == pcbnew.PCB_TRACE_T and t.GetNetname() in ("SYS", "VBAT", "VBUS") and t.GetLayer() in (pcbnew.In1_Cu, pcbnew.In2_Cu) and pcbnew.ToMM(t.GetWidth()) < 0.799:
+        inner[t.GetNetname(), t.GetLayer()].append(LineString([(pcbnew.ToMM(p.x), pcbnew.ToMM(p.y)) for p in (t.GetStart(), t.GetEnd())]))
+thin8 = {}
+for (n, l), v in inner.items():
+    runs = unary_union([s.buffer(0.01) for s in v])
+    bad = [round(r, 2) for r in (sum(s.length for s in v if s.intersects(g)) for g in getattr(runs, "geoms", [runs])) if r > 1.0]
+    if bad: thin8[f"{n} {b.GetLayerName(l)}"] = bad
+rep.append(("G5 power widths", not thin and not thin4 and not thin8, f"inner-layer SYS/VBAT/VBUS runs < 0.8 mm wide and > 1 mm long (length, mm): {thin8}; SYS/VBAT/VBUS segments < 0.4 mm and > 1 mm: {dict(thin4)} (plan: >= 0.4 or pour); other power segments < 0.3 mm and > 1 mm long: {dict(thin)}; short neck-downs at pads (<= 1 mm): {dict(neck)} (0.3 mm outer 1 oz ~1.0 A, inner 0.5 oz ~0.5 A at 10 C rise, IPC-2152 est; SYS/VBAT max ~1 A)", []))
 # G6 planes
 frag = {}
 for z in b.Zones():

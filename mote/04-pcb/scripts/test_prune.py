@@ -89,6 +89,15 @@ def main():
                "test1: joining F.Cu track should remain, stub removed")
             ck(len([t for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T]) == 2,
                "test1: vias should remain")
+            b = pcbnew.BOARD()
+            n1 = add_net(b, "N1")
+            for x, y in ((10.0, 10.0), (20.0, 13.0)):
+                add_via(b, n1, x, y).SetLocked(True)
+            add_track(b, n1, 10.0, 15.0, 10.0, 10.0)     # 2 mm past the joint with the next track
+            add_track(b, n1, 10.0, 13.0, 20.0, 13.0)
+            prune.prune(b)
+            ck(sorted(round(pcbnew.ToMM(t.GetLength()), 2) for t in b.GetTracks() if t.Type() == pcbnew.PCB_TRACE_T) == [3.0, 10.0],
+               "test1b: joined track should be cut back to 3 mm")
         except Exception as e:
             skips.append(f"test1: SKIP in-memory DRC not possible: {type(e).__name__}: {e}")
 
