@@ -1,0 +1,55 @@
+** Drc report for 04-pcb/rev4h/mote.kicad_pcb **
+** Created on 2026-12-22 T **
+
+** Found 13 DRC violations **
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(118.2000 mm, 114.4000 mm): Via [CC1] on F.Cu - B.Cu
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(116.4500 mm, 125.3000 mm): Track [VBAT] on In2.Cu, length 1.9799 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(114.9750 mm, 128.8310 mm): Track [VBAT] on In2.Cu, length 0.0495 mm
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(123.3000 mm, 146.7000 mm): Via [WHEEL_0] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(129.3620 mm, 157.2000 mm): Via [WHEEL_2] on F.Cu - B.Cu
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2000 mm)
+    Rule: board setup constraints edge; error
+    @(146.6000 mm, 124.0500 mm): Segment on Edge.Cuts
+    @(145.0600 mm, 123.5000 mm): PTH pad 1 [GND] of J3
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2000 mm)
+    Rule: board setup constraints edge; error
+    @(146.6000 mm, 124.0500 mm): Segment on Edge.Cuts
+    @(137.1800 mm, 123.5000 mm): PTH pad 2 [HP_L_JACK] of J3
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2000 mm)
+    Rule: board setup constraints edge; error
+    @(146.6000 mm, 124.0500 mm): Segment on Edge.Cuts
+    @(141.9700 mm, 123.5000 mm): PTH pad 3 [HP_R_JACK] of J3
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2000 mm)
+    Rule: board setup constraints edge; error
+    @(134.0000 mm, 132.3500 mm): Segment on Edge.Cuts
+    @(144.9800 mm, 132.9000 mm): PTH pad 4 [GND] of J3
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2000 mm)
+    Rule: board setup constraints edge; error
+    @(134.0000 mm, 132.3500 mm): Segment on Edge.Cuts
+    @(141.0300 mm, 132.9000 mm): PTH pad 5 [GND] of J3
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.3000 mm; actual 0.2000 mm)
+    Rule: board setup constraints edge; error
+    @(134.0000 mm, 132.3500 mm): Segment on Edge.Cuts
+    @(138.2300 mm, 132.9000 mm): PTH pad 6 [CODEC_GPIO1] of J3
+[lib_footprint_issues]: The current configuration does not include the footprint library 'Mote'.
+    Local override; warning
+    @(143.0750 mm, 140.3300 mm): Footprint J1
+[lib_footprint_issues]: The current configuration does not include the footprint library 'Mote'.
+    Local override; warning
+    @(139.8000 mm, 128.2000 mm): Footprint J3
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

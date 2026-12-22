@@ -1,0 +1,6 @@
+(version 1)
+# JLCPCB 4-layer limits with margin (P4 rules, rev 4). Power min 0.2 mm = neck-down at fine-pitch pads; gate G5 checks 0.3 mm on every power segment longer than 1 mm.
+(rule "power track width" (condition "A.NetClass == 'Power' && A.Type == 'track'") (constraint track_width (min 0.2mm)))
+(rule "usb track width" (condition "A.NetClass == 'USB' && A.Type == 'track'") (constraint track_width (min 0.2mm)))
+(rule "min via" (condition "A.Type == 'via'") (constraint hole_size (min 0.2mm)) (constraint via_diameter (min 0.4mm)))
+(rule "annular" (constraint annular_width (min 0.1mm)))

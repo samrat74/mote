@@ -1,4 +1,26 @@
-# Backup boards rev 4f and rev 4g (PC, 17 Dec 2026): done, NOT ordered
+# Rev 4h and rev 4i (PC, 22 Dec 2026): done, NOT ordered. Use these, not rev 4f and 4g
+Rev 4h = rev 4f, rev 4i = rev 4g, each with the power parts close to their chips and a wide battery minus track. Same parts, same footprints, same netlist, same USB pair. 50 parts moved, U10 turned by 180 degrees; all other chips, connectors and keys stayed.
+Both boards: G1, G2 (0 unconnected), G4-G9, G12, G13 PASS. G3 = FAIL only on J3 pads 1-6 (0.20 mm, as on rev 4f/4g). kicad-cli gives the same result. G11: fp_table.py PASS for J1 (both types), J3, J5, SW2-SW4, U9, and the pads on both boards are the same as on rev 4f/4g. `fit3d.py` PASS for SLA and A1 on both boards. G10 = order day.
+
+| # | Decision | Why |
+|---|---|---|
+| D50 | New `scripts/decouple.py`: moves coils and capacitors to their chip pin (simulated annealing, 28 pairs with a limit) and takes out the tracks in the way. New gate **G13** checks the 28 distances. | No gate checked this. Before: rev 4f 4 of 28, now 28 of 28. The limits (3 mm for converters and charger, 4-8 mm for the rest) are my choice: TI only says "as close as possible". |
+| D51 | G5 also checks the battery minus path J2.3 to R8.1: >= 0.4 mm outside, 0.8 mm inside, all the way. The gauge U4 has a sense track of its own to R8. SPK_P_OUT and SPK_M_OUT count as power nets (>= 0.3 mm). | All battery current goes through this track. It was 0.10-0.15 mm wide on every older board. Before: rev 4f FAIL. Now PASS. |
+| D52 | U10 turned by 180 degrees. | Its switch pin now looks at coil L2 (direct track, no via) and the feedback pin looks away from it. **Check the U10 rotation in the JLCPCB viewer: pin 1 is now top left** (`pin1_check.csv`). |
+| D53 | pfroute.py: `PAIRS=1` routes converter pins first and gives each capacitor its own GND via. Power tracks are as wide as there is room for. Bug fixed: a track that only runs over a pad did not count as joined, so the router said "no path" (BAT_N at U4). | Rev 4h/4i commands: decouple.py (seed 90), then `PAIRS=1 WIDE=VBUS,SYS,VBAT` pfroute.py 840 s, then prune.py. Router results depend on time and load: the same seed can give another board. |
+| D54 | Reverse battery: **no protection on the board** (netlist: J2.1 goes straight to U3.2, U4.6, U4.10). No part added. | Samrat decides: `06-check/ORDER-PACK.md` section 2 item 12. |
+
+| Chip | Part | Rev 4f/4g (mm, pad to pad) | Rev 4h/4i |
+|---|---|---|---|
+| U5 (+3V3 buck) | L1 coil / C11 output | 15.2 / 20.2 | 2.0 / 2.1 |
+| U3 (charger) | C5 VBUS / C6 SYS / C7 VBAT | 17.4 / 13.0 / 10.6 | 1.1 / 1.6 / 1.7 |
+| U10 (+13V boost) | L2 coil / C28 input / C27 output | 4.2 / 21.3 / 19.9 | 2.9 / 2.3 / 2.4 |
+| U6 codec | C16 / C17 speaker supply | 15.7 / 17.0 | 2.6 / 3.2 |
+| U1 ESP32 module | C2 / C3 | 18.9 / 29.6 | 4.9 / 3.5 |
+
+Warnings that stay (DRC shows 0 unconnected): via_dangling 3 on rev 4h (CC1, WHEEL_0, WHEEL_2) and 2 on rev 4i (SD_CLK, WHEEL_0), track_dangling 1 of 2 on rev 4h (VBAT, In2, at 116.45, 125.30): needed, a connection opens without them. The other track_dangling items are VBAT pieces of 0.05 mm at 114.97, 128.83 (safe). lib_footprint_issues 2, as on rev 4f/4g.
+
+# Boards rev 4f and rev 4g (PC, 17 Dec 2026): done, NOT ordered, replaced by rev 4h and 4i
 Both boards: G1, G2 (0 unconnected), G4-G9, G12 PASS. G3 = FAIL only on J3 pads 1-6, copper 0.20 mm from the cut-out (our rule 0.30, JLCPCB limit 0.20). 3D fit (`06-check/scripts/fit3d.py`) PASS for SLA and A1. G10 = order day. **Rev 4d and 4e have no plated slots in J3 (jack stands about 0.5 mm high): do not order them.**
 
 | # | Decision | Why |
@@ -13,7 +35,7 @@ Both boards: G1, G2 (0 unconnected), G4-G9, G12 PASS. G3 = FAIL only on J3 pads 
 
 Warnings that stay on both boards (safe): via_dangling 1 (SD_D0 at 116.55, 164.25: the via is not used on one side), track_dangling 2 (VBAT on In2 at 114.98, 128.83 and, on rev 4f, 119.69, 132.95: ends that lie in or next to wider VBAT copper; DRC shows 0 unconnected), lib_footprint_issues 2 (J1, J3: the `Mote` library is not in the KiCad table on this PC).
 
-**Open, found 22 Dec, no gate checks this: some power parts are far from their chip.** TI asks for these parts to be close to the chip.
+**Found 22 Dec, fixed on rev 4h/4i (D50): some power parts are far from their chip.** TI asks for these parts to be close to the chip.
 
 | Chip | Part | Distance (pad to pad, mm) |
 |---|---|---|

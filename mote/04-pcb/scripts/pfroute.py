@@ -3,15 +3,15 @@
 An open net may cross movable tracks at a price; what it crosses is ripped and queued again, and the price there rises.
 GND, power, USB, pads, edges and keep-outs never move (+13V_OLED may). Exact clearances on a 0.05 mm grid.
 Run with numba on sys.path (tmp_test/kipylib): pfroute.py in.kicad_pcb out.kicad_pcb [seconds] [seed]
-Env RIP=ALL or RIP=NET1,NET2 routes those nets afresh. WIDE=NET1,NET2 makes their In2 tracks 0.8 mm wide first. With no signal open it adds vias for loose GND areas. Check the result with drc.py."""
+Env RIP=ALL or RIP=NET1,NET2 routes those nets afresh. WIDE=NET1,NET2 makes their In2 tracks 0.8 mm wide first. PAIRS=1 joins the parts of decouple.py to their chip pins first. With no signal open it adds vias for loose GND areas. Check the result with drc.py."""
 import sys, os, math, random, time, numpy as np, pcbnew, numba as nb
 from matplotlib.path import Path
 from gndislands import loose
 G = 0.05; NX, NY = int(46.7 / G) + 1, int(72.1 / G) + 1; OX = OY = 100.0; EPS = 0.003
 VR, VDR = 0.2, 0.1                      # via 0.4 / 0.2 mm = the .kicad_dru minimum
 LAY = [pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]; LI = {l: i for i, l in enumerate(LAY)}; IN1 = 3   # the few In1 tracks: fixed, they only block vias
-POWER = {"VBUS", "SYS", "VBAT", "+3V3", "GND", "SPK_P", "SPK_M", "+13V_OLED", "BOOST_SW", "BUCK_SW", "AVDD_3V3", "+1V8_CODEC"}
-FIXED = POWER - {"+13V_OLED"}
+POWER = {"VBUS", "SYS", "VBAT", "+3V3", "GND", "SPK_P", "SPK_M", "+13V_OLED", "BOOST_SW", "BUCK_SW", "AVDD_3V3", "+1V8_CODEC", "SPK_P_OUT", "SPK_M_OUT"}
+FIXED = POWER - {"+13V_OLED", "SPK_P_OUT", "SPK_M_OUT"} | {"BAT_N"}
 mm = pcbnew.ToMM
 def clr(net): return 0.15 if net.startswith("USB_") and net != "USB_SHIELD" else 0.11 if net in POWER else 0.1
 def fixed(net): return net in FIXED or (net.startswith("USB_") and net != "USB_SHIELD") or not net
@@ -119,7 +119,7 @@ def simplify(bad, run):
 IN, OUT = sys.argv[1:3]; TMAX = float(sys.argv[3]) if len(sys.argv) > 3 else 600; SEED = int(sys.argv[4]) if len(sys.argv) > 4 else 0
 rng = random.Random(SEED); b = pcbnew.LoadBoard(IN); T0 = time.time()
 def poly(ps): return [np.array([(mm(o.CPoint(i).x) - OX, mm(o.CPoint(i).y) - OY) for i in range(o.PointCount())]) for o in (ps.Outline(k) for k in range(ps.OutlineCount()))]
-# pads: (net, layer, polygon, centre, hole radius or 0, blocks other nets)
+# pads: (net, layer, polygon, centre, hole radius or 0, blocks other nets, part.pad)
 PADS = []
 for fp in b.GetFootprints():
     for p in fp.Pads():
@@ -127,11 +127,11 @@ for fp in b.GetFootprints():
         for L in range(3):
             if p.IsOnLayer(LAY[L]) or hr:
                 ps = pcbnew.SHAPE_POLY_SET(); p.TransformShapeToPolygon(ps, LAY[L], 0, pcbnew.FromMM(0.002), pcbnew.ERROR_OUTSIDE)
-                for P in poly(ps): PADS.append((p.GetNetname(), L, P, c, hr, True))
+                for P in poly(ps): PADS.append((p.GetNetname(), L, P, c, hr, True, f"{fp.GetReference()}.{p.GetNumber()}"))
 for z in b.Zones():
     if z.GetNetname().startswith("WHEEL"):
         for l in z.GetLayerSet().Seq():
-            for P in poly(z.GetFilledPolysList(l)): PADS.append((z.GetNetname(), LI[l], P, None, 0, False))
+            for P in poly(z.GetFilledPolysList(l)): PADS.append((z.GetNetname(), LI[l], P, None, 0, False, None))
 class It:                                    # one track (L 0-2) or via (L -1)
     __slots__ = ("net", "L", "x0", "y0", "x1", "y1", "r", "src", "mov")
     def __init__(s, net, L, x0, y0, x1, y1, r, src=None, mov=True): s.net, s.L, s.x0, s.y0, s.x1, s.y1, s.r, s.src, s.mov = net, L, x0, y0, x1, y1, r, src, mov
@@ -187,16 +187,19 @@ def mk(hw, c):
         for t in v: k.item(t, 1)
     return k
 WIDE = [n for n in os.environ.get("WIDE", "").split(",") if n]; HI = (0.2, 0.4, 0.2)     # 0.4 mm outside, 0.8 mm on In2
-CL = {"sig": mk((0.05,) * 3, 0.1), "pw": mk((0.15,) * 3, 0.11), **({"hi": mk(HI, 0.11)} if WIDE else {})}
+CL = {"sig": mk((0.05,) * 3, 0.1), "pw": mk((0.15,) * 3, 0.11), **({"hi": mk(HI, 0.11)} if WIDE else {}), **({"neck": mk((0.1,) * 3, 0.11)} if os.environ.get("PAIRS") else {})}
 def allcl(t, d):
     for k in CL.values(): k.item(t, d)
 def touch(a, c):
     if a.L >= 0 and c.L >= 0 and a.L != c.L: return False
     f = lambda p, t: sd(*p, t.x0, t.y0, t.x1, t.y1) <= a.r + c.r - 0.02     # overlap, as KiCad counts it
     return f((a.x0, a.y0), c) or f((a.x1, a.y1), c) or f((c.x0, c.y0), a) or f((c.x1, c.y1), a)
+def crosses(t, P):                          # a track that only runs over a pad joins it too, as in KiCad
+    if t.L < 0 or max(t.x0, t.x1) < P[:, 0].min() or min(t.x0, t.x1) > P[:, 0].max() or max(t.y0, t.y1) < P[:, 1].min() or min(t.y0, t.y1) > P[:, 1].max(): return False
+    n = int(math.hypot(t.x1 - t.x0, t.y1 - t.y0) / G) + 1; return any(pdist(t.x0 + (t.x1 - t.x0) * k / n, t.y0 + (t.y1 - t.y0) * k / n, P) <= t.r - 0.01 for k in range(1, n))
 def tpad(t, p):
     if t.L >= 0 and t.L != p[1]: return False
-    return pdist(t.x0, t.y0, p[2]) <= t.r - 0.01 or pdist(t.x1, t.y1, p[2]) <= t.r - 0.01 or (p[3] is not None and sd(*p[3], t.x0, t.y0, t.x1, t.y1) <= t.r)
+    return pdist(t.x0, t.y0, p[2]) <= t.r - 0.01 or pdist(t.x1, t.y1, p[2]) <= t.r - 0.01 or (p[3] is not None and sd(*p[3], t.x0, t.y0, t.x1, t.y1) <= t.r) or crosses(t, p[2])
 def islands(net):
     """groups of pad / track indexes that touch; pads first"""
     P, T = BYNET.get(net, []), NET.get(net, []); n = len(P); par = list(range(n + len(T)))
@@ -221,8 +224,8 @@ def prune(net):
     P = BYNET.get(net, []); n = len(P); T = NET[net]
     dead = {i - n for g in islands(net) if not any(i < n for i in g) for i in g}
     for k in dead:
-        if T[k].mov: allcl(T[k], -1)
-    T[:] = [t for k, t in enumerate(T) if k not in dead or not t.mov]; base = npad(net); go = True
+        if T[k].mov or net != "GND": allcl(T[k], -1)
+    T[:] = [t for k, t in enumerate(T) if k not in dead or (not t.mov and net == "GND")]; base = npad(net); go = True
     while go:
         go = False
         for t in list(T):
@@ -283,11 +286,11 @@ def widen(nets):
         for p in BYNET[net]: K.pad(p, 1)
         for t in T: K.item(t, 1)
     return hit
-def route(net):
-    """join the islands of net; returns nets that lost copper"""
-    K = CL["hi" if net in WIDE else "pw" if net in POWER else "sig"]; hit = set(); T = NET.setdefault(net, []); P = BYNET[net]; n = len(P)
+def route(net, pair=None, cl=None):
+    """join the islands of net, or only the two ends of pair (part.pad, part.pad or via) with a track of its own; returns nets that lost copper"""
+    K = CL[cl or ("hi" if net in WIDE else "pw" if net in POWER else "sig")]; hit = set(); T = NET.setdefault(net, []); P = BYNET[net]; n = len(P)
     while True:
-        gr = [q for q in islands(net) if any(i < n for i in q)]
+        gr = [[i for i in range(n) if P[i][6] == k] if isinstance(k, str) else [n + T.index(k)] for k in pair] if pair else [q for q in islands(net) if any(i < n for i in q)]
         if len(gr) < 2: return hit, True
         gr.sort(key=lambda q: (any(i < n and not P[i][5] for i in q), len(q), rng.random())); A = cells(net, gr[0]); B = cells(net, [i for q in gr[1:] for i in q])
         for p in P: K.pad(p, -1)
@@ -320,30 +323,70 @@ def route(net):
         for t in new:
             T.append(t)
             for k in CL.values(): k.item(t, 1)
+        if pair:
+            for t in new: allcl(t, -1); t.mov = False; allcl(t, 1)
+            return hit, True
         prune(net)
+def pairs(lo, hi, what="pg"):
+    """decouple.py parts with a limit of lo to hi mm: a direct track from each one to its chip pin (p), and a GND via with a short track to its GND pad (g); returns nets with work to do"""
+    from decouple import PAIRS, TRUNK
+    where = {p[6]: p for p in PADS if p[6]}; hit = set()
+    for a, c, _, lim in [(*t, 0) for t in TRUNK if lo == 1] + PAIRS:
+        net = where[a][0]
+        if (a, c, _) not in TRUNK and (not lo <= lim <= hi or (a, c) in [t[:2] for t in TRUNK]): continue
+        assert net == where[c][0], (a, c)
+        for cl in () if what == "g" else [_] if (a, c, _) in TRUNK else (["hi"] if net in WIDE else []) + (["pw", "neck"] if net in POWER else ["sig"]):
+            h, ok = route(net, (a, c), cl); hit |= h
+            if ok: break
+        g = next((p for k, p in where.items() if k.split(".")[0] == a.split(".")[0] and p[0] == "GND"), None)
+        if (a, c, _) in TRUNK: g = where["R8.2"] if _ == "hi" else None
+        if what != "g": print("pair", a, c, net, cl if ok else "NO PATH", flush=True)
+        if what == "p": continue
+        for k in range(3 if g and g[6] == "R8.2" else 1 if g else 0):
+            x, y = g[3]; h = next((h for r in (1, 1.6) if (h := stitch(np.array([(x - r, y - r), (x + r, y - r), (x + r, y + r), (x - r, y + r)]))) is not None), None); hit |= h or set(); via = NET["GND"][-1]; ok = False
+            for cl in ("pw", "neck") if h is not None else ():
+                h, ok = route("GND", (g[6], via), cl); hit |= h
+                if ok: break
+            if not ok: print("GND of", g[6], "NO PATH", flush=True)
+    return hit
 def save(net_):
-    """write the board: old items that are gone out, new items in (0.15 mm wide where there is room)"""
-    k = Cls((0.075,) * 3, 0.1)
-    for p in PADS: k.pad(p, 1)
-    for v in net_.values():
-        for t in v: k.item(t, 1)
-    c = pcbnew.LoadBoard(IN); keep = {t.src.m_Uuid.AsString() for v in net_.values() for t in v if t.src}; gone = {t.src.m_Uuid.AsString() for t in ORIG} - keep
+    """write the board: old items that are gone out, new items in; tracks are as wide as their net wants where there is room (signals: only new tracks, 0.15 mm)"""
+    want = lambda net: HI if net in WIDE or net == "BAT_N" else (0.15,) * 3 if net in POWER else (0.075,) * 3
+    c_ = lambda net: 0.11 if net in POWER else 0.1; ks = {h: Cls(*h) for h in {(want(n), c_(n)) for n in net_}}
+    for k in ks.values():
+        for p in PADS: k.pad(p, 1)
+        for v in net_.values():
+            for t in v: k.item(t, 1)
+    end = {}
+    for net, U in net_.items():
+        thin = [t for t in U if t.L >= 0 and t.L < 3 and t.r < want(net)[t.L] - 0.001 and (not t.src or want(net)[0] > 0.1)]
+        end[net] = U
+        if not thin: continue
+        h = want(net); K = ks[h, c_(net)]
+        for k in ks.values():
+            for p in BYNET[net]: k.pad(p, -1)
+            for t in U: k.item(t, -1)
+        out = []
+        for t in thin:
+            m = max(2, round(max(abs(t.x1 - t.x0), abs(t.y1 - t.y0)) / G) + 1); X, Y = np.linspace(t.x0, t.x1, m), np.linspace(t.y0, t.y1, m); I, J = np.rint(X / G).astype(int), np.rint(Y / G).astype(int)
+            free = (K.HT[t.L, I, J] + K.ST[t.L, I, J] == 0) & (np.abs(X / G - I) < 0.1) & (np.abs(Y / G - J) < 0.1); cut = [0, *(np.flatnonzero(np.diff(free)) + 1).tolist(), m]
+            run = [(q, r - 1) for q, r in zip(cut, cut[1:]) if free[q] and (free.all() or h[0] > 0.1 and r - q > 2)]; at = 0      # power tracks: only the part next to a pad stays thin
+            for q, r in run + [(m - 1, m - 1)]:
+                for u, v, w in ((at, q, t.r), (q, r, h[t.L])) if run else ():
+                    if v > u: out.append(It(net, t.L, *(float(z) for z in (X[u], Y[u], X[v], Y[v])), w))
+                at = r
+            if not run: out.append(t)
+        end[net] = U = [t for t in U if t not in thin] + out
+        for k in ks.values():
+            for p in BYNET[net]: k.pad(p, 1)
+            for t in U: k.item(t, 1)
+    c = pcbnew.LoadBoard(IN); keep = {t.src.m_Uuid.AsString() for v in end.values() for t in v if t.src}; gone = {t.src.m_Uuid.AsString() for t in ORIG} - keep
     for t in list(c.GetTracks()):
         if t.m_Uuid.AsString() in gone: c.Delete(t)
     V = lambda x, y: pcbnew.VECTOR2I(pcbnew.FromMM(round(OX + x, 4)), pcbnew.FromMM(round(OY + y, 4)))
-    for net, U in net_.items():
-        fresh = [t for t in U if not t.src]
-        if not fresh: continue
-        if net not in POWER:
-            for p in BYNET[net]: k.pad(p, -1)
-            for t in U: k.item(t, -1)
-            for t in fresh:
-                if t.L < 0: continue
-                m = max(2, int(math.hypot(t.x1 - t.x0, t.y1 - t.y0) / G) + 1); I = np.rint(np.linspace(t.x0, t.x1, m) / G).astype(int); J = np.rint(np.linspace(t.y0, t.y1, m) / G).astype(int)
-                if not (k.HT[t.L, I, J] + k.ST[t.L, I, J]).any(): t.r = 0.075
-            for p in BYNET[net]: k.pad(p, 1)
-            for t in U: k.item(t, 1)
-        for t in fresh:
+    for net, U in end.items():
+        for t in U:
+            if t.src: continue
             o = pcbnew.PCB_VIA(c) if t.L < 0 else pcbnew.PCB_TRACK(c)
             if t.L < 0: o.SetPosition(V(t.x0, t.y0)); o.SetDrill(pcbnew.FromMM(2 * VDR))
             else: o.SetStart(V(t.x0, t.y0)); o.SetEnd(V(t.x1, t.y1)); o.SetLayer(LAY[t.L])
@@ -375,12 +418,14 @@ def stitch(P):
     T.append(It("GND", -1, x, y, x, y, VR, None, False)); allcl(T[-1], 1); print(f"GND via {OX + x:.2f},{OY + y:.2f} ripped {sorted(hit)}", flush=True)
     return hit
 def snapshot(): return {n: [It(t.net, t.L, t.x0, t.y0, t.x1, t.y1, t.r, t.src, t.mov) for t in v] for n, v in NET.items()}
-def drain(todo, best):
+def drain(todo, best, tmax=1e9, strict=False):
     """route the queue until it is empty or time is up; returns (fewest open, copper at that point or None)"""
-    snap = None; stuck = set(); it = 0
-    while todo and time.time() - T0 < TMAX:
+    snap = None; stuck = set(); it = 0; t1 = time.time()
+    while todo and time.time() - T0 < TMAX and time.time() - t1 < tmax:
         net = todo.pop(0 if rng.random() < 0.7 else rng.randrange(len(todo))); hit, ok = route(net); it += 1
-        if not ok: stuck.add(net); print("no path:", net, flush=True)
+        if not ok and net in WIDE and "neck" in CL: h, ok = route(net, cl="neck"); hit |= h       # a pin too narrow for 0.4 mm; save() widens the rest
+        if not ok: stuck.add(net); print("no path:", net, [[BYNET[net][i][6] for i in g if i < len(BYNET[net])] for g in islands(net)], flush=True)
+        if not ok and strict: sys.exit("a fixed pair track shuts a chip pin in: try another seed")
         for o in hit:
             if o not in todo and npad(o) > 1: todo.append(o)
         left = len(todo) + len(stuck)
@@ -388,7 +433,10 @@ def drain(todo, best):
         if it % 50 == 0: print(f"it {it} {time.time() - T0:.0f} s: queue {len(todo)}", flush=True)
     return best, snap
 if __name__ == "__main__":
-    is_open = lambda: [n for n in BYNET if n and not fixed(n) and npad(n) > 1]
+    is_open = lambda: [n for n in BYNET if n and n != "GND" and not (n.startswith("USB_") and n != "USB_SHIELD") and npad(n) > 1]
+    if os.environ.get("PAIRS"):                 # converters first; then a rough route of all nets, so that the other parts leave the chip pins free
+        for n in list(NET): prune(n)            # old copper that leads to no pad any more
+        pairs(1, 3, "p"); drain(is_open(), 0, 45, True); pairs(1, 3, "g"); pairs(4, 99)
     todo = is_open(); rip = os.environ.get("RIP", ""); print("open at start:", todo, f"{time.time() - T0:.0f} s; pen {PEN} via {VIAC}", flush=True); n0 = len(todo)
     if rip:
         for n, v in NET.items():

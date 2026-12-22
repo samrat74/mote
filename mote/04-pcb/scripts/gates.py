@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """P4 gates from tool output. Run: gates.py board.kicad_pcb mote.net outdir
 G1 netlist compare, G2/G3 DRC (unconnected, errors), G4 DRC repeat, G5 power widths, G6 plane census,
-G7 USB pair lengths, G8 ANT_KEEPOUT items (DRC), G12 BOM + CPL (JLCPCB format)."""
+G7 USB pair lengths, G8 ANT_KEEPOUT items (DRC), G12 BOM + CPL (JLCPCB format), G13 coil and capacitor distance to the chip pin."""
 import sys, os, re, math, csv, collections, sexpdata, pcbnew
 from shapely.geometry import LineString; from shapely.ops import unary_union
 import wx; wx.DisableAsserts()  # KiCad 9: a wxDateTime assert dialog in WriteDRCReport blocks unattended runs
@@ -50,7 +50,7 @@ rep.append(("G2 unconnected", not unc, f"{len(unc)} unconnected", []))
 rep.append(("G3 DRC errors", not err, f"errors {dict(err)}; warnings {dict(war)}", []))
 rep.append(("G4 DRC repeat", sorted(it1) == sorted(it2), f"{len(it1)} vs {len(it2)} items", []))
 # G5 power widths
-POWER = {"VBUS", "SYS", "VBAT", "+3V3", "GND", "SPK_P", "SPK_M", "+13V_OLED", "BOOST_SW", "BUCK_SW", "AVDD_3V3", "+1V8_CODEC"}
+POWER = {"VBUS", "SYS", "VBAT", "+3V3", "GND", "SPK_P", "SPK_M", "+13V_OLED", "BOOST_SW", "BUCK_SW", "AVDD_3V3", "+1V8_CODEC", "SPK_P_OUT", "SPK_M_OUT"}
 thin4 = collections.Counter(); thin = collections.Counter(); neck = collections.Counter(); length = collections.defaultdict(float)
 for t in b.GetTracks():
     if t.Type() != pcbnew.PCB_TRACE_T: continue
@@ -69,7 +69,13 @@ for (n, l), v in inner.items():
     runs = unary_union([s.buffer(0.01) for s in v])
     bad = [round(r, 2) for r in (sum(s.length for s in v if s.intersects(g)) for g in getattr(runs, "geoms", [runs])) if r > 1.0]
     if bad: thin8[f"{n} {b.GetLayerName(l)}"] = bad
-rep.append(("G5 power widths", not thin and not thin4 and not thin8, f"inner-layer SYS/VBAT/VBUS runs < 0.8 mm wide and > 1 mm long (length, mm): {thin8}; SYS/VBAT/VBUS segments < 0.4 mm and > 1 mm: {dict(thin4)} (plan: >= 0.4 or pour); other power segments < 0.3 mm and > 1 mm long: {dict(thin)}; short neck-downs at pads (<= 1 mm): {dict(neck)} (0.3 mm outer 1 oz ~1.0 A, inner 0.5 oz ~0.5 A at 10 C rise, IPC-2152 est; SYS/VBAT max ~1 A)", []))
+# battery current J2.3 -> R8.1: joined by BAT_N copper >= 0.4 mm (inner 0.8), thinner BAT_N tracks are gauge sense lines
+pad = {f"{p.GetParentFootprint().GetReference()}.{p.GetNumber()}": p for p in b.GetPads() if p.GetNetname() == "BAT_N"}
+wide = [t for t in b.GetTracks() if t.GetNetname() == "BAT_N" and (t.Type() == pcbnew.PCB_VIA_T or pcbnew.ToMM(t.GetWidth()) >= (0.399 if t.GetLayer() in (pcbnew.F_Cu, pcbnew.B_Cu) else 0.799))]
+got = [pad["J2.3"]]
+for i in got: got += [t for t in wide + [pad["R8.1"]] if t not in got and any(i.IsOnLayer(l) and t.IsOnLayer(l) and i.GetEffectiveShape(l).Collide(t.GetEffectiveShape(l), 0) for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu))]
+batn = pad["R8.1"] in got
+rep.append(("G5 power widths", not thin and not thin4 and not thin8 and batn, f"battery minus J2 to R8 wide enough: {batn}; inner-layer SYS/VBAT/VBUS runs < 0.8 mm wide and > 1 mm long (length, mm): {thin8}; SYS/VBAT/VBUS segments < 0.4 mm and > 1 mm: {dict(thin4)} (plan: >= 0.4 or pour); other power segments < 0.3 mm and > 1 mm long: {dict(thin)}; short neck-downs at pads (<= 1 mm): {dict(neck)} (0.3 mm outer 1 oz ~1.0 A, inner 0.5 oz ~0.5 A at 10 C rise, IPC-2152 est; SYS/VBAT max ~1 A)", []))
 # G6 planes
 frag = {}
 for z in b.Zones():
@@ -119,6 +125,10 @@ with open(os.path.join(OD, "mote_cpl_jlcpcb.csv"), "w", newline="") as f:
         p = m.GetPosition()
         w.writerow([m.GetReference(), f"{pcbnew.ToMM(p.x) - 100:.3f}mm", f"{172 - pcbnew.ToMM(p.y):.3f}mm", "Bottom" if m.IsFlipped() else "Top", f"{m.GetOrientationDegrees() % 360:.0f}"])
 rep.append(("G12 BOM/CPL", not nolcsc, f"{len(groups)} BOM lines; parts with no LCSC number (consign or add): {nolcsc}. CPL rotations are KiCad values: JLCPCB rotation offsets must be checked in their viewer (est)", []))
+# G13 coils and capacitors next to their chip pin (list and limits in decouple.py)
+import decouple
+far = [f"{p} to {c}: {d:.1f} mm (limit {lim})" for p, c, d, lim in decouple.table(b) if d > lim]
+rep.append(("G13 parts near their chip", not far, f"{len(decouple.table(b)) - len(far)} of {len(decouple.table(b))} coils and capacitors within their limit", far))
 with open(os.path.join(OD, "gates.md"), "w") as f:
     f.write("# P4 gates (tool output)\n\n| Gate | Pass | Result |\n|---|---|---|\n")
     for g, ok, s, det in rep: f.write(f"| {g} | {'PASS' if ok else 'FAIL'} | {s} |\n")
