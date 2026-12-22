@@ -155,10 +155,11 @@ def llga5():
     b = ""
     for num, x, y in U9_PADS:
         b += (f'  (pad "{num}" smd rect (at {x:.4f} {y:.4f}) (size 0.45 0.75) '
-              f'(layers "F.Cu" "F.Mask") (solder_mask_margin 0.05))\n')
-    b += ('  (pad "5" smd custom (at 0.68 -0.81) (size 0.4 0.4) (layers "F.Cu" "F.Mask")\n'
+              f'(layers "F.Cu" "F.Mask"))\n')   # mask opening = pad: with 0.05 more, tracks were 0.055 from it (JLCPCB: 0.09)
+    # ring R0.61 to R1.04 (Fig. 13: R0.58): JLCPCB wants 0.20 from the hole (R0.4) to copper; the stencil starts at R0.6
+    b += ('  (pad "5" smd custom (at 0.68 -0.825) (size 0.4 0.4) (layers "F.Cu" "F.Mask")\n'
           '    (options (clearance outline) (anchor circle))\n'
-          '    (primitives (gr_circle (center 0 0.81) (end 0.81 0.81) (width 0.46) (fill none))))\n')
+          '    (primitives (gr_circle (center 0 0.825) (end 0.825 0.825) (width 0.43) (fill none))))\n')
     b += '  (pad "" np_thru_hole circle (at 0.68 0) (size 0.8 0.8) (drill 0.8) (layers "*.Cu" "*.Mask"))\n'
     for _num, x, y in U9_PADS:
         b += _pad("", x, y, 0.4, 0.65, '"F.Paste"')
@@ -175,7 +176,7 @@ def llga5():
     s += _rect("F.Fab", -2, -1.5, 2, 1.5)
     s += _rect("F.CrtYd", -2.25, -1.75, 2.25, 1.75)
     s += ('  (fp_circle (center -2.1 -1.1) (end -2.0 -1.1) '
-          '(stroke (width 0.1) (type solid)) (fill solid) (layer "F.SilkS"))\n')
+          '(stroke (width 0.15) (type solid)) (fill solid) (layer "F.SilkS"))\n')
     return s + b + ")\n"
 
 

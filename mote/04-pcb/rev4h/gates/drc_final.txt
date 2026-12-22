@@ -1,7 +1,7 @@
 ** Drc report for 04-pcb/rev4h/mote.kicad_pcb **
 ** Created on 2026-12-22 T **
 
-** Found 13 DRC violations **
+** Found 14 DRC violations **
 [via_dangling]: Via is not connected or connected on only one layer
     Local override; warning
     @(118.2000 mm, 114.4000 mm): Via [CC1] on F.Cu - B.Cu
@@ -41,6 +41,9 @@
     Rule: board setup constraints edge; error
     @(134.0000 mm, 132.3500 mm): Segment on Edge.Cuts
     @(138.2300 mm, 133.0000 mm): PTH pad 6 [CODEC_GPIO1] of J3
+[lib_footprint_issues]: The current configuration does not include the footprint library 'Mote'.
+    Local override; warning
+    @(104.6000 mm, 164.4000 mm): Footprint U9
 [lib_footprint_issues]: The current configuration does not include the footprint library 'Mote'.
     Local override; warning
     @(139.8000 mm, 128.2000 mm): Footprint J3

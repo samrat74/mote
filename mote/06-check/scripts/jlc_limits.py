@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check a board against the limits that JLCPCB publishes (multilayer, 1 oz), before the upload.
 Run (kicad-cli on PATH): jlc_limits.py board.kicad_pcb   Uses a copy, so the stricter project rules do not change.
-Each rule also runs with a limit that the board must break, to show that the rule works. Not a replacement for their own DFM check.
+Each rule also runs with a limit that the board must break, to show that the rule works. Solder mask, silkscreen and holes inside a pad: mask_silk.py. Not a replacement for their own DFM check.
 Limits: jlcpcb.com/capabilities/pcb-capabilities, read 22 Dec 2026."""
 import json, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor

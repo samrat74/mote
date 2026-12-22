@@ -21,7 +21,7 @@ Free and worth doing before 16 Jan: upload the rev 4h and rev 4i Gerber zips to 
 | Area | State (from tool output; PCB, BOM, Footprints, Case: 17 Dec 2026, rest: 11 Dec 2026) |
 |---|---|
 | Schematic / netlist | 132 parts, 92 nets, 0 SKiDL errors. Firmware pins agree 28 of 28. |
-| PCB | Rev 4h and 4i (22 Dec): G1, G2 (0 open), G4-G9, G12, G13 PASS. G3 FAIL on 6 J3 pads only (0.21 to 0.25 mm to the cut-out; our own rule is 0.30, the JLCPCB limit is 0.20). All limits that JLCPCB publishes: PASS (`06-check/scripts/jlc_limits.py`). G10 open (order day). |
+| PCB | Rev 4h and 4i (22 Dec): G1, G2 (0 open), G4-G9, G12, G13 PASS. G3 FAIL on 6 J3 pads only (0.21 to 0.25 mm to the cut-out; our own rule is 0.30, the JLCPCB limit is 0.20). All limits that JLCPCB publishes: PASS (`06-check/scripts/jlc_limits.py`); solder mask and silkscreen PASS (`mask_silk.py`), 6 side-key holes stay as in the vendor drawing (section 4, PCB remark). Free JLCPCB check of 22 Dec: 1 fault (mask at U9), corrected; upload the v3 files again. G10 open (order day). |
 | BOM | Every JLCPCB-placed part has an LCSC number or a consign mark (P6 G12 PASS). CPL rotations follow the JLCPCB rule, but are NOT checked in their viewer. |
 | Footprints | J1 (4g: USB4730), J3, J5, SW2-SW4, U9 PASS against the vendor drawings (fp_table.py). |
 | Firmware | Builds in the cloud (A3). Host tests 12 of 12 PASS (re-run here). Not run on hardware. |
@@ -54,6 +54,8 @@ Samrat approves by writing "approve order" in the project chat after the 16 Jan 
 | CPL (pick and place) | `04-pcb/rev4h/order/jlcpcb_cpl.csv` | same script; check with `pin1_check.csv` (do not upload that one) |
 | Board STEP (for the case check) | `04-pcb/rev4h/order/mote_pcb.step` | board only, no part models |
 
+The same three files with a clear name are in the project Library: `mote_rev4h_v3_gerbers.zip`, `mote_rev4h_v3_bom.csv`, `mote_rev4h_v3_cpl.csv` (backup board: `mote_rev4i_v3_...`). **v3 = after the correction of 22 Dec (evening).** In the Library, do not use a zip with an older name (`mote_gerbers_jlcpcb.zip`, `mote_gerbers_jlcpcb-20261222T161535-33e9.zip`, `rev4i_backup_gerbers.zip`).
+
 For rev 4i take the same files from `04-pcb/rev4i/order/`. Never mix files of two boards. Do not use `04-pcb/out/`, `06-check/order/` (rev 4d) or `04-pcb/rev4e/order/`.
 
 ## 4. JLCPCB order settings (est; confirm on the order page)
@@ -64,6 +66,8 @@ PCB:
 - Via covering: **epoxy filled and capped is REQUIRED** (60 vias on rev 4h and 67 on rev 4i have their hole in or against a solder pad; open vias there pull solder away from the joint). If the page does not offer it, stop and ask. Min via 0.2 mm drill / 0.4 mm pad: choose this via size on the page, JLCPCB asks extra for a pad below 0.45 mm. Min track 0.1 mm.
 - Outline tolerance: choose +/-0.1 mm (Precision) if the page offers it. The jack body is 8.00 +/-0.15 mm and its cut-out is 8.30 mm; the normal tolerance is +/-0.2 mm. JLCPCB does this only on a board or panel of 50 x 50 mm or more with 3 tooling holes, so ask for it with the assembly panel.
 - Mask any colour, silk white. Board has an FPC slot and two connector notches (rev 4i: one): confirm in the Gerber viewer.
+- **Confirm production file: Yes.** Then look at the 10 holes without metal in the production file: 6 at the side keys SW2-SW4, 1 under the microphone U9, 3 at J6. JLCPCB's tool showed them as metal-lined on 22 Dec.
+- **PCB remark** (copy this text): "All 10 holes in mote-NPTH.drl are NON-PLATED. Six of them (0.60 mm, at SW2, SW3, SW4) are inside solder pads. This is intended. Please keep them non-plated. You may remove up to 0.25 mm of copper around these six holes. Do not change other copper."
 - "Remove order number": choose a place on the back, or pay for removal.
 
 PCBA:
