@@ -1,7 +1,7 @@
 Designator,Part,Side,CPL rotation,Offset known,"Pin 1 is at (seen from that side, board top edge up)"
 J1,UJ20-C-H-G-MSMT-1A-P16-TR-67,Bottom,270,no,"top right (+2.7, +3.2 mm from the middle)"
 J2,"Cell 603450 1200mAh, JST SH 3p",Bottom,0,no,"top left (-1.0, +1.9 mm from the middle)"
-J3,SJ-3552B-MSMT-TR-67,Bottom,0,no,"top left (-3.9, +4.7 mm from the middle)"
+J3,SJ-3552B-MSMT-TR-67,Bottom,0,no,"top left (-3.9, +4.8 mm from the middle)"
 J4,FH12-30S-0.5SH(55),Bottom,180,no,"bottom right (+7.2, -1.6 mm from the middle)"
 J5,DM3CS-SF,Bottom,180,no,"bottom right (+3.1, -6.4 mm from the middle)"
 SW2,Panasonic EVP-AKE31A,Bottom,180,no,"bottom (-0.0, -1.4 mm from the middle)"

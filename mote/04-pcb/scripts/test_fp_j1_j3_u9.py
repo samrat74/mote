@@ -45,14 +45,21 @@ def main():
         ck(sum(1 for p in u9 if p["cls"] == "paste") == 10, "U9: expected 10 F.Paste-only pads")
         ck(sorted(p["num"] for p in j3) == [str(i) for i in range(1, 7)], "J3: pad numbers != 1..6")
 
-        # rev 4f lands: all copper >= 0.30 (J1) / 0.20 mm (J3) from the cut-out and the PCB edge, same pad numbers
+        # rev 4f lands: all copper >= 0.30 (J1) / 0.21 mm (J3) from the cut-out and the PCB edge, same pad numbers
         for name, sfx, gap, full, cut, edge in ((NAMES[0], "_E30", 0.3, j1, lambda p: max(abs(p["x"]) - p["w"] / 2 - 4.86, -2.325 - p["y"] - p["h"] / 2),
                                        lambda p: 3.525 - p["y"] - p["h"] / 2),
-                                      (NAMES[1], "_E20", 0.2, j3, lambda p: abs(p["y"]) - p["h"] / 2 - 4.15, lambda p: p["x"] - p["w"] / 2 + 6.8)):
+                                      (NAMES[1], "_E20", 0.21, j3, lambda p: abs(p["y"]) - p["h"] / 2 - 4.15, lambda p: p["x"] - p["w"] / 2 + 6.8)):
             t = [p for p in ft.read_pads(os.path.join(td, name + sfx + ".kicad_mod")) if p["cls"] != "paste"]
             ck(sorted(p["num"] for p in t) == sorted(p["num"] for p in full if p["cls"] != "paste"), f"{name}{sfx}: pad numbers differ")
             for p in t:
                 ck(min(cut(p), edge(p)) >= gap - 1e-4, f"{name}{sfx} pad {p['num']}: {cut(p):.3f}/{edge(p):.3f} mm to the edges")
+
+        # J3 slots: ring >= 0.15 mm on the cut-out side (JLCPCB), foot (p2: centre, thickness) >= 0.09 mm from both slot sides
+        for p in pcbnew.FootprintLoad(td, NAMES[1] + "_E20").Pads():
+            y, off = abs(pcbnew.ToMM(p.GetPosition().y)), abs(pcbnew.ToMM(p.GetOffset().y))
+            foot, t = (4.725, 0.15) if p.GetNumber() in "156" else (4.70, 0.20)
+            ck(pcbnew.ToMM(p.GetSize().y) / 2 - off - 0.25 >= 0.15 - 1e-4, f"J3 pad {p.GetNumber()}: ring too narrow")
+            ck(0.25 - t / 2 - abs(foot - y) >= 0.09 - 1e-4, f"J3 pad {p.GetNumber()}: foot too near the slot side")
 
         slots = 0
         for d, k in ft.match(u9, groups[NAMES[2]]):

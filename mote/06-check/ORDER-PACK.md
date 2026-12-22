@@ -21,7 +21,7 @@ Free and worth doing before 16 Jan: upload the rev 4h and rev 4i Gerber zips to 
 | Area | State (from tool output; PCB, BOM, Footprints, Case: 17 Dec 2026, rest: 11 Dec 2026) |
 |---|---|
 | Schematic / netlist | 132 parts, 92 nets, 0 SKiDL errors. Firmware pins agree 28 of 28. |
-| PCB | Rev 4h and 4i (22 Dec): G1, G2 (0 open), G4-G9, G12, G13 PASS. G3 FAIL on 6 J3 pads only (0.20 mm to the cut-out). G10 open (order day). |
+| PCB | Rev 4h and 4i (22 Dec): G1, G2 (0 open), G4-G9, G12, G13 PASS. G3 FAIL on 6 J3 pads only (0.21 to 0.25 mm to the cut-out; our own rule is 0.30, the JLCPCB limit is 0.20). All limits that JLCPCB publishes: PASS (`06-check/scripts/jlc_limits.py`). G10 open (order day). |
 | BOM | Every JLCPCB-placed part has an LCSC number or a consign mark (P6 G12 PASS). CPL rotations follow the JLCPCB rule, but are NOT checked in their viewer. |
 | Footprints | J1 (4g: USB4730), J3, J5, SW2-SW4, U9 PASS against the vendor drawings (fp_table.py). |
 | Firmware | Builds in the cloud (A3). Host tests 12 of 12 PASS (re-run here). Not run on hardware. |
@@ -30,7 +30,7 @@ Free and worth doing before 16 Jan: upload the rev 4h and rev 4i Gerber zips to 
 Samrat approves by writing "approve order" in the project chat after the 16 Jan checks in section 7.
 
 ## 2. What is not ready (each line must close before the order)
-1. ~~PCB routing (G2, G3)~~ Closed 17 Dec: 0 unconnected. **Check in the JLCPCB DFM:** 6 J3 pads at 0.20 mm from the cut-out; on rev 4h also the J1 notch (corners R0.5).
+1. ~~PCB routing (G2, G3)~~ Closed 17 Dec: 0 unconnected. **Check in the JLCPCB DFM:** 6 J3 pads at 0.21 to 0.25 mm from the cut-out (improved 22 Dec, more is not possible with this jack). Rev 4h and 4i have the same jack, so there is no backup if JLCPCB refuses it; on rev 4h also the J1 notch (corners R0.5).
 2. ~~G7 USB pair~~ Closed 17 Dec: mismatch 0.00 mm.
 3. ~~G9 fit in 3D~~ Closed 17 Dec: 0 collisions. Not in the check: tolerances, O-ring squeeze, flex bend, glue. The A1 print with the real parts stays the last proof.
 4. **G10 DFM**: needs the free JLCPCB DFM check after upload (can be done before 16 Jan, see section 0).
@@ -61,7 +61,8 @@ PCB:
 - Base material FR-4, **4 layers**, **1.0 mm** thick (the USB-C mid-mount needs 1.0 mm), size about 46.7 x 72.1 mm, quantity 5.
 - Outer copper 1 oz, inner 0.5 oz. Impedance control: yes, use the JLCPCB 1.0 mm 4-layer stack-up that the page offers.
 - Surface finish **ENIG** (metal dome contact, wheel, 0.4 mm WCSP U10).
-- Via covering: **epoxy filled and capped is REQUIRED** (60 vias on rev 4h and 67 on rev 4i have their hole in or against a solder pad; open vias there pull solder away from the joint). If the page does not offer it, stop and ask. Min via 0.2 mm drill / 0.4 mm pad. Min track 0.1 mm.
+- Via covering: **epoxy filled and capped is REQUIRED** (60 vias on rev 4h and 67 on rev 4i have their hole in or against a solder pad; open vias there pull solder away from the joint). If the page does not offer it, stop and ask. Min via 0.2 mm drill / 0.4 mm pad: choose this via size on the page, JLCPCB asks extra for a pad below 0.45 mm. Min track 0.1 mm.
+- Outline tolerance: choose +/-0.1 mm (Precision) if the page offers it. The jack body is 8.00 +/-0.15 mm and its cut-out is 8.30 mm; the normal tolerance is +/-0.2 mm. JLCPCB does this only on a board or panel of 50 x 50 mm or more with 3 tooling holes, so ask for it with the assembly panel.
 - Mask any colour, silk white. Board has an FPC slot and two connector notches (rev 4i: one): confirm in the Gerber viewer.
 - "Remove order number": choose a place on the back, or pay for removal.
 
@@ -101,7 +102,7 @@ PCBA:
 
 ## 7. Samrat's steps on 16 Jan (about 2 h, blocks of 90 min or less)
 1. Read section 2. Stop if any line is open.
-2. In KiCad 9 on the PC: open `04-pcb/rev4h/mote.kicad_pcb` (or rev4i), run DRC. Expected: 0 unconnected, 6 errors, all copper_edge_clearance on J3 (5 min).
+2. In KiCad 9 on the PC: open `04-pcb/rev4h/mote.kicad_pcb` (or rev4i), run DRC. Expected: 0 unconnected, 6 errors, all copper_edge_clearance on J3, 0.21 to 0.25 mm (5 min).
 3. Print the board 1:1 or use the STEP to check J1 and J3 in the case (20 min).
 4. Upload the Gerber zip, BOM and CPL to JLCPCB. Read the DFM result. Check every rotation in the placement viewer (30 min).
 5. Check stock and price. Write "approve order" in the project chat. Then pay.

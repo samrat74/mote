@@ -1,6 +1,6 @@
 # Rev 4h and rev 4i (PC, 22 Dec 2026): done, NOT ordered. Use these, not rev 4f and 4g
 Rev 4h = rev 4f, rev 4i = rev 4g, each with the power parts close to their chips and a wide battery minus track. Same parts, same footprints, same netlist, same USB pair. 50 parts moved, U10 turned by 180 degrees; all other chips, connectors and keys stayed.
-Both boards: G1, G2 (0 unconnected), G4-G9, G12, G13 PASS. G3 = FAIL only on J3 pads 1-6 (0.20 mm, as on rev 4f/4g). kicad-cli gives the same result. G11: fp_table.py PASS for J1 (both types), J3, J5, SW2-SW4, U9, and the pads on both boards are the same as on rev 4f/4g. `fit3d.py` PASS for SLA and A1 on both boards. G10 = order day.
+Both boards: G1, G2 (0 unconnected), G4-G9, G12, G13 PASS. G3 = FAIL only on J3 pads 1-6 (0.21 to 0.25 mm, see D55; 0.20 mm on rev 4f/4g). kicad-cli gives the same result. G11: fp_table.py PASS for J1 (both types), J3, J5, SW2-SW4, U9, and the pads on both boards are the same as on rev 4f/4g, but for J3 (D55). `fit3d.py` PASS for SLA and A1 on both boards. G10 = order day.
 
 | # | Decision | Why |
 |---|---|---|
@@ -9,6 +9,8 @@ Both boards: G1, G2 (0 unconnected), G4-G9, G12, G13 PASS. G3 = FAIL only on J3 
 | D52 | U10 turned by 180 degrees. | Its switch pin now looks at coil L2 (direct track, no via) and the feedback pin looks away from it. **Check the U10 rotation in the JLCPCB viewer: pin 1 is now top left** (`pin1_check.csv`). |
 | D53 | pfroute.py: `PAIRS=1` routes converter pins first and gives each capacitor its own GND via. Power tracks are as wide as there is room for. Bug fixed: a track that only runs over a pad did not count as joined, so the router said "no path" (BAT_N at U4). | Rev 4h/4i commands: decouple.py (seed 90), then `PAIRS=1 WIDE=VBUS,SYS,VBAT` pfroute.py 840 s, then prune.py. Router results depend on time and load: the same seed can give another board. |
 | D54 | Reverse battery: **no protection on the board** (netlist: J2.1 goes straight to U3.2, U4.6, U4.10). No part added. | Samrat decides: `06-check/ORDER-PACK.md` section 2 item 12. |
+| D55 | 22 Dec, second step, asked by Samrat before the online check: J3 slots on rev 4h/4i moved away from the cut-out and made 0.50 mm wide (was 0.40), wider to the outside only. Pad to cut-out: 0.25 mm (pins 1, 5, 6) and 0.21 mm (pins 2, 3, 4), was 0.20. One HP_L_JACK track moved at pad 3. Same place in the CPL. | The jack legs fix the slot: inner slot side to cut-out = pad gap + copper ring (JLCPCB minimum 0.15). Our rule of 0.30 mm is not possible with this jack: the leg would touch the slot side. The rule and the gate stay as they are, so G3 still says FAIL. JLCPCB gives two minimum slot widths (0.35 multilayer table, 0.50 order guide): 0.50 passes both. |
+| D56 | New `06-check/scripts/jlc_limits.py`: DRC of a copy against the limits that JLCPCB publishes, one rule at a time, each with a control run that must find items. PASS on rev 4h and 4i. | To find problems before the online check. It does not check silkscreen (R and C outlines are 0.10 mm from the pads, JLCPCB wants 0.15 and cuts the ink away), solder mask, or the assembly. |
 
 | Chip | Part | Rev 4f/4g (mm, pad to pad) | Rev 4h/4i |
 |---|---|---|---|

@@ -87,18 +87,27 @@ J3_PADS = [("1", -5.26, -4.70, 1.8, 0.9), ("3", -2.17, -4.70, 1.8, 0.9),
            ("5", -1.23, 4.70, 1.8, 0.9), ("6", 1.57, 4.70, 1.8, 0.9)]
 
 
+# trim: inner side of the slot, distance from the axis. Feet of 1, 5, 6 are 0.15 thick at 4.725, of 2, 3, 4 0.20 thick at
+# 4.70 (p2), so 1, 5, 6 keep 0.10 mm between foot and slot (the vendor's smallest gap), 2, 3, 4 keep 0.09.
+J3_IN = {"1": 4.55, "5": 4.55, "6": 4.55, "2": 4.51, "3": 4.51, "4": 4.51}
+
+
 def sj3552b(trim=False):
-    """The feet drop 0.50 mm into plated slots 1.30 x 0.40 (p2). trim=True: pad edge 0.20 mm from the cut-out
-    (was 0.10), ring 0.15 mm on that side: both are the JLCPCB limits."""
+    """The feet drop 0.50 mm into plated slots 1.30 x 0.40 (p2). trim=True: ring 0.15 mm on the cut-out side (JLCPCB
+    limit), so the pad edge is 0.25 mm (1, 5, 6) or 0.21 mm (2, 3, 4) from the cut-out; limit 0.20, vendor land 0.10.
+    Slot 0.50 wide, wider to the outside only: JLCPCB says 0.35 (multilayer table) and 0.50 (order guide) as the minimum."""
     b = ""
     for num, x, y, w, h in J3_PADS:
-        off = ""
+        slot, off = 0.4, ""
         if trim:
-            h, off = 0.80, f" (offset 0 {math.copysign(0.05, y)})"
-        b += (f'  (pad "{num}" thru_hole rect (at {x} {y}) (size {w} {h}) (drill oval 1.3 0.4{off}) '
+            side = math.copysign(1, y)
+            slot, hole = 0.5, J3_IN[num] + 0.25
+            inner, outer = J3_IN[num] - 0.15, J3_IN[num] + 0.5 + 0.2
+            y, h, off = side * hole, outer - inner, f" (offset 0 {side * ((inner + outer) / 2 - hole):.3f})"
+        b += (f'  (pad "{num}" thru_hole rect (at {x} {round(y, 3)}) (size {w} {round(h, 3)}) (drill oval 1.3 {slot}{off}) '
               f'(layers "*.Cu" "*.Mask" "F.Paste"))\n')
     s = _head("SameSky_SJ-3552B-MSMT-TR-67" + TRIM3 * trim,
-              ("cut back 0.20 mm from the edges: " if trim else "") +
+              ("cut back 0.21 to 0.25 mm from the edges, slots 0.50 wide: " if trim else "") +
               'vendor \\"Recommended PCB Layout\\" p2, cut-out 8.30 x 13.10 R0.50, plated slots 1.30 x 0.40',
               (0, -6.0), (0, 6.0))
     s += _rect("F.Fab", -6.8, -4.15, 6.3, 4.15)
